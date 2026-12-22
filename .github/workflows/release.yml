@@ -1,0 +1,76 @@
+# Publishes a release when versionName in android/AndroidManifest.xml is one that has no release yet.
+# Needs the repository secret SIGNING_KEY: the base64 text of a zip holding yakovia.keystore
+# and keystore.pass.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check whether this version needs a release
+        id: check
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          tag="v$(sed -n 's/.*android:versionName="\([0-9.]*\)".*/\1/p' android/AndroidManifest.xml)"
+          [ "$tag" != v ] || { echo "::error::No version found in AndroidManifest.xml"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "::notice::$tag is already released. Raise versionCode and versionName to publish."
+          elif [ -z "$SIGNING_KEY" ]; then
+            echo "::warning::$tag was not released: the SIGNING_KEY secret is missing."
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install build tools
+        if: steps.check.outputs.publish
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            aapt apksigner zipalign dalvik-exchange libandroid-23-java
+
+      - name: Build and sign
+        if: steps.check.outputs.publish
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          printf %s "$SIGNING_KEY" | base64 -di > "$RUNNER_TEMP/key.zip"
+          unzip -q "$RUNNER_TEMP/key.zip" yakovia.keystore keystore.pass -d android
+          rm -f yakovia.apk
+          android/build.sh
+          rm "$RUNNER_TEMP/key.zip" android/yakovia.keystore android/keystore.pass
+
+      - name: Check the signature
+        if: steps.check.outputs.publish
+        run: |
+          # Phones refuse updates signed with any other key.
+          apksigner verify --print-certs yakovia.apk |
+            grep -q ad7c23746d230031826753609c7e831bfc87f2f774d3ef5c7fd9044e5f84ac3b
+
+      - name: Publish
+        if: steps.check.outputs.publish
+        env:
+          TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          gh release create "$TAG" yakovia.apk --target "$GITHUB_SHA" --latest \
+            --title "Yakovia ${TAG#v}" --generate-notes
