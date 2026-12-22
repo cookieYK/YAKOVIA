@@ -1,0 +1,4 @@
+android/build/
+*.keystore
+keystore.pass
+*.idsig

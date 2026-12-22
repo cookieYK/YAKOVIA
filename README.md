@@ -5,3 +5,12 @@ and fight through random rooms and big bosses. Plays with touch, keyboard or con
 
 - `index.html`: the whole game
 - `music/`: the four music tracks
+- `lib/`: the 3D library (three.js r128) and fonts, bundled so the game works offline
+- `android/`: wraps the game as an Android app
+
+**Install on Android:** download [`yakovia.apk`](https://github.com/cookieYK/YAKOVIA/raw/main/yakovia.apk)
+on a phone running Android 7.0 or newer and open it.
+
+**Build the APK:** run `android/build.sh`. The packages and signing key it needs are described at
+the top of the script. Before each new version, raise `versionCode` and `versionName` in
+`android/AndroidManifest.xml`.

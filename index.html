@@ -2,7 +2,7 @@
 <title>Lodge dungeon</title>
 <meta name="claude:search" content="A playable voxel dungeon crawler called Yakovia, like Enter the Gungeon with a homestead. Pick one of four characters, find weapons with their own spells, upgrade them, and fight slimes, zombies and big bosses through random rooms over several floors. Bosses can drop a pet or a rare weapon. At home you build on a grid, grow crops, brew potions, smelt iron and clear new land as your Crafting level rises. Outside: a dusk retreat with a vault, crafting bench, merchant and dungeon gates. Anime-style interface, a spellbook menu, music; touch, keyboard or controller.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,600;1,800&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="lib/fonts.css">
 <style>
 /* Layout: full-height stage, HUD on top, thumb controls at bottom */
 :root{color-scheme:dark;--bg:#14111d;--panel:#221d31;--line:#443b5e;--fg:#f1eefc;--mute:#a49cc0;--gold:#ffc857;--teal:#5ff5e0;--hp:#ff5d7a}
@@ -321,7 +321,7 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
 <div id="fade"></div>
 <div id="end" hidden><h1></h1><p></p><div id="xp"></div><button id="go">Back to the lobby</button></div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="lib/three.min.js"></script>
 <script>
 const mats=new Map(),mat=(key,make)=>{let m=mats.get(key);if(!m)mats.set(key,m=make());return m};
 const cube=(w,h,d,x,y,z,c,glow)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat((glow?"g":"l")+c,()=>glow?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c})));m.position.set(x,y,z);if(!glow)m.castShadow=m.receiveShadow=true;return m};
