@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.requestFocus();
         web.loadUrl("https://" + HOST + "/");
+        if (state == null) new Updater(this).check();
     }
 
     private static String mime(String name) {
