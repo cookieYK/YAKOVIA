@@ -269,6 +269,12 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
 #title{position:absolute;inset:0;z-index:3!important;touch-action:manipulation}#title button{touch-action:manipulation}
 #tmain{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:13vh 20px 0;background:linear-gradient(rgba(10,5,30,.72),rgba(10,5,30,.12) 46%,rgba(10,5,30,.1) 60%,rgba(10,5,30,.7))}#tmain[hidden]{display:none}
 #logo{font:italic 800 clamp(58px,19vw,150px)/.95 var(--head);text-transform:uppercase;color:#fff6dc;letter-spacing:-.02em;transform:skewY(-4deg);-webkit-text-stroke:3px #170b30;paint-order:stroke fill;text-shadow:0 5px 0 #ffc857,0 10px 0 #6a3bb0,0 15px 0 #170b30}
+#update{position:fixed;inset:0;z-index:10;display:grid;place-content:center;padding:20px;background:rgba(10,5,30,.72)}#update[hidden]{display:none}
+#ucard{box-sizing:border-box;width:min(360px,calc(100vw - 48px));padding:0 20px 24px;text-align:center;background:rgba(11,16,32,.97);border:3px solid var(--paper);border-radius:4px;box-shadow:7px 7px 0 #6a3bb0;animation:drop .35s cubic-bezier(.2,1.4,.4,1)}
+#ucard h1{width:max-content;max-width:100%;box-sizing:border-box;margin:-18px auto 16px;padding:0 24px;font:italic 800 26px var(--head);text-transform:uppercase;color:#170b30;background:#ffc857;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+#ucard p{margin:0 0 18px;font:600 16px/1.4 var(--head);color:var(--fg)}
+#ubar{height:16px;margin:0 6px 20px;overflow:hidden;background:#2a2444;border:3px solid var(--paper);transform:skewX(-20deg)}#ubar i{display:block;width:0;height:100%;background:#ffc857}
+#ucard div:last-child{display:flex;gap:14px}#ucard button{flex:1;padding:12px 8px;font-size:19px;transform:skewX(-10deg)}#ugo{background:#ffc857}
 #tver{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));font:600 13px var(--head);color:#fff6dc;text-shadow:1px 1px 0 #170b30,-1px -1px 0 #170b30}
 #tmain p{margin:6px 0 auto;padding:1px 16px;font:italic 800 15px var(--head);letter-spacing:.3em;text-transform:uppercase;color:#170b30;background:#ffc857;transform:skewX(-12deg)}
 #tmain button{width:min(300px,78%);padding:14px;font-size:23px;transform:skewX(-10deg)}#tmain #tplay{background:#ffc857;font-size:29px}#tmain #topt{margin-bottom:max(9vh,40px)}
@@ -322,6 +328,23 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
 <div id="fade"></div>
 <div id="end" hidden><h1></h1><p></p><div id="xp"></div><button id="go">Back to the lobby</button></div>
 </div>
+<div id="update" role="dialog" aria-modal="true" aria-labelledby="uhead" hidden><div id="ucard"><h1 id="uhead"></h1><p id="utext" role="status"></p><div id="ubar" hidden><i></i></div><div><button id="ulater"></button><button id="ugo">Update</button></div></div></div>
+<script>
+// The Android app calls appUpdate(). Kept apart from the game so updates can still be offered if the game breaks.
+(()=>{const el=id=>document.getElementById(id),box=el("update");let step="",wait=0;
+ const busy=()=>{try{const m=menu();return playing||!!m&&m.id!=="title"}catch(e){return false}};
+ const show=(head,text,later,go)=>{const opening=box.hidden;el("uhead").textContent=head;el("utext").textContent=text;el("ulater").textContent=later;el("ugo").hidden=!go;el("ubar").hidden=step!=="progress";box.hidden=false;if(opening||!go)el(go?"ugo":"ulater").focus({preventScroll:true})};
+ const offer=v=>{clearTimeout(wait);if(busy()){wait=setTimeout(offer,1000,v);return} // never interrupts a run or an open menu
+  step="offer";show("Update ready","Yakovia "+v+" is out. Your saved games will be kept.","Later",true)};
+ window.appUpdate=(what,value)=>{if(what==="offer")offer(value);
+  else if(what==="progress"){if(step!=="progress")return true;el("ubar").firstChild.style.width=value+"%"}
+  else if(what==="done"){step="";box.hidden=true}
+  else if(what==="failed"){step="failed";show("Update failed",value,"OK",false)}
+  return true};
+ el("ugo").onclick=()=>{step="progress";el("ubar").firstChild.style.width=0;show("Updating","Downloading the new version\u2026","Cancel",false);YakoviaApp.startUpdate()};
+ el("ulater").onclick=()=>{if(step==="progress")YakoviaApp.cancelUpdate();step="";box.hidden=true};
+ box.addEventListener("keydown",e=>{e.stopPropagation();if(e.code==="Escape")el("ulater").click()})})();
+</script>
 <script src="lib/three.min.js"></script>
 <script>
 const mats=new Map(),mat=(key,make)=>{let m=mats.get(key);if(!m)mats.set(key,m=make());return m};
@@ -1293,7 +1316,7 @@ const ZMIN=.5,ZMAX=1.45;let zoom=1,zcur=1;try{zoom=Math.max(ZMIN,Math.min(ZMAX,+
 function setZoom(z){zoom=Math.max(ZMIN,Math.min(ZMAX,z));try{localStorage.setItem("dgzoom",zoom.toFixed(2))}catch(e){}}
 const gp={x:0,y:0};
 // which menu is in front, if any
-const menu=()=>["end","bag","maker","title","queue","vault"].map($).find(e=>!e.hidden)||null;
+const menu=()=>["update","end","bag","maker","title","queue","vault"].map($).find(e=>!e.hidden)||null;
 let padFocus=null,padSpot=null,padMenu=null,swallow=false;
 const choices=m=>[...m.querySelectorAll("button:not(:disabled)")].filter(b=>b.offsetParent);
 const middle=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
@@ -1304,7 +1327,7 @@ const nearest=(list,[x,y])=>list.map(b=>{const[a,c]=middle(b);return[Math.hypot(
 function steer(m,dx,dy){const list=choices(m);if(!padFocus)return;const[x,y]=middle(padFocus);let best=null,score=1e9;
  for(const b of list){if(b===padFocus)continue;const[a,c]=middle(b),along=(a-x)*dx+(c-y)*dy,side=Math.abs((a-x)*dy-(c-y)*dx);if(along<6)continue;const v=along+side*2.5;if(v<score){score=v;best=b}}
  if(best)focusOn(best);else m.scrollBy(0,dy*80)}
-function back(m){if(m.id==="title"){if(!$("tchars").hidden)titleView(false);return}if(m.id==="bag")closeBag();else if(m.id==="maker")closeMaker();else if(m.id==="vault")closeVault();else if(m.id==="queue"){const b=$("modes").lastChild;if(b)b.click()}}
+function back(m){if(m.id==="update"){$("ulater").click();return}if(m.id==="title"){if(!$("tchars").hidden)titleView(false);return}if(m.id==="bag")closeBag();else if(m.id==="maker")closeMaker();else if(m.id==="vault")closeVault();else if(m.id==="queue"){const b=$("modes").lastChild;if(b)b.click()}}
 function gamepad(dt){let g=null;try{g=[...navigator.getGamepads()].find(Boolean)}catch(e){}gp.x=gp.y=0;padFire=false;padAim=null;if(!g){unfocus();return}
  const dead=v=>Math.abs(v)>.2?v:0,b=i=>!!g.buttons[i]?.pressed,edge=(k,now)=>{const hit=now&&!held[k];held[k]=now;return hit},ax=i=>g.axes[i]||0;
  // read every button each frame so nothing fires late when a menu opens or closes

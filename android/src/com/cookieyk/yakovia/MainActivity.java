@@ -23,6 +23,7 @@ public class MainActivity extends Activity {
     private static final String HOST = "yakovia.invalid";
 
     private WebView web;
+    private Updater updater;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -54,15 +55,21 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageFinished(WebView v, String url) {
+                updater.pageReady();
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 return !HOST.equals(Uri.parse(url).getHost());
             }
         });
+        updater = new Updater(this, web);
         web.addJavascriptInterface(new Bridge(), "YakoviaApp");
         setContentView(web);
         web.requestFocus();
         web.loadUrl("https://" + HOST + "/");
-        if (state == null) new Updater(this).check();
+        if (state == null) updater.check();
     }
 
     /** What the game can ask of the app, as window.YakoviaApp. */
@@ -74,6 +81,16 @@ public class MainActivity extends Activity {
             } catch (PackageManager.NameNotFoundException e) {
                 return "?";
             }
+        }
+
+        @JavascriptInterface
+        public void startUpdate() {
+            updater.download();
+        }
+
+        @JavascriptInterface
+        public void cancelUpdate() {
+            updater.cancel();
         }
 
         @JavascriptInterface

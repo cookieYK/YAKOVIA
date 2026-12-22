@@ -18,3 +18,6 @@ the top of the script. Before each new version, raise `versionCode` and `version
 **Publish an update:** raise both `versionCode` and `versionName` in `android/AndroidManifest.xml`
 and push to `main`. GitHub Actions builds the APK, signs it with the `SIGNING_KEY` secret, and
 publishes a release. When players open the app, it offers them the new version.
+
+**Version numbers:** stay within 0.2.x for now. A small update goes up by 0.0.1; a larger one can
+take a bigger step. `versionCode` always goes up by 1.

@@ -3,15 +3,20 @@ package com.cookieyk.yakovia;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.PendingIntent;
-import android.app.ProgressDialog;
+import android.content.ActivityNotFoundException;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.util.Log;
+import android.webkit.ValueCallback;
+import android.webkit.WebView;
 import android.widget.Toast;
+
+import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -26,10 +31,14 @@ class Updater {
     private static final int FLAG_MUTABLE = 1 << 25; // PendingIntent.FLAG_MUTABLE, Android 12+
 
     private final Activity activity;
+    private final WebView web;
+    private volatile Release release;
     private volatile boolean cancelled;
+    private boolean pageReady, offered;
 
-    Updater(Activity activity) {
+    Updater(Activity activity, WebView web) {
         this.activity = activity;
+        this.web = web;
     }
 
     /** Checks in the background. Stays quiet when offline or already up to date. */
@@ -38,12 +47,13 @@ class Updater {
             @Override
             public void run() {
                 try {
-                    final Release release = Release.latest(REPO);
-                    if (release == null || !Release.isNewer(release.version, installed().versionName)) return;
+                    Release latest = Release.latest(REPO);
+                    if (latest == null || !Release.isNewer(latest.version, installed().versionName)) return;
+                    release = latest;
                     onScreen(new Runnable() {
                         @Override
                         public void run() {
-                            offer(release);
+                            offer();
                         }
                     });
                 } catch (Exception e) {
@@ -53,73 +63,93 @@ class Updater {
         }).start();
     }
 
-    private void offer(final Release release) {
+    /** Call on the UI thread once the game page has loaded. */
+    void pageReady() {
+        pageReady = true;
+        offer();
+    }
+
+    private void offer() {
+        if (!pageReady || release == null || offered) return;
+        offered = true;
+        web.evaluateJavascript(script("offer", release.version), new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String shown) {
+                if (!"true".equals(shown) && !activity.isFinishing()) offerPlainly();
+            }
+        });
+    }
+
+    /** Used if the game page is broken, so players can still get the version that fixes it. */
+    private void offerPlainly() {
         new AlertDialog.Builder(activity)
                 .setTitle(R.string.update_title)
                 .setMessage(activity.getString(R.string.update_message, release.version))
                 .setPositiveButton(R.string.update_now, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
-                        download(release);
+                        try {
+                            activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(release.apkUrl)));
+                        } catch (ActivityNotFoundException e) {
+                            Toast.makeText(activity, R.string.update_failed, Toast.LENGTH_LONG).show();
+                        }
                     }
                 })
                 .setNegativeButton(R.string.update_later, null)
                 .show();
     }
 
-    private void download(final Release release) {
+    void cancel() {
+        cancelled = true;
+    }
+
+    /** Downloads the offered release and opens Android's install prompt. */
+    void download() {
+        final Release wanted = release;
+        if (wanted == null) return;
         cancelled = false;
-        final ProgressDialog bar = new ProgressDialog(activity);
-        bar.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
-        bar.setMessage(activity.getString(R.string.update_downloading));
-        bar.setCanceledOnTouchOutside(false);
-        bar.setOnCancelListener(new DialogInterface.OnCancelListener() {
-            @Override
-            public void onCancel(DialogInterface d) {
-                cancelled = true;
-            }
-        });
-        bar.setButton(DialogInterface.BUTTON_NEGATIVE, activity.getString(android.R.string.cancel),
-                new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int which) {
-                        d.cancel();
-                    }
-                });
-        bar.show();
         new Thread(new Runnable() {
             @Override
             public void run() {
                 File apk = new File(activity.getCacheDir(), "update.apk");
                 int problem = 0;
                 try {
-                    boolean done = release.download(apk, new Release.Progress() {
+                    boolean done = wanted.download(apk, new Release.Progress() {
+                        private int shown = -1;
+
                         @Override
                         public boolean update(int percent) {
-                            bar.setProgress(percent);
+                            if (percent != shown) tell("progress", String.valueOf(shown = percent));
                             return !cancelled;
                         }
                     });
-                    if (done && !cancelled) {
-                        if (isUpdate(apk)) install(apk);
-                        else problem = R.string.update_not_newer;
-                    }
+                    if (!done || cancelled) return;
+                    if (isUpdate(apk)) install(apk);
+                    else problem = R.string.update_not_newer;
                 } catch (Exception e) {
                     Log.w(TAG, "Update failed", e);
                     problem = R.string.update_failed;
                 } finally {
                     apk.delete();
                 }
-                final int message = problem;
-                onScreen(new Runnable() {
-                    @Override
-                    public void run() {
-                        bar.dismiss();
-                        if (message != 0) Toast.makeText(activity, message, Toast.LENGTH_LONG).show();
-                    }
-                });
+                if (cancelled) return;
+                if (problem == 0) tell("done", "");
+                else tell("failed", activity.getString(problem));
             }
         }).start();
+    }
+
+    private void tell(final String what, final String value) {
+        onScreen(new Runnable() {
+            @Override
+            public void run() {
+                web.evaluateJavascript(script(what, value), null);
+            }
+        });
+    }
+
+    private static String script(String what, String value) {
+        return "window.appUpdate?appUpdate(" + JSONObject.quote(what) + "," + JSONObject.quote(value) + "):false";
     }
 
     /** Guards against a release whose attached APK is an old build. */
