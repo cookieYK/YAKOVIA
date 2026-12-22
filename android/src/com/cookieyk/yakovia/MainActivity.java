@@ -1,10 +1,12 @@
 package com.cookieyk.yakovia;
 
 import android.app.Activity;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -56,10 +58,33 @@ public class MainActivity extends Activity {
                 return !HOST.equals(Uri.parse(url).getHost());
             }
         });
+        web.addJavascriptInterface(new Bridge(), "YakoviaApp");
         setContentView(web);
         web.requestFocus();
         web.loadUrl("https://" + HOST + "/");
         if (state == null) new Updater(this).check();
+    }
+
+    /** What the game can ask of the app, as window.YakoviaApp. */
+    private class Bridge {
+        @JavascriptInterface
+        public String version() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (PackageManager.NameNotFoundException e) {
+                return "?";
+            }
+        }
+
+        @JavascriptInterface
+        public void exit() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    finishAndRemoveTask();
+                }
+            });
+        }
     }
 
     private static String mime(String name) {

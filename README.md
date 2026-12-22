@@ -8,7 +8,7 @@ and fight through random rooms and big bosses. Plays with touch, keyboard or con
 - `lib/`: the 3D library (three.js r128) and fonts, bundled so the game works offline
 - `android/`: wraps the game as an Android app
 
-**Install on Android:** download [`yakovia.apk`](https://github.com/cookieYK/YAKOVIA/raw/main/yakovia.apk)
+**Install on Android:** download [`yakovia.apk`](https://github.com/cookieYK/YAKOVIA/releases/latest/download/yakovia.apk)
 on a phone running Android 7.0 or newer and open it.
 
 **Build the APK:** run `android/build.sh`. The packages and signing key it needs are described at
