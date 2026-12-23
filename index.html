@@ -644,7 +644,9 @@ function animate(a,dt,walking,sitting,gait){const u=a.userData,sin=Math.sin,abs=
  u.wisp.position.y=.95+sin(t*1.7)*.07+P.y*.6;u.wisp.rotation.y=t*1.3;
  levelWeapon(u);
  const blink=t%3.6<.13;u.eyes.forEach(e=>e.scale.y=blink?.15:1)}
-const HALF=5,DIRS=[[0,-1],[1,0],[0,1],[-1,0]],$=id=>document.getElementById(id),rand=n=>Math.random()*n|0;
+const HALF=5,DIRS=[[0,-1],[1,0],[0,1],[-1,0]],$=id=>document.getElementById(id),rand=n=>rnd()*n|0;
+// dice for building dungeons. Swapping out Math.random itself does not work: a browser may have built the real one into code it has sped up
+let rnd=()=>Math.random();
 let bank={coin:0,gel:0,cloth:0,iron:0,core:0},lastHaul=null;try{Object.assign(bank,JSON.parse(localStorage.getItem("dgbank")))}catch(e){}
 const UNLOCK={mohawk:["Total level 5",()=>total()>=5],cap:["Break 20 crates",()=>stat.crates>=20],hood:["Defeat 40 enemies",()=>stat.kills>=40],
  cape:["Total level 10",()=>total()>=10],crown:["Beat the boss 3 times",()=>stat.bosses>=3],horns:["Clear the Violet Crypt",()=>stat.hard>=1],
@@ -733,18 +735,18 @@ const FLOOR_NAME={0:"Ground floor",1:"Upper floor",2:"Top floor","-1":"Lower flo
 function floorPlan(level,at,[low,high],exits,boss,chests){for(;;){const map=new Map(),key=(x,y)=>x+","+y,size=low+rand(high-low+1),list=[];
  const add=(x,y,from)=>{const r={x,y,floor:level,type:"path",done:false,doors:[null,null,null,null],deep:from?from.deep+1:0};map.set(key(x,y),r);list.push(r);if(from){const d=DIRS.findIndex(([a,b])=>from.x+a===x&&from.y+b===y);from.doors[d]=r;r.doors[(d+2)%4]=from}return r};
  const free=r=>DIRS.map(([dx,dy])=>[r.x+dx,r.y+dy]).filter(([x,y])=>Math.abs(x)<4&&Math.abs(y)<4&&!map.has(key(x,y))),ways=r=>r.doors.filter(Boolean).length;
- const root=add(0,0,null);for(let i=0;list.length<size&&i<400;i++){const h=Math.random()<.6?list[list.length-1]:list[rand(list.length)],f=ways(h)<3?free(h):[];if(f.length)add(...f[rand(f.length)],h)}
+ const root=add(0,0,null);for(let i=0;list.length<size&&i<400;i++){const h=rnd()<.6?list[list.length-1]:list[rand(list.length)],f=ways(h)<3?free(h):[];if(f.length)add(...f[rand(f.length)],h)}
  const ends=list.filter(r=>r!==root&&ways(r)===1).sort((a,b)=>b.deep-a.deep);
  if(list.length<size||ends.length<exits.length+chests+(boss?1:0)||ends[0].deep<4)continue;
  root.type=level?"landing":"start";if(boss)ends.shift().type="boss";
  const deepest=Math.max(...list.map(r=>r.deep));
- for(const r of list)if(r.type==="path"){const k=r.deep/deepest+at*.22;if(Math.random()>.2||!r.doors.some(n=>n&&n.type==="start")&&r.deep<2)r.type=k<.34?"slime":k<.62?"slime2":k<.88?"zombie":"zombie2"}
+ for(const r of list)if(r.type==="path"){const k=r.deep/deepest+at*.22;if(rnd()>.2||!r.doors.some(n=>n&&n.type==="start")&&r.deep<2)r.type=k<.34?"slime":k<.62?"slime2":k<.88?"zombie":"zombie2"}
  for(const to of exits){const r=ends.shift();if(r.type==="path")r.type="slime2";r.stairs={to,dir:Math.sign(to-level),s:rand(2)?1:-1}}
  for(let i=0;i<chests;i++)ends.splice(rand(ends.length),1)[0].type="chest";
  for(const r of list)r.y+=at*40;return{root,list}}}
 // "luck" is what decides crates and enemies. In a shared dungeon everyone rolls it from the same number, so everyone gets the same rooms
 let luck=Math.random;const pick=n=>luck()*n|0,dice=n=>{let a=n>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
-function plan(){const real=Math.random;if(run)Math.random=dice(run.seed);try{const l=generate();l.forEach((q,i)=>{q.i=i;q.gone=new Set()});return l}finally{Math.random=real}}
+function plan(){const real=rnd;if(run)rnd=dice(run.seed);try{const l=generate();l.forEach((q,i)=>{q.i=i;q.gone=new Set()});if(theme.shaped)shapeAll(l);return l}finally{rnd=real}}
 function generate(){const flip=rand(2)?1:-1,k=Object.keys(DUNGEONS).find(k=>DUNGEONS[k]===theme),links=k==="ruins"?[[0,flip]]:k==="crypt"?[[0,1],[0,-1]]:[[0,1],[0,-1],[flip,flip*2]],bossAt=k==="forge"?flip*2:flip,size={ruins:[8,10],crypt:[10,12],forge:[12,14]}[k];
  const levels=[0,...links.map(l=>l[1])],floors=levels.map((l,i)=>floorPlan(l,i,size,links.filter(a=>a[0]===l).map(a=>a[1]),l===bossAt,k!=="ruins"&&l&&l!==bossAt?2:1));
  // tie each staircase to the room at its other end
@@ -804,13 +806,13 @@ function ground(x0,x1,z0,z1,kind,y=0){const g=new THREE.PlaneGeometry(x1-x0,z1-z
 // one run of wall from a to b: staggered blocks with an uneven, ruined top
 function masonry(ax,az,bx,bz,height,seed){const R=seeded(seed+7),len=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/len,uz=(bz-az)/len,rows=Math.max(1,Math.round(height/.48)),h=height/rows;
  for(let row=0;row<rows;row++){let t=0;while(t<len-.05){const top=row===rows-1;let w=Math.min(len-t,.55+R()*.75);if(len-t-w<.3)w=len-t;
-   if(!(top&&rows>1&&R()<.28)){const c=theme.stone[R()*4|0],j=R()*.08,m=block(Math.abs(ux)*(w-.05)+Math.abs(uz)*(.46+j),h-.04,Math.abs(uz)*(w-.05)+Math.abs(ux)*(.46+j),ax+ux*(t+w/2),h*row+h/2,az+uz*(t+w/2),c);
-    if(top&&R()<.3)block(Math.abs(ux)*(w-.1)+Math.abs(uz)*.5,.035,Math.abs(uz)*(w-.1)+Math.abs(ux)*.5,m.position.x,h*(row+1)-.015,m.position.z,theme.moss)}
+   if(!(top&&rows>1&&R()<.28)){const c=theme.stone[R()*4|0],j=R()*.08;(heap?bulk:block)(Math.abs(ux)*(w-.05)+Math.abs(uz)*(.46+j),h-.04,Math.abs(uz)*(w-.05)+Math.abs(ux)*(.46+j),ax+ux*(t+w/2),h*row+h/2,az+uz*(t+w/2),c);
+    if(top&&R()<.3)(heap?bulk:block)(Math.abs(ux)*(w-.1)+Math.abs(uz)*.5,.035,Math.abs(uz)*(w-.1)+Math.abs(ux)*.5,ax+ux*(t+w/2),h*(row+1)-.015,az+uz*(t+w/2),theme.moss)}
    t+=w}}}
 // walls around a room, leaving a gap where there is a door
 function walls(o,ox,oz,tall){for(let d=0;d<4;d++){const[dx,dz]=DIRS[d],h=tall?[1.9,.7,.34,.7][d]:.34,door=o.doors[d],spans=door?[[-5.8,-1.6],[1.6,5.8]]:[[-5.8,5.8]];
   for(const[a,b]of spans)masonry(ox+(dz?a:dx*5.75),oz+(dz?dz*5.75:a),ox+(dz?b:dx*5.75),oz+(dz?dz*5.75:b),h,(o.x*31+o.y*17+d*7+a*3+900)|0)}}
-const GAP=12,tile=new Map();let into=null;
+const span=()=>theme.shaped?18:12,tile=new Map();let into=null;
 const block=(w,h,d,x,y,z,c)=>{const key=[w,h,d,c].join();if(!tile.has(key)){const t=cube(w,h,d,0,0,0,c);t.material=mat("b"+c,()=>seeThrough(new THREE.MeshLambertMaterial({color:c})));tile.set(key,t)}const t=tile.get(key),m=new THREE.Mesh(t.geometry,t.material);m.position.set(x,y,z);(into||world).add(m);return m};
 // The whole dungeon is built once when a run starts. Walking through a door only slides it
 // under you, so nothing is rebuilt, nothing blinks and there is no hitch.
@@ -827,21 +829,100 @@ function climbOut(){const b=runFrom,least=(now,was)=>{for(const k in now)if(!isG
  // found gear goes, worn gear is back the way it was, and potions you drank stay drunk
  if(b){least(pack,b.pack);least(bank,b.bank);for(const k in pack)if(isGear(k)||!pack[k])delete pack[k];for(const k in b.pack)if(isGear(k))pack[k]=b.pack[k];gear.owned={...b.owned};gear.worn={...b.worn};bar=bar.map(id=>id&&isGear(id)&&!gear.owned[ownKey(id)]?null:id);saveVault();saveGear()}
  [300,360,420,480,560].forEach((f,i)=>tone(f,.09,.16,i*.09,"triangle"));leaveRun();runFrom=null;atLadder=false;$("queue").hidden=true;const k=townOf(dest),s=stopOf(dest);openLobby(k,[s.x,s.z+2.4]);armed=null;P.m.rotation.y=0;P.face=[0,1];trip={t:0};$("fade").style.opacity=1}
-function buildRoom(r){const g=r.g=new THREE.Group();g.position.set(r.x*GAP,0,r.y*GAP);lair.add(g);into=g;
+// ---- rooms of every shape ----
+// A shaped room is a grid of one-unit squares: 0 rock, 1 floor, 2 a pool, 3 a pillar, 4 the passage out to the next room.
+// Doors always leave from the middle of a side, so any two rooms fit together whatever they look like inside
+const SIDE=9,cellI=(x,z)=>(x+SIDE)*19+z+SIDE;
+const SHAPES=["cave","hall","ell","cross","tee","octagon","twin","ring","pillars","ruin","cave","bend"];
+function shapeAll(list){let bag=[];for(const r of list){const corner=r.stairs||r.type==="start",tight=r.type==="chest";let k;
+  if(r.type==="boss")k="arena";else for(;;){if(!bag.length){bag=SHAPES.slice();for(let i=bag.length;i-->1;){const j=rand(i+1);[bag[i],bag[j]]=[bag[j],bag[i]]}}const i=bag.findIndex(k=>corner?["cave","octagon","ruin","twin"].includes(k):tight?["cave","octagon","cross","ruin"].includes(k):true);if(i<0){bag=[];continue}k=bag.splice(i,1)[0];break}
+  carveRoom(r,k,dice(rand(2**30)))}}
+function carveRoom(r,kind,R){const c=r.cells=new Uint8Array(361),n=k=>R()*k|0,get=(x,z)=>Math.abs(x)>SIDE||Math.abs(z)>SIDE?0:c[cellI(x,z)],set=(x,z,v=1)=>{if(Math.abs(x)<8&&Math.abs(z)<8)c[cellI(x,z)]=v},box=(x0,x1,z0,z1,v=1)=>{for(let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)for(let z=Math.min(z0,z1);z<=Math.max(z0,z1);z++)set(x,z,v)},sg=()=>n(2)?1:-1,oct=(a,b,cut,v=1)=>{for(let x=-a;x<=a;x++)for(let z=-b;z<=b;z++)if(Math.abs(x)+Math.abs(z)<=a+b-cut)set(x,z,v)};r.shape=kind;
+ const post=[],flip=n(2),turn=(x0,x1,z0,z1)=>flip?box(z0,z1,x0,x1):box(x0,x1,z0,z1);
+ if(kind==="cave"){const w=[0,1,2].map(i=>[2+i,.55+R()*.75,R()*6.28]),sx=.85+R()*.3,sz=.85+R()*.3;for(let x=-7;x<=7;x++)for(let z=-7;z<=7;z++){const a=Math.atan2(z,x),q=5.9+w.reduce((t,[f,m,o])=>t+Math.sin(a*f+o)*m,0);if(Math.hypot(x/sx,z/sz)<q)set(x,z)}}
+ if(kind==="hall"){const w=2+n(2),e=n(3);turn(-7,7,-w,w);if(e)turn(e>1?4:-7,e>1?7:-4,-w-2,w+2)}
+ if(kind==="ell"||kind==="bend"){const X=sg(),Z=sg(),w=2;box(-w*X,7*X,-w,w);box(-w,w,-w*Z,7*Z);if(kind==="bend")box(2*X,7*X,2*Z,7*Z);else{const k=n(2);if(k)box(4*X,7*X,-4,4);else box(-4,4,4*Z,7*Z)}}
+ if(kind==="cross"){box(-7,7,-2,2);box(-2,2,-7,7);if(n(2))oct(4,4,2)}
+ if(kind==="tee"){const s=sg();turn(-7,7,s*2,s*7);turn(-2,2,-s*7,s*7)}
+ if(kind==="octagon"){const a=5+n(3),b=5+n(3);oct(a,b,3+n(2))}
+ if(kind==="twin"){const s=sg();turn(-7,1,s*-7,s*1);turn(-1,7,s*-1,s*7)}
+ if(kind==="ring"){oct(7,7,4);if(n(2))for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){if(Math.abs(x)+Math.abs(z)<4)post.push([x,z,2])}else for(let x=-1;x<2;x++)for(let z=-1;z<2;z++)post.push([x,z,3])}
+ if(kind==="pillars"){const a=6+n(2),b=5+n(2);turn(-a,a,-b,b);for(const x of n(2)?[-4,0,4]:[-3,3])for(const z of[-3,3])post.push(flip?[z,x,3]:[x,z,3])}
+ if(kind==="ruin"){box(-6,6,-6,6);for(let i=0;i<5;i++){const x=sg()*(5+n(3)),z=(n(9)-4),v=n(2),k=1+n(2);box(...(v?[x-k,x+k,z-k,z+k]:[z-k,z+k,x-k,x+k]),0)}}
+ if(kind==="arena"){oct(7,7,3+n(2));if(n(2))for(const x of[-1,1])for(const z of[-1,1])post.push([x*6,z*(n(2)?3:4),3])}
+ box(-1,1,-1,1);
+ // the corner where stairs or a ladder stand: floor in front, rock behind
+ const sides=[];if(r.stairs)sides.push(r.stairs.s);if(ladderAt(r))sides.push(ladderAt(r));for(const s of sides){box(2*s,5*s,-5,-1);box(0,5*s,-1,1);box(2*s,7*s,-7,-6,0)}
+ // nothing narrower than three squares, and nothing cut off
+ {const keep=new Uint8Array(361);for(let x=-7;x<=7;x++)for(let z=-7;z<=7;z++){let all=true;for(let a=-1;a<2&&all;a++)for(let b=-1;b<2;b++)if(!get(x+a,z+b)){all=false;break}if(all)for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)keep[cellI(x+a,z+b)]=1}
+  c.fill(0);const todo=[[0,0]];c[cellI(0,0)]=1;while(todo.length){const[x,z]=todo.pop();for(const[a,b]of DIRS)if(Math.abs(x+a)<8&&Math.abs(z+b)<8&&keep[cellI(x+a,z+b)]&&!get(x+a,z+b)){set(x+a,z+b);todo.push([x+a,z+b])}}}
+ // a passage from each door to where the room begins
+ r.mouth=[0,0,0,0];DIRS.forEach(([dx,dz],d)=>{if(!r.doors[d])return;const at=(k,s)=>dz?[s,dz*k]:[dx*k,s];let k=7;while(k>1&&![-2,-1,0,1,2].some(s=>get(...at(k,s))===1))k--;r.mouth[d]=k;for(let j=k+1;j<=SIDE;j++)for(const s of[-1,0,1])c[cellI(...at(j,s))]=4;for(let j=k;j>1;j--){const full=[-1,0,1].every(s=>get(...at(j,s))===1);for(const s of[-1,0,1])set(...at(j,s));if(full)break}});
+ for(const[x,z,v]of post)if(get(x,z)===1)set(x,z,v);
+ // the same grid as runs, for drawing the floor and the map
+ r.runs=[];for(let z=-SIDE;z<=SIDE;z++)for(let x=-SIDE;x<=SIDE;x++){const v=get(x,z);if(!v||v===3)continue;let e=x;while(get(e+1,z)===v)e++;r.runs.push([z,x,e,v]);x=e}
+ // where crates, enemies and lamps may stand
+ const open=(x,z)=>get(x,z)===1,far=(x,z,m)=>r.mouth.every((k,d)=>!k||Math.hypot(x-DIRS[d][0]*(k+1),z-DIRS[d][1]*(k+1))>m);r.spots=[];r.edges=[];
+ for(let x=-7;x<=7;x++)for(let z=-7;z<=7;z++){if(!open(x,z)||inStairs(r,x,z))continue;const solid=DIRS.filter(([a,b])=>!get(x+a,z+b)).length;if(solid)r.edges.push([x,z,solid]);if(far(x,z,2.8)&&(!solid||R()<.4))r.spots.push([x,z])}}
+const cellOf=(r,x,z)=>{x=Math.round(x);z=Math.round(z);return Math.abs(x)>SIDE||Math.abs(z)>SIDE?0:r.cells[cellI(x,z)]};
+// does something this wide fit here? out: may it stand in a passage
+function fits(x,z,r,out){for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const v=cellOf(cur,x+i*r,z+j*r);if(v!==1&&!(out&&v===4))return false}return true}
+const inWay=(x,z,r)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if(cellOf(cur,x+i*r,z+j*r)===4)return true;return false};
+// can a shot, a blast or a look pass over this spot
+const openAir=(x,z)=>{if(!cur||!cur.cells)return Math.abs(x)<5.5&&Math.abs(z)<5.5;if(Math.abs(x)>SIDE||Math.abs(z)>SIDE)return cellOf(cur,Math.max(-9,Math.min(9,x)),Math.max(-9,Math.min(9,z)))===4;const v=cellOf(cur,x,z);return v>0&&v!==3};
+// the nearest place it fits
+function tuck(x,z,r=.3,cap=4.6){if(!cur||!cur.cells){const c=v=>Math.max(-cap,Math.min(cap,v));return[c(x),c(z)]}if(fits(x,z,r))return[x,z];let best=[0,0],bd=1e9;for(let a=-7;a<=7;a++)for(let b=-7;b<=7;b++){const d=(a-x)**2+(b-z)**2;if(d<bd&&fits(a,b,r)){bd=d;best=[a,b]}}return best}
+// ---- finding the way round walls ----
+const clearWay=(q,to,r)=>{const dx=to.x-q.x,dz=to.z-q.z,n=Math.ceil(Math.hypot(dx,dz)/.4);for(let i=1;i<n;i++)if(blocked(q.x+dx*i/n,q.z+dz*i/n,r))return false;return true},sees=(q,to)=>{if(!cur.cells)return true;const dx=to.x-q.x,dz=to.z-q.z,n=Math.ceil(Math.hypot(dx,dz)/.4);for(let i=1;i<n;i++)if(!openAir(q.x+dx*i/n,q.z+dz*i/n))return false;return true};
+const trails_=new Map();let trailsAt=0,trailsIn=null;
+// steps from every square to the one you are standing on, worked out a few times a second and shared by every enemy in the room
+function stepsTo(x,z){x=Math.max(-SIDE,Math.min(SIDE,Math.round(x)));z=Math.max(-SIDE,Math.min(SIDE,Math.round(z)));if(trailsIn!==cur||clock-trailsAt>.35||clock<trailsAt){trails_.clear();trailsAt=clock;trailsIn=cur}const key=cellI(x,z);if(trails_.has(key))return trails_.get(key);
+ const s=new Int16Array(361).fill(-1),todo=[[x,z]];s[key]=0;for(let i=0;i<todo.length;i++){const[a,b]=todo[i],n=s[cellI(a,b)]+1;for(const[p,q]of DIRS){const X=a+p,Z=b+q;if(Math.abs(X)>SIDE||Math.abs(Z)>SIDE||s[cellI(X,Z)]>=0||!cellOf(cur,X,Z)||blocked(X,Z,.3))continue;s[cellI(X,Z)]=n;todo.push([X,Z])}}trails_.set(key,s);return s}
+function wayTo(f,to,ux,uz){if(!cur.cells)return[ux,uz];const q=f.m.position;if((f.look_=(f.look_||0)-1)<0){f.look_=6;f.direct=clearWay(q,to,Math.min(.45,f.r*.95))}if(f.direct)return[ux,uz];
+ const s=stepsTo(to.x,to.z),x=Math.round(q.x),z=Math.round(q.z),at=(a,b)=>Math.abs(a)>SIDE||Math.abs(b)>SIDE?-1:s[cellI(a,b)];let best=null,bd=at(x,z);if(bd<0)bd=999;
+ for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const n=at(x+a,z+b);if(n<0||!a&&!b||a&&b&&(at(x+a,z)<0||at(x,z+b)<0))continue;if(n<bd){bd=n;best=[x+a,z+b]}}
+ if(!best)return[ux,uz];const dx=best[0]-q.x,dz=best[1]-q.z,l=Math.hypot(dx,dz)||1;return[dx/l,dz/l]}
+// ---- putting a shaped room together ----
+function shapedFloor(r,kind){const pos=[],uv=[],quad=(x0,x1,z0,z1)=>{for(const[x,z]of[[x0,z0],[x0,z1],[x1,z1],[x0,z0],[x1,z1],[x1,z0]]){pos.push(x,0,z);uv.push(x/9,-z/9)}},s=r.stairs&&r.stairs.dir<0?r.stairs.s:0;
+ for(const[z,a,b,v]of r.runs){if(v===2)continue;let x0=Math.max(-9,a-.5);const end=Math.min(9,b+.5),z0=Math.max(-9,z-.5),z1=Math.min(9,z+.5);
+  // leave the stairwell open
+  if(s&&z>=-5&&z<=-3){const l=s*STAIR_X-.86,h=s*STAIR_X+.86;if(x0<l&&end>h){quad(x0,l,z0,z1);quad(h,end,z0,z1);if(z===-5)quad(l,h,z0,-5.3);if(z===-3)quad(l,h,STAIR_Z,z1);continue}}
+  quad(x0,end,z0,z1)}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const m=new THREE.Mesh(g,flagstones(kind));m.receiveShadow=true;return m}
+function shapedWalls(r,add){const v=(x,z)=>cellOf(r,x,z),wall=(x,z)=>!v(x,z),R=seeded(1+(r.x*53+r.y*97+r.floor*311+90001)%2147483000),[A,B,C,D]=theme.stone;for(let i=0;i<4;i++)R();
+ for(let d=0;d<4;d++){const[dx,dz]=DIRS[d],h=[1.25,.62,.34,.62][d];for(let a=-SIDE;a<=SIDE;a++)for(let b=-SIDE;b<=SIDE;b++){const at=k=>dz?[k,a]:[a,k],on=k=>{const[x,z]=at(k);return Math.abs(k)<=SIDE&&v(x,z)>0&&v(x,z)<3+(v(x,z)===4)*2&&wall(x+dx,z+dz)&&Math.abs(dz?z+dz:x+dx)<=SIDE};if(!on(b))continue;let e=b;while(on(e+1))e++;
+   // fill the corner where two walls meet
+   const lo=b-.5-(wall(...at(b-1))?.46:0),hi=e+.5+(wall(...at(e+1))?.46:0),w=a+(dz||dx)*.74,l=Math.max(-9,lo),m=Math.min(9,hi);masonry(dz?l:w,dz?w:l,dz?m:w,dz?w:m,h,(r.x*31+r.y*17+d*7+a*3+b*5+2900)|0);b=e}}
+ for(let x=-7;x<=7;x++)for(let z=-7;z<=7;z++){if(v(x,z)===3){const h=1.5+R()*.5;bulk(1,.3,1,x,.15,z,B);bulk(.8,h,.8,x,h/2,z,A);bulk(.86,.16,.86,x,h*.55,z,C);if(R()<.7){bulk(.96,.22,.96,x,h+.05,z,D);bulk(.7,.06,.7,x+.08,h+.18,z,theme.moss)}else bulk(.6,.3,.5,x-.1,h+.1,z+.1,C,.2,.4,.15)}
+  if(v(x,z)===2){bulk(1.02,.08,1.02,x,-.34,z,0x12352c);for(const[a,b]of DIRS)if(v(x+a,z+b)!==2)bulk(a?.26:1.1,.2+R()*.05,b?.26:1.1,x+a*.56,.06,z+b*.56,C,0,(R()-.5)*.06,0);if(R()<.4)lit(.1,.1,.1,x+R()*.6-.3,-.12,z+R()*.6-.3,0xb6ffb0)}}
+ // moss, rubble, mushrooms and slime, kept to the edges and out of the way
+ for(const[x,z,n]of r.edges){const k=R(),[a,b]=DIRS.find(([a,b])=>wall(x+a,z+b))||[0,0],X=x+a*.3,Z=z+b*.3,t=(R()-.5)*.6,px=X+(b?t:0),pz=Z+(a?t:0);
+  if(k<.13){for(const[p,q,h]of[[0,0,.3],[.17,.08,.2],[-.14,.1,.16]]){bulk(.07,h,.07,px+p,h/2,pz+q,0xd8e6d0);lit(.22,.08,.22,px+p,h+.02,pz+q,n>1?0x7dff9a:0x5ff5e0);bulk(.12,.05,.12,px+p,h+.08,pz+q,0x2f8a6a)}}
+  else if(k<.3)for(let i=0;i<4;i++){const s=.12+R()*.2;bulk(s,s*.7,s,px+(R()-.5)*.5,s*.3,pz+(R()-.5)*.4,[A,B,C,D][i],R(),R()*3,R())}
+  else if(k<.42)bulk(.5+R()*.4,.03,.4+R()*.3,px,.015,pz,theme.moss,0,R()*3,0);
+  else if(k<.5){bulk(.5,.035,.42,px,.018,pz,0x3f9a50,0,R(),0);bulk(.24,.05,.2,px+.05,.03,pz,0x6fdc6a,0,R(),0)}
+  else if(k<.55){bulk(.26,.05,.06,px,.03,pz,0xd9d0bd,0,R()*3,0);bulk(.16,.15,.17,px+.2,.08,pz-.05,0xd9d0bd,0,R()*3,0)}
+  if(b===-1&&k>.6&&!inStairs(r,x,z)&&k<.84){const h=.3+R()*.5;for(let i=0;i<3;i++){const g=h*(.5+R()*.5);bulk(.09,g,.05,x-.25+i*.24,1.2-g/2,z-.47,[theme.moss,0x3f7a5a,0x4f9a62][i])}}}}
+function shapeRoom(r,add,floor_){add(shapedFloor(r,floor_));const before=r.g.children.length;pourInto(r.g,()=>shapedWalls(r,add));for(const o of r.g.children.slice(before))o.frustumCulled=false;
+ if(r.runs.some(q=>q[3]===2)){const pos=[];for(const[z,a,b,v]of r.runs)if(v===2)for(const[x,y]of[[a-.5,z-.5],[a-.5,z+.5],[b+.5,z+.5],[a-.5,z-.5],[b+.5,z+.5],[b+.5,z-.5]])pos.push(x,-.16,y);const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();add(new THREE.Mesh(g,mat("slimepool",()=>new THREE.MeshBasicMaterial({color:0x46c46a,transparent:true,opacity:.72}))))}
+ DIRS.forEach(([dx,dz],d)=>{if(!r.doors[d])return;const k=r.mouth[d]+.72;for(const q of[-1.6,1.6])add(cube(.3,d===0?1.5:.85,.3,dz?q:dx*k,d===0?.75:.42,dz?dz*k:q,0x8d7bb8));const gate=add(cube(dz?2.9:.2,d===0?.9:.5,dz?.2:2.9,dx*k,d===0?.45:.25,dz*k,0xff5d7a,1));gate.visible=false;r.gates.push(gate)});
+ // lamps in the corners
+ r.lamps=add(new THREE.Group());const got=[];for(const[x,z]of r.edges.filter(q=>q[2]>1).concat(r.edges)){if(got.length>5||got.some(q=>Math.hypot(q[0]-x,q[1]-z)<5)||r.mouth.some((k,d)=>k&&Math.hypot(x-DIRS[d][0]*k,z-DIRS[d][1]*k)<2))continue;got.push([x,z]);const w=DIRS.filter(([a,b])=>!cellOf(r,x+a,z+b)).reduce((t,[a,b])=>[t[0]+a*.24,t[1]+b*.24],[x,z]);add(cube(.14,.7,.14,w[0],.35,w[1],0x4a3428));r.lamps.add(cube(.3,.3,.3,w[0],.85,w[1],theme.lamp||0xffb347,1))}}
+function buildRoom(r){const g=r.g=new THREE.Group();g.position.set(r.x*span(),0,r.y*span());lair.add(g);into=g;
  const boss=r.type==="boss",add=o=>(g.add(o),o);
  const floor_=boss||r.type==="chest"?r.type:theme.floor;
+ r.gates=[];if(r.cells)shapeRoom(r,add,floor_);else{
  if(r.stairs&&r.stairs.dir<0){const x=r.stairs.s*STAIR_X,a=x-.86,b=x+.86;ground(-5.55,a,-5.55,5.55,floor_);ground(b,5.55,-5.55,5.55,floor_);ground(a,b,STAIR_Z,5.55,floor_);ground(a,b,-5.55,-5.3,floor_)}else ground(-5.55,5.55,-5.55,5.55,floor_);
- r.gates=[];
  for(let d=0;d<4;d++){const[dx,dz]=DIRS[d],h=[1.1,.6,.34,.6][d],door=r.doors[d],spans=door?[[-5.8,-1.6],[1.6,5.8]]:[[-5.8,5.8]];
   for(const[a,b]of spans)masonry(dz?a:dx*5.75,dz?dz*5.75:a,dz?b:dx*5.75,dz?dz*5.75:b,h,(r.x*31+r.y*17+d*7+a*3+900)|0);
   if(!door)continue;
   ground(dx*5.75-(dz?1.6:.25),dx*5.75+(dz?1.6:.25),dz*5.75-(dz?.25:1.6),dz*5.75+(dz?.25:1.6),theme.floor,-.004);
   for(const k of[-1.55,1.55])add(cube(.3,d===0?1.4:.8,.3,dz?k:dx*5.7,d===0?.7:.4,dz?dz*5.7:k,0x8d7bb8));
   const gate=add(cube(dz?2.9:.2,d===0?.9:.5,dz?.2:2.9,dx*5.7,d===0?.45:.25,dz*5.7,0xff5d7a,1));gate.visible=false;r.gates.push(gate)}
- r.lamps=add(new THREE.Group());for(const[x,z]of[[-5,-5],[5,-5],[-5,5],[5,5]]){if(inStairs(r,x,z))continue;add(cube(.14,.7,.14,x,.35,z,0x4a3428));r.lamps.add(cube(.3,.3,.3,x,.85,z,theme.lamp||0xffb347,1))}
+ r.lamps=add(new THREE.Group());for(const[x,z]of[[-5,-5],[5,-5],[-5,5],[5,5]]){if(inStairs(r,x,z))continue;add(cube(.14,.7,.14,x,.35,z,0x4a3428));r.lamps.add(cube(.3,.3,.3,x,.85,z,theme.lamp||0xffb347,1))}}
  r.solids=[];if(theme.bones)cryptDecor(r,add);if(r.stairs)cornerStairs(r,add);if(ladderAt(r))ladder(r,add);
  r.crates=[];const n=r.type==="path"?3+pick(3):boss||r.type==="chest"||r.type==="start"||r.type==="landing"?0:1+pick(2);
- while(r.crates.length<n){const x=pick(7)-3,z=pick(7)-3;if(inStairs(r,x,z)||(Math.abs(x)<2&&Math.abs(z)<2)||x===0||z===0||r.crates.some(c=>c.x===x&&c.z===z))continue;r.crates.push({x,z,hp:2})}
+ for(let t=0;r.crates.length<n&&t<200;t++){const[x,z]=r.cells?r.spots[pick(r.spots.length)]||[0,0]:[pick(7)-3,pick(7)-3];if(inStairs(r,x,z)||(Math.abs(x)<2&&Math.abs(z)<2)||x===0||z===0||r.crates.some(c=>c.x===x&&c.z===z))continue;r.crates.push({x,z,hp:2})}
  for(const c of r.crates){const b=c.m=add(new THREE.Group());b.add(cube(.8,.75,.8,0,.38,0,0x9a6a3c),cube(.84,.1,.84,0,.58,0,0x5a3a2a),cube(.84,.1,.84,0,.18,0,0x5a3a2a));b.position.set(c.x,0,c.z)}
  r.chest=null;if(r.type==="chest"){const b=add(new THREE.Group());b.add(cube(1.1,.5,.8,0,.25,0,0x7a4b30),cube(1.14,.26,.84,0,.63,0,0x9a6a3c),cube(.2,.3,.08,0,.5,.43,0xffc857,1));r.chest={m:b,open:false}}
  r.drops=[];r.foes=[];r.live=false;r.foeGroup=add(new THREE.Group());
@@ -872,11 +953,11 @@ const DIM=.34,shades=new Map();
 function shadeOf(m,k){const key=m.uuid+k;let d=shades.get(key);if(!d){d=m.clone();d.color.multiplyScalar(k);shades.set(key,d)}return d}
 function lightRoom(r,k){if((r.level??1)===k)return;r.level=k;r.g.traverse(o=>{if(!o.material)return;const base=o.userData.lit||(o.userData.lit=o.material);o.material=k===1?base:shadeOf(base,k)})}
 function reveal(){for(const r of rooms){if(!r.g)continue;r.g.visible=!!r.seen&&r.floor===cur.floor;if(r!==cur){r.fade=0;lightRoom(r,DIM);for(const g of r.gates)g.visible=false}}}
-function enterRoom(r,from,walking){const prev=cur;lim=5.45;const fresh=!r.seen;cur=r;r.seen=true;
+function enterRoom(r,from,walking){const prev=cur;lim=5.45;for(const q of INSIDE)q.constant=r.cells?7.6:5.5;const fresh=!r.seen;cur=r;r.seen=true;
  for(const o of shots)world.remove(o.m);for(const e of fxs)world.remove(e.m);for(const e of pending)if(e.fall||e.mesh)world.remove(e.fall||e.mesh);for(const t of trails)world.remove(t.mesh);shots=[];fxs=[];pending=[];trails=[];debris.forEach(toss);debris=[];
- lair.position.set(-r.x*GAP,0,-r.y*GAP);
+ lair.position.set(-r.x*span(),0,-r.y*span());
  if(walking){ // same spot in the world, new numbers: move everything that travels with you
-  const dx=(r.x-prev.x)*GAP,dz=(r.y-prev.y)*GAP;for(const o of[P.m.position,...allies.map(a=>a.m.position),...(pet?[pet.m.position]:[]),eye,camL]){o.x-=dx;o.z-=dz}
+  const dx=(r.x-prev.x)*span(),dz=(r.y-prev.y)*span();for(const o of[P.m.position,...allies.map(a=>a.m.position),...(pet?[pet.m.position]:[]),eye,camL]){o.x-=dx;o.z-=dz}
   r.live=false}
  else{const d=from==null?null:DIRS[from];P.m.position.set(d?d[0]*4.6:0,0,d?d[1]*4.6:0);if(P.m.parent!==world)world.add(P.m);camSnap=true;
   allies.forEach((a,i)=>{a.m.position.set(P.m.position.x+(i?-.8:.8),0,P.m.position.z+(d?-d[1]*.9:.9));world.add(a.m)});if(pet)pet.m.position.set(P.m.position.x+.8,0,P.m.position.z+.4);r.live=false}
@@ -903,7 +984,7 @@ function addFoe(type,r){r=r||cur;let m,f;
  f.hp=Math.round(f.hp*theme.hp*(run?1+(type==="boss"?.7:.5)*(run.n-1):1));f.speed*=theme.speed;
  const tag=new THREE.Group(),gem=cube(.13,.13,.13,0,0,0,TINT[f.style],1);gem.rotation.set(.62,.78,0);tag.add(gem,new THREE.Mesh(new THREE.BoxGeometry(.165,.165,.165),ink));tag.children[1].rotation.copy(gem.rotation);
  tag.position.y=f.human?1.5:type==="big"?1.05:.85;if(type==="boss"){tag.position.y=1.65;tag.scale.setScalar(.8)}m.add(tag);
- let x,z,tries=0;do{x=pick(7)-3;z=pick(7)-3}while(tries++<60&&(inStairs(r,x,z)||r.crates.some(c=>c.x===x&&c.z===z)||r.foes.some(o=>o.m.position.x===x&&o.m.position.z===z)));
+ let x,z,tries=0;do{[x,z]=r.cells?r.spots[pick(r.spots.length)]||[1,1]:[pick(7)-3,pick(7)-3]}while(tries++<60&&(r.cells&&r.type!=="boss"&&tries<30&&r.foes.some(o=>Math.hypot(o.m.position.x-x,o.m.position.z-z)<2)||inStairs(r,x,z)||r.crates.some(c=>c.x===x&&c.z===z)||r.foes.some(o=>o.m.position.x===x&&o.m.position.z===z)));
  if(type==="boss")x=z=0;
  m.position.set(x,0,z);m.rotation.y=luck()*6.3;r.foeGroup.add(m);r.foes.push({...f,id:r.foeId=(r.foeId||0)+1,max:f.hp,type,m,t:luck()*3,flash:0})}
 
@@ -921,9 +1002,9 @@ let rings=[];const INSIDE=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,z])=>new THREE.Pla
 function ringOut(x,z,v=5.2,col=0xffb35a){if(told("r",x,z,v,col))return;const g=new THREE.Group(),glow=(a,b,o)=>new THREE.Mesh(new THREE.RingGeometry(a,b,64),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,clippingPlanes:INSIDE}));
  g.add(glow(.93,1,.95),glow(.84,.93,.3));const wall=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.3,48,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,clippingPlanes:INSIDE}));wall.rotation.x=Math.PI/2;wall.position.z=.12;g.add(wall);
  g.rotation.x=-Math.PI/2;g.position.set(x,.08,z);g.scale.set(.8,.8,1);world.add(g);rings.push({m:g,x,z,r:.8,v})}
-function ringTick(dt){for(const w of rings){w.r+=w.v*dt;w.m.scale.set(w.r,w.r,1);const fade=Math.max(0,Math.min(1,(8-w.r)/2.5));[.95,.28,.35].forEach((o,i)=>w.m.children[i].material.opacity=o*fade);
+function ringTick(dt){const far=cur.cells?12:8;for(const w of rings){w.r+=w.v*dt;w.m.scale.set(w.r,w.r,1);const fade=Math.max(0,Math.min(1,(far-w.r)/2.5));[.95,.28,.35].forEach((o,i)=>w.m.children[i].material.opacity=o*fade);
   const p=P.m.position,d=Math.hypot(p.x-w.x,p.z-w.z);if(!w.hit&&Math.abs(d-w.r)<.2+w.v*dt*.5&&hover()<.2&&!(P.roll>0)){w.hit=true;hurt();if(!playing)return}
-  if(w.r>8)world.remove(w.m)}rings=rings.filter(w=>w.r<=8)}
+  if(w.r>far)world.remove(w.m)}rings=rings.filter(w=>w.r<=far)}
 // a long glowing lane showing where a charge will go, and a wedge showing where a blade will pass
 function lane(x,z,a,len,wide,secs){if(told("l",x,z,a,len,wide,secs))return;const m=new THREE.Mesh(new THREE.PlaneGeometry(wide,len),new THREE.MeshBasicMaterial({color:0xff5d7a,transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,clippingPlanes:INSIDE}));m.rotation.set(-Math.PI/2,0,a);m.position.set(x+Math.sin(a)*len/2,.06,z+Math.cos(a)*len/2);world.add(m);fxs.push({m,vx:0,vz:0,life:secs})}
 function wedge(x,z,a,r,half,secs){if(told("w",x,z,a,r,half,secs))return;const m=new THREE.Mesh(new THREE.RingGeometry(.7,r,28,1,a-Math.PI/2-half,half*2),new THREE.MeshBasicMaterial({color:0xff5d7a,transparent:true,opacity:.36,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,clippingPlanes:INSIDE}));m.rotation.x=-Math.PI/2;m.position.set(x,.06,z);world.add(m);fxs.push({m,vx:0,vz:0,life:secs})}
@@ -947,10 +1028,10 @@ function bossTick(f,dt,d,ux,uz){const q=f.m.position,p=f.prey||P.m.position,u=f.
  if(A.k==="slam"){if(step(0,0))marker(q.x,q.z,2.3,0xff5d7a,lead(.85));if(t<.85){arms(-2.4-.5*k01(0,.6),.15);u.rig.rotation.x=-.2*k01(0,.6);u.rig.position.y=.12*k01(.3,.8)}else{arms(-.75+.3*k01(1,1.4));u.rig.rotation.x=.5*(1-k01(1.1,1.5))}
   if(step(1,.85)){shake=.45;J.punch=.5;shockwave(q,2.3);thud(60,.4,.8);noise(.3,900,80,.45,"lowpass");ringOut(q.x,q.z);if(near_(q.x,q.z,2.3)&&P.m.position.y<.35)hurt()}
   if(rage&&step(2,1.2)){shake=.3;thud(70,.3,.7);ringOut(q.x,q.z,6.4,0xff7a5a)}if(t>(rage?1.7:1.5))end(1.2);return}
- if(A.k==="rocks"){const n=rage?5:3,s=(t-.45)/.36,i=A.n;arms(-1.2);u.arms[i%2].rotation.x=-2.9+(s-i+1)*1.2;if(i<n&&t>=.45+i*.36){A.n++;noise(.14,500,1500,.2);const c=v=>Math.max(-4.6,Math.min(4.6,v)),sp=i?.9:0;rockThrow({x:q.x+ux*.6,z:q.z+uz*.6},c(p.x+(Math.random()-.5)*sp+(P.moved&&p===P.m.position?P.moved[0]*.9:0)),c(p.z+(Math.random()-.5)*sp+(P.moved&&p===P.m.position?P.moved[1]*.9:0)),.85)}
+ if(A.k==="rocks"){const n=rage?5:3,s=(t-.45)/.36,i=A.n;arms(-1.2);u.arms[i%2].rotation.x=-2.9+(s-i+1)*1.2;if(i<n&&t>=.45+i*.36){A.n++;noise(.14,500,1500,.2);const sp=i?.9:0;rockThrow({x:q.x+ux*.6,z:q.z+uz*.6},...tuck(p.x+(Math.random()-.5)*sp+(P.moved&&p===P.m.position?P.moved[0]*.9:0),p.z+(Math.random()-.5)*sp+(P.moved&&p===P.m.position?P.moved[1]*.9:0)),.85)}
   if(t>.45+n*.36+.5)end(1.3);return}
  if(A.k==="leap"){if(t<.55){const s=k01(0,.4);u.rig.scale.y=1-.3*s;arms(.9*s,.3)}
-  if(step(0,.55)){const c=v=>Math.max(-4.2,Math.min(4.2,v));A.a=[q.x,q.z];A.b=[c(p.x),c(p.z)];A.face=face;marker(A.b[0],A.b[1],1.9,0xff5d7a,lead(.8));noise(.4,300,1200,.35);thud(110,.2,.5)}
+  if(step(0,.55)){A.a=[q.x,q.z];A.b=tuck(p.x,p.z,.9,4.2);A.face=face;marker(A.b[0],A.b[1],1.9,0xff5d7a,lead(.8));noise(.4,300,1200,.35);thud(110,.2,.5)}
   if(A.b&&t<1.35){const k=k01(.55,1.35);q.x=A.a[0]+(A.b[0]-A.a[0])*k;q.z=A.a[1]+(A.b[1]-A.a[1])*k;q.y=Math.sin(k*Math.PI)*3.1;arms(-2.9,.35);u.legs.forEach(l=>l.rotation.x=-.8)}
   if(A.face!==undefined)f.m.rotation.y=A.face;u.shade.position.y=.012-q.y/2;
   if(step(1,1.35)){q.y=0;u.shade.position.y=.012;shake=.55;J.punch=.6;shockwave(q,1.9);thud(48,.5,.9);noise(.4,800,60,.5,"lowpass");ringOut(q.x,q.z);const hit=near_(q.x,q.z,1.9);stagger(f,rage?1:1.4,"OPEN!");if(hit&&hover()<.35)hurt()}return}
@@ -1033,7 +1114,7 @@ function castSpell(as){const id=as?as.id:spellId();if(!playing||!id||J.intro||wi
  later({t:0,dur:at,done:()=>{if(!playing)return;const p=P.m.position,x=p.x+Math.sin(aim)*.5,z=p.z+Math.cos(aim)*.5,O={style:st,id};J.punch=Math.max(J.punch,.5);shake=Math.max(shake,.16);
   if(id==="sword"){const n=2+k,r=1.8+.15*k;P.spin=n*.17;P.swing=P.dur=n*.17;P.move="fore";P.cd=P.swing;for(let i=0;i<n;i++)later({t:-i*.17,dur:.05,done:()=>{if(!playing)return;const q=P.m.position,m=waveModel(S.hue,r);m.position.set(q.x,.6,q.z);m.children.forEach(c=>c.position.z=0);m.rotation.y=i*2.2;world.add(m);later({t:0,dur:.2,mesh:m,tick:t=>{m.rotation.y+=.3;m.children.forEach(c=>c.material.opacity*=.86)}});noise(.14,700,3000,.3);let h=0;for(const f of foes)if(f.hp>0&&Math.hypot(f.m.position.x-q.x,f.m.position.z-q.z)<r+f.r){h++;const a=Math.atan2(f.m.position.x-q.x,f.m.position.z-q.z);strike(f,2.4*boost,Math.sin(a)*1.6,Math.cos(a)*1.6,st,true)}for(const c of[...crates])if(Math.hypot(c.x-q.x,c.z-q.z)<r)breakCrate(c,99);for(const o of shots)if(!o.mine&&Math.hypot(o.m.position.x-q.x,o.m.position.z-q.z)<r){o.life=0;world.remove(o.m)}if(h)hitFeel(aim,false,h)}})}
   else if(id==="sword2")for(let i=0;i<k;i++)later({t:-i*.16,dur:.01,done:()=>playing&&(noise(.2,500,2600,.35),send(waveModel(S.hue,.85),x,z,aim,9,{...O,dmg:4.5*boost,r:.75,pierce:true,motes:S.hue}))});
-  else if(id==="sword3"){const cut=new Map();for(let i=0;i<5+k;i++){const X=p.x+Math.sin(aim)*(1+i*.85),Z=p.z+Math.cos(aim)*(1+i*.85);if(Math.abs(X)<5.4&&Math.abs(Z)<5.4)later({t:-i*.06,dur:.02,done:()=>{if(!playing)return;spikes(X,Z,i%2?0x7a3fd0:0xc77dff,1.1,4);let h=0;for(const f of foes)if(f.hp>0&&Math.hypot(f.m.position.x-X,f.m.position.z-Z)<.85+f.r&&(cut.get(f)||0)<2){cut.set(f,(cut.get(f)||0)+1);h++;strike(f,3.2*boost,Math.sin(aim)*2,Math.cos(aim)*2,st,true)}for(const c of[...crates])if(Math.hypot(c.x-X,c.z-Z)<.9)breakCrate(c,99);thud(80+i*12,.14,.35)}})}for(let i=1;i<k;i++)for(const s of[-1,1])send(waveModel(S.hue,.6),x,z,aim+s*.42*i,8,{...O,dmg:2.5*boost,r:.5,pierce:true})}
+  else if(id==="sword3"){const cut=new Map();for(let i=0;i<5+k;i++){const X=p.x+Math.sin(aim)*(1+i*.85),Z=p.z+Math.cos(aim)*(1+i*.85);if(openAir(X,Z))later({t:-i*.06,dur:.02,done:()=>{if(!playing)return;spikes(X,Z,i%2?0x7a3fd0:0xc77dff,1.1,4);let h=0;for(const f of foes)if(f.hp>0&&Math.hypot(f.m.position.x-X,f.m.position.z-Z)<.85+f.r&&(cut.get(f)||0)<2){cut.set(f,(cut.get(f)||0)+1);h++;strike(f,3.2*boost,Math.sin(aim)*2,Math.cos(aim)*2,st,true)}for(const c of[...crates])if(Math.hypot(c.x-X,c.z-Z)<.9)breakCrate(c,99);thud(80+i*12,.14,.35)}})}for(let i=1;i<k;i++)for(const s of[-1,1])send(waveModel(S.hue,.6),x,z,aim+s*.42*i,8,{...O,dmg:2.5*boost,r:.5,pierce:true})}
   else if(id==="bow"){const m=new THREE.Group();m.add(cube(.06,.06,.8,0,0,0,0xe9d2a8,1),gem3(0x8dff7a,.17,.17,.3,0,0,.5),gem3(0x8dff7a,.3,.3,1.1,0,0,.1,.3));for(const r of[0,Math.PI/2]){const f=cube(.26,.04,.18,0,0,-.36,0x5ff5e0,1);f.rotation.z=r;m.add(f)}m.scale.setScalar(1+.2*k);send(m,x,z,aim,17,{...O,dmg:(7+k)*boost,r:.25+.08*k,pierce:true,motes:S.hue})}
   else if(id==="bow2"){const m=shotModel("bow2");m.scale.setScalar(1.9);send(m,x,z,aim,12,{...O,dmg:3*boost,r:.25,end:(X,Z)=>{const r=1.9+.25*k;blast(X,Z,r,4*boost,st,0x8fe8ff,true);for(const f of foes)if(Math.hypot(f.m.position.x-X,f.m.position.z-Z)<r+f.r)chill(f,1.8+.5*k,true);for(let i=0;i<9;i++){const a=i/9*6.28;spikes(X+Math.sin(a)*r*.7,Z+Math.cos(a)*r*.7,i%2?0xc8f6ff:0x8fe8ff,.6,2)}[1300,1700,2100].forEach((f,i)=>tone(f,.25,.12,i*.05,"triangle"));shake=.25}})}
   else if(id==="crossbow"){const n=5+2*k;for(let i=0;i<n;i++){const a=aim+(i/(n-1)-.5)*1.15;shoot(x,z,Math.sin(a)*14,Math.cos(a)*14,true,2.4*boost,"crossbow","crossbow");Object.assign(shots[shots.length-1],{own:true,style:st})}thud(90,.25,.6)}
@@ -1076,13 +1157,14 @@ let xp={melee:0,range:0,magic:0,wood:0,mine:0};try{Object.assign(xp,JSON.parse(l
 // every skill stops at level 40
 const CAP=40,need=l=>50*l*(l-1),levelOf=v=>Math.min(CAP,Math.floor((1+Math.sqrt(1+v*.08))/2)),toNext=v=>{const l=levelOf(v);return l>=CAP?100:(v-need(l))/(need(l+1)-need(l))*100},bonus=style=>1+.05*(levelOf(xp[style])-1);
 // total level: the three skill levels added together, divided by 1.2 and rounded down
-const totalOf=x=>Math.floor((levelOf(x.melee)+levelOf(x.range)+levelOf(x.magic))/1.2),total=()=>totalOf(xp),GATE=25;
+const totalOf=x=>Math.floor((levelOf(x.melee)+levelOf(x.range)+levelOf(x.magic))/1.2),total=()=>totalOf(xp);
 const armorPieces=()=>Object.keys(SLOTS).filter(k=>gear.worn[k]).length;
-const DUNGEONS={ruins:{name:"The Stairwell",x:0,hp:1,speed:1,extra:0,floor:"stone",stone:[0x35505a,0x2e4650,0x3d5862,0x2a404b],moss:0x2f5853,sky:0x071218,slime:[0x6fdc6a,0x4f9dff],flesh:0x8fb87a},
+const DUNGEONS={ruins:{name:"The Stairwell",shaped:true,x:0,hp:1,speed:1,extra:0,floor:"stone",stone:[0x35505a,0x2e4650,0x3d5862,0x2a404b],moss:0x2f5853,sky:0x071218,slime:[0x6fdc6a,0x4f9dff],flesh:0x8fb87a},
  crypt:{name:"The Violet Crypt",x:-4.1,hp:1.3,speed:1.06,extra:1,open:true,tough:true,iron:true,bones:true,lamp:0xc77dff,floor:"crypt",stone:[0x4a3a66,0x3f3158,0x544274,0x392c50],moss:0x6a3f8a,sky:0x100a1c,slime:[0xc77dff,0xff6fd0],flesh:0xa99ac4,boss:"The Warden"},
  forge:{name:"The Ember Forge",x:4.1,hp:2.6,speed:1.2,extra:1,floor:"forge",stone:[0x5c3a34,0x4f302c,0x69443a,0x472a28],moss:0x8a3a20,sky:0x1a0a08,slime:[0xff8a3a,0xffc857],flesh:0xb87a5a,boss:"The Smelter",hard:true}};
 let dest="ruins",theme=DUNGEONS.ruins,win=null;
-const open_=k=>k==="ruins"||!!DUNGEONS[k].open||total()>=GATE;
+// only the slime dungeon is open while the others are rebuilt with rooms of every shape
+const open_=k=>!!DUNGEONS[k].shaped;
 // how many bars of health a hit takes: the crypt punishes you for coming without armor, the forge always does
 const blow=()=>theme.hard?(armorPieces()<2?3:2):theme.tough&&armorPieces()<2?2:1;
 let pending=[];
@@ -1292,7 +1374,7 @@ function itemModel(kind){const g=new THREE.Group(),c=hueOf(kind),P2=(w,h,d,x,y,z
  else{pixels([".#.#.","##o##","#ooo#",".#o#.","..#.."],c,.078,.11);P2(.16,.05,.16,0,-.25,0,0xffc857)}
  return g}
 const RARE=new Set(["core","rapid","power","triple","boots","maxhp"]);
-function drop(kind,x,z){const m=new THREE.Group(),item=itemModel(kind),col=hueOf(kind);item.scale.setScalar(1.2);m.add(item);m.position.set(x,.35,z);
+function drop(kind,x,z){if(cur&&cur.cells)[x,z]=tuck(x,z,.25);const m=new THREE.Group(),item=itemModel(kind),col=hueOf(kind);item.scale.setScalar(1.2);m.add(item);m.position.set(x,.35,z);
  const glow=(geo,op)=>new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
  const ring=glow(new THREE.RingGeometry(.2,.3,24),.55);ring.rotation.x=-Math.PI/2;ring.position.y=-.33;m.add(ring);
  if(RARE.has(kind)||kind.startsWith("gear:")||kind.startsWith("weapon:")){const beam=glow(new THREE.CylinderGeometry(.07,.17,1.6,12,1,true),.2);beam.position.y=.45;m.add(beam)}
@@ -1315,7 +1397,7 @@ function heights(root,solids,ox=0,oz=0){const todo=solids.filter(s=>s[4]===undef
  for(const q of todo){const[a,b,c,d]=q,mx=(a+b)/2,mz=(c+d)/2;let top=0;for(const[x,z,hx,hz,y]of boxes)if(y>top&&(x>a-.02&&x<b+.02&&z>c-.02&&z<d+.02||Math.abs(mx-x)<hx&&Math.abs(mz-z)<hz))top=y;q[4]=top<.1||top>TALL?Infinity:top}}
 const solidsHere=()=>lobby?lobby.solids:cur&&cur.solids||[];
 // y is how high your feet are: low things stop blocking once you are above them
-function blocked(x,z,r,y=0,e=LEDGE){return solidsHere().some(([a,b,c,d,h=Infinity])=>x>a-r&&x<b+r&&z>c-r&&z<d+r&&h>0&&y<h-e)||y<CRATE-e&&(crates.some(c=>Math.abs(x-c.x)<.4+r&&Math.abs(z-c.z)<.4+r)||!!chest&&Math.abs(x)<.55+r&&Math.abs(z)<.4+r)}
+function blocked(x,z,r,y=0,e=LEDGE){return !lobby&&!!cur&&!!cur.cells&&!fits(x,z,r,true)||solidsHere().some(([a,b,c,d,h=Infinity])=>x>a-r&&x<b+r&&z>c-r&&z<d+r&&h>0&&y<h-e)||y<CRATE-e&&(crates.some(c=>Math.abs(x-c.x)<.4+r&&Math.abs(z-c.z)<.4+r)||!!chest&&Math.abs(x)<.55+r&&Math.abs(z)<.4+r)}
 // the top of whatever is under your feet
 function floorAt(x,z,y,e=LEDGE){let f=0;const r=.1;for(const[a,b,c,d,h=Infinity]of solidsHere())if(h>f&&y>=h-e&&x>a-r&&x<b+r&&z>c-r&&z<d+r)f=h;if(CRATE>f&&y>=CRATE-e&&(crates.some(c=>Math.abs(x-c.x)<.4+r&&Math.abs(z-c.z)<.4+r)||chest&&Math.abs(x)<.55+r&&Math.abs(z)<.4+r))f=CRATE;return f}
 // coming down beside something, you slide off its edge rather than into it
@@ -1323,7 +1405,7 @@ function slideOff(dt,e){const p=P.m.position,r=.28,y=p.y,list=[...solidsHere(),.
  for(const[a,b,c,d,h=Infinity]of list){if(!(h>0&&y<h-e&&p.x>a-r&&p.x<b+r&&p.z>c-r&&p.z<d+r))continue;const n=.002,ways=[[a-r-n-p.x,0],[b+r+n-p.x,0],[0,c-r-n-p.z],[0,d+r+n-p.z]].sort((m,n)=>Math.abs(m[0]+m[1])-Math.abs(n[0]+n[1])),w=ways.find(([x,z])=>!blocked(p.x+x,p.z+z,r,y,e))||ways[0],l=Math.abs(w[0]+w[1]),k=Math.min(1,5*dt/l);p.x+=w[0]*k;p.z+=w[1]*k}}
 const hover=()=>P.m.position.y-(P.floor||0);
 function move(o,dx,dz,r){const p=o.position,edge=lim-r,party=P&&(o===P.m||allies.some(a=>a.m===o));
- const me=P&&o===P.m,y=me?p.y:0,e=me&&o.userData.air?GRAB:LEDGE,ok=(x,z)=>{if(blocked(x,z,r,y,e))return false;if(lobby)return[lobby.bounds,...(lobby.lanes||[])].some(([x0,x1,z0,z1])=>x>=x0+r&&x<=x1-r&&z>=z0+r&&z<=z1-r);if(Math.abs(x)<=edge&&Math.abs(z)<=edge)return true;
+ const me=P&&o===P.m,y=me?p.y:0,e=me&&o.userData.air?GRAB:LEDGE,ok=(x,z)=>{if(blocked(x,z,r,y,e))return false;if(lobby)return[lobby.bounds,...(lobby.lanes||[])].some(([x0,x1,z0,z1])=>x>=x0+r&&x<=x1-r&&z>=z0+r&&z<=z1-r);if(cur.cells)return fits(x,z,r,party&&(cur.done||!cur.live||inWay(p.x,p.z,r)));if(Math.abs(x)<=edge&&Math.abs(z)<=edge)return true;
   if(!party||!cur.doors.length)return false;const d=Math.abs(x)>edge?(x>0?1:3):(z>0?2:0),side=d%2?z:x;
   if(!cur.doors[d]||Math.abs(side)>=1.25)return false;
   return cur.done||!cur.live||(Math.abs(x)<=Math.abs(p.x)+1e-6&&Math.abs(z)<=Math.abs(p.z)+1e-6)};
@@ -1387,8 +1469,17 @@ function hud(){const hp=Math.max(P.hp,0),bar=$("hp");bar.firstChild.style.width=
  const st=STYLE[P.kind],weak=Object.keys(BEATS).find(k=>BEATS[k]===st),dot=k=>"<i style='background:#"+TINT[k].toString(16).padStart(6,"0")+"'></i>";
  $("tri").innerHTML=SKILL[st]+" "+levelOf(xp[st])+" &nbsp;strong "+dot(BEATS[st])+" &nbsp;weak "+dot(weak);
  $("loot").textContent="Coins "+haul.coin+" · Gel "+haul.gel+" · Cloth "+haul.cloth+(theme.iron?" · Iron "+haul.iron:"");$("buffs").textContent=P.list.join(", ")}
+function shapedMap(g,S,known){const u=6.2,mid=r=>[S/2+(r.x-cur.x)*18*u,S/2+(r.y-cur.y)*18*u],box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x-w/2,y-h/2,w,h)},dot=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+ for(const line of[true,false])for(const r of known){const[x,y]=mid(r);if(Math.abs(x-S/2)>S||Math.abs(y-S/2)>S)continue;const here=r===cur,edge=here?(r.live&&!r.done?"#ff5d7a":"#5ff5e0"):"#8d7bb8",fill=here?"#14414a":"#39325c",o=line?(here?4:2.5):0;
+  for(const[z,a,b,v]of r.runs){g.fillStyle=line?edge:v===2?"#3f9a58":v===4&&!here?"#2f294e":fill;const x0=Math.max(-9,a-.5),x1=Math.min(9,b+.5),z0=Math.max(-9,z-.5),z1=Math.min(9,z+.5);g.fillRect(x+x0*u-o,y+z0*u-o,(x1-x0)*u+o*2+.4,(z1-z0)*u+o*2+.4)}}
+ const steps=(X,Y,v,dir)=>{for(let i=0;i<4;i++)box(X+(i-1.5)*v*1.5,Y+v*2.4-(dir>0?i:3-i)*v*.75,v*1.5,v*(1.2+(dir>0?i:3-i)*1.5),dir>0?"#ffd98a":"#5ff5e0");g.fillStyle="#fff";g.beginPath();const y0=Y-v*(dir>0?4.6:2.1),h=v*1.7*dir;g.moveTo(X-v*2,y0+(dir>0?h:0));g.lineTo(X+v*2,y0+(dir>0?h:0));g.lineTo(X,y0+(dir>0?0:-h));g.fill()};
+ for(const r of known){const[x,y]=mid(r),here=r===cur;if(r.stairs)steps(x+r.stairs.s*3.9*u,y-3.4*u,3.4,r.stairs.dir);if(ladderAt(r)){const lx=x+ladderAt(r)*3.9*u,ly=y-4*u;for(const q of[-1,1])box(lx+q*5,ly,2.4,17,"#ffd98a");for(let i=-1;i<2;i++)box(lx,ly+i*5,10,2,"#ffd98a")}
+  if(!here){for(const q of mates())if(q.room===r.i){dot(x+16,y-16,9,"#0b1020");dot(x+16,y-16,7,"#5ff5e0")}if(r.type==="boss"){dot(x,y-4,14,"#ff5d7a");box(x,y+10,15,10,"#ff5d7a");for(const k of[-1,1])dot(x+k*6,y-4,4,"#1c1830")}else if(r.type==="chest"){box(x,y+3,26,16,"#c98a48");box(x,y-8,28,9,"#ffc857")}else if(!r.done)for(let i=0;i<Math.min(3,r.foes.length);i++)dot(x+(i-1)*12,y,4.6,"#ff5d7a")}}
+ const at=q=>[S/2+q.x*u,S/2+q.z*u];for(const c of crates)box(...at(c),7,7,"#c98a48");if(chest)box(S/2,S/2,13,10,chest.open?"#8a6a3a":"#ffc857");for(const d of drops)dot(...at(d.m.position),3,"#ffe08a");for(const f of foes)dot(...at(f.m.position),f.type==="boss"?9:4.4,"#ff5d7a");
+ for(const a of allies)dot(...at(a.m.position),4,"#8aa0ff");for(const q of mates())if(q.room===cur.i&&q.m)dot(...at(q.m.position),4.6,"#5ff5e0");if(P)mapArrow(g,...at(P.m.position),Math.PI-P.m.rotation.y,1.25)}
+const mapArrow=(g,x,y,a,k)=>{g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,-7*k);g.lineTo(5*k,6*k);g.lineTo(0,3*k);g.lineTo(-5*k,6*k);g.closePath();g.fillStyle="#fff";g.fill();g.lineWidth=2;g.strokeStyle="#0b1020";g.stroke();g.restore()};
 function drawMap(){const g=$("map").getContext("2d"),S=248;g.clearRect(0,0,S,S);if(!rooms||!cur||!cur.doors.length)return;
- const known=rooms.filter(r=>r.seen&&r.floor===cur.floor),xs=known.map(r=>r.x),ys=known.map(r=>r.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const known=rooms.filter(r=>r.seen&&r.floor===cur.floor);if(cur.cells){shapedMap(g,S,known);return}const xs=known.map(r=>r.x),ys=known.map(r=>r.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  // centred on your room, big enough to see what is in it
  const cell=78,size=cell*.84,mid=r=>[S/2+(r.x-cur.x)*cell,S/2+(r.y-cur.y)*cell];
  const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x-w/2,y-h/2,w,h)},dot=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
@@ -1514,9 +1605,11 @@ function tick(dt){
  if(moving)P.face=[ix,iz];
  if(P.roll>0){const l=Math.hypot(...P.face)||1;move(P.m,P.face[0]/l*7.2*dt,P.face[1]/l*7.2*dt,.28)}else if(moving){const off=P.ready>0?turnBy(Math.atan2(ix,iz)-P.m.rotation.y):0,v=(P.boots?4.6:3.5)*P.pace*(P.swift>0?1.25:1)*(1-.09*(1-Math.cos(off)))*dt;move(P.m,ix*v,iz*v,.28)}for(const k of["swift","might"])if(P[k]>0&&(P[k]-=dt)<=0){P[k]=0;drawBar();say(nameOf(k)+" has worn off")}
   // ease toward the middle of a doorway so you don't snag on its posts
- if(cur.done&&moving)for(let d=0;d<4;d++){const[dx,dz]=DIRS[d],side=dz?p.x:p.z;if(cur.doors[d]&&ix*dx+iz*dz>.35&&p.x*dx+p.z*dz>4.6&&Math.abs(side)>.8&&Math.abs(side)<2.3){const n=Math.sign(side)*-3*dt;if(dz)p.x+=n;else p.z+=n}}
- if(Math.abs(p.x)>6||Math.abs(p.z)>6){const d=p.x>6?1:p.x<-6?3:p.z>6?2:0;enterRoom(cur.doors[d],(d+2)%4,true)}
- if(!cur.live&&(Math.max(Math.abs(p.x),Math.abs(p.z))<4.7||foes.some(f=>f.hp<f.max)))activate();
+ if(cur.done&&moving)for(let d=0;d<4;d++){const[dx,dz]=DIRS[d],side=dz?p.x:p.z;if(cur.doors[d]&&ix*dx+iz*dz>.35&&p.x*dx+p.z*dz>(cur.cells?cur.mouth[d]-1.2:4.6)&&Math.abs(side)>.8&&Math.abs(side)<2.3){const n=Math.sign(side)*-3*dt;if(dz)p.x+=n;else p.z+=n}}
+ const rim=cur.cells?9:6;if(Math.abs(p.x)>rim||Math.abs(p.z)>rim){const d=p.x>rim?1:p.x<-rim?3:p.z>rim?2:0;enterRoom(cur.doors[d],(d+2)%4,true)}
+ if(!cur.live&&((cur.cells?!inWay(p.x,p.z,.62):Math.max(Math.abs(p.x),Math.abs(p.z))<4.7)||foes.some(f=>f.hp<f.max)))activate();
+ // caught in the doorway when the fight starts: the gate shuts behind you, so in you go
+ if(cur.cells&&cur.live&&!cur.done&&inWay(p.x,p.z,.3)){if(Math.abs(p.x)>Math.abs(p.z))p.x-=Math.sign(p.x)*4*dt;else p.z-=Math.sign(p.z)*4*dt}
  const sword=P.kind==="sword"||P.kind==="fists";
  // you aim yourself: attack-button drag, right stick, mouse, and otherwise the way you walk
  const shooting=!held&&(firing||padFire||keys.KeyJ||keys.KeyF),cursor=drag===null&&padAim===null&&mouseAim?floorPoint():null;
@@ -1556,13 +1649,13 @@ function tick(dt){
   if(a.hit&&(a.hit.t-=dt)<=0){attack(a.m,a.m.userData.kind,a.hit.aim,.5,false);a.hit=null}
   animate(a.m,dt,walking,false,"walk");if(near||a.swing>0){pose(a.m,kind,a.swing);liven(a.m,kind,a.swing,dt,walking,Math.atan2(tx,tz))}});
 
- const lead=leads();role=!run?0:lead?1:2;for(const f of(cur.live||role===2?foes:[])){const full=dt;{const dt=full*coldTick(f,full);if(f.frozen>0)continue;const q=f.m.position,to=prey(f),dx=to.x-q.x,dz=to.z-q.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;f.t+=dt;f.flash-=dt;f.steady-=dt;
-  f.m.rotation.y=Math.atan2(dx,dz);
+ const lead=leads();role=!run?0:lead?1:2;for(const f of(cur.live||role===2?foes:[])){const full=dt;{const dt=full*coldTick(f,full);if(f.frozen>0)continue;const q=f.m.position,to=prey(f),dx=to.x-q.x,dz=to.z-q.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,[wx,wz]=role===2||f.type==="boss"?[ux,uz]:wayTo(f,to,ux,uz),clear=f.type==="boss"||f.direct!==false||sees(q,to);f.t+=dt;f.flash-=dt;f.steady-=dt;
+  f.m.rotation.y=clear?Math.atan2(dx,dz):Math.atan2(wx,wz);
   if(f.human){animate(f.m,dt,!f.act&&!(f.stun>0),false,"walk");const u=f.m.userData;if(f.type==="zombie")u.arms.forEach((a,i)=>{a.rotation.x=-1.45+Math.sin(f.t*4+i*2)*.15;a.rotation.z=0})}
-  if(f.type==="slime"||f.type==="big"){const h=Math.abs(Math.sin(f.t*4.5)),r=f.m.children[0];r.position.y=h*.3;r.scale.y=.75+h*.4;r.scale.x=r.scale.z=1.2-h*.25;go(f.m,ux*f.speed*h*1.5*dt,uz*f.speed*h*1.5*dt,f.r)}
-  if(f.type==="big"&&(f.cd-=dt)<0){f.cd=2.8;shoot(q.x,q.z,ux*3.6,uz*3.6)}
-  if(f.type==="zombie"){go(f.m,ux*f.speed*dt,uz*f.speed*dt,f.r);if((f.cd-=dt)<0){f.cd=3.2;shoot(q.x,q.z,ux*4.4,uz*4.4)}}
-  if(f.type==="archer"){const way=d<3.2?-1:d>5?1:0;go(f.m,(ux*way+uz*(way?0:.45))*f.speed*dt,(uz*way-ux*(way?0:.45))*f.speed*dt,f.r);f.cd-=dt;const u=f.m.userData;
+  if(f.type==="slime"||f.type==="big"){const h=Math.abs(Math.sin(f.t*4.5)),r=f.m.children[0];r.position.y=h*.3;r.scale.y=.75+h*.4;r.scale.x=r.scale.z=1.2-h*.25;go(f.m,wx*f.speed*h*1.5*dt,wz*f.speed*h*1.5*dt,f.r)}
+  if(f.type==="big"&&(f.cd-=dt)<0&&clear){f.cd=2.8;shoot(q.x,q.z,ux*3.6,uz*3.6)}
+  if(f.type==="zombie"){go(f.m,wx*f.speed*dt,wz*f.speed*dt,f.r);if((f.cd-=dt)<0&&clear){f.cd=3.2;shoot(q.x,q.z,ux*4.4,uz*4.4)}}
+  if(f.type==="archer"){const way=!clear?1:d<3.2?-1:d>5?1:0,[ax,az]=way>0?[wx,wz]:[ux,uz];go(f.m,(ax*way+uz*(way?0:.45))*f.speed*dt,(az*way-ux*(way?0:.45))*f.speed*dt,f.r);f.cd-=dt;if(!clear)f.cd=Math.max(f.cd,1);const u=f.m.userData;
    if(f.cd<.95){levelWeapon(u);bowPose(u,"quick",(.95-f.cd)/.95*MOVES.quick.at*.99)}if(f.cd<0){f.cd=2.6;shoot(q.x,q.z,ux*6,uz*6,false,0,"bow")}}
   if(f.type==="boss"&&f.stun>0){f.stun-=dt;const u=f.m.userData;u.head.rotation.x=.55;u.rig.rotation.x=.22;u.arms.forEach(a=>a.rotation.x=-.2);if(f.stun<=0)u.head.rotation.x=u.rig.rotation.x=0;$("boss").firstChild.style.width=Math.max(0,f.hp/f.max*100)+"%"}
   else if(f.type==="boss"){bossTick(f,dt,d,ux,uz);$("boss").firstChild.style.width=Math.max(0,f.hp/f.max*100)+"%";if(!playing)return}
@@ -1572,7 +1665,7 @@ function tick(dt){
 
  for(const s of[...shots]){ghost=s.ghost||null;const q=s.m.position;q.x+=s.dx*dt;q.z+=s.dz*dt;s.life-=dt;if(s.still)shotTick(s,dt);else{s.m.rotation.x+=dt*8;s.m.rotation.y+=dt*6}
   if(s.curve){const c2=Math.cos(s.curve*dt),sn=Math.sin(s.curve*dt),dx=s.dx;s.dx=dx*c2+s.dz*sn;s.dz=-dx*sn+s.dz*c2;s.curve*=Math.exp(-dt*2.5)}
-  if(Math.abs(q.x)>5.5||Math.abs(q.z)>5.5)s.life=0;
+  if(!openAir(q.x,q.z))s.life=0;
   const c=crates.find(c=>Math.abs(q.x-c.x)<.45&&Math.abs(q.z-c.z)<.45);
   const burst=()=>{if(s.kind!=="staff"||s.id==="staff2")return;spark(q.x,q.z,0xb78bff,WEAPON.staff.splash);for(const o of foes)if(!s.hit.has(o)&&Math.hypot(q.x-o.m.position.x,q.z-o.m.position.z)<WEAPON.staff.splash+o.r)strike(o,s.dmg/2,0,0,s.style,mineOf(s))};
   const boom=()=>{if(s.blast){const n=blast(q.x,q.z,s.blast,s.blastDmg,s.style,s.id==="crossbow2"?0xff8a3c:0xffc857,mineOf(s));if(n)volleyHit(s);s.blast=0}};
@@ -1589,7 +1682,7 @@ function tick(dt){
  foes=cur.foes=foes.filter(f=>f.hp>0);
  if(!foes.length&&!cur.done){cur.done=true;say("Room clear");if(P.hp<P.max){P.hp++;popNumber(P.m.position,"+"+HP,false,"heal");hud()}thud(520,.3,.18);
   // your first cleared room always turns up something to hold
-  if(!ARMS.some(w=>gear.owned["w_"+w])){const w=findWeapon();if(w){drop(w,0,0);say("Something dropped")}}}
+  if(!ARMS.some(w=>gear.owned["w_"+w])){const w=findWeapon();if(w){drop(w,...(cur.cells?[P.m.position.x,P.m.position.z-1]:[0,0]));say("Something dropped")}}}
  for(const g of cur.gates)g.visible=cur.live&&!cur.done;
 
  if(chest&&!chest.open&&cur.live&&Math.hypot(p.x,p.z)<1.4){chest.open=cur.opened=true;chest.m.children[1].position.set(0,.95,-.4);
@@ -2381,7 +2474,7 @@ function signs(){const el=$("signs");el.innerHTML="";
  plate(0,0,0,"-","-");const t=el.lastChild;lobby.lands.wild.data.tag=t;t.textContent="";t.append(document.createElement("span"),document.createElement("small"));t.hidden=t.off=true;t.only="wild";
  for(const k in TOWNS){const T=TOWNS[k],hub=k==="hub",s=T.stop,ok=open_(s.k),d=DUNGEONS[s.k],[ox,oz]=OFF[k],put=(x,y,z,...a)=>plate(x+ox,y,z+oz,...a);
   for(const q of T.doors)put(q.x,2.75,q.z+.6,q.k==="bank"?"Bank":"Merchant",q.k==="bank"?"Your vault":"Buy and sell");put(T.portal.x,3,T.portal.z,"Your homestead","Build, farm, craft");
-  put(s.x,2.85,s.z+.1,d.name,ok?(hub?"Walk in to start":"New: iron gear"):"Sealed until total level "+GATE,ok?"":"shut");put(0,3.1,(hub?CASTLE:-9.5)+.5,"The castle",hub?"Slime dungeon":"Skeleton dungeon");
+  put(s.x,2.85,s.z+.1,d.name,ok?(hub?"Walk in to start":"New: iron gear"):"Closed for now",ok?"":"shut");put(0,3.1,(hub?CASTLE:-9.5)+.5,"The castle",hub?"Slime dungeon":"Skeleton dungeon");
   put(hub?12.5:6.4,1.9,hub?4:5.2,"Campfire","Sit a while")}}
 function placeSigns(){const st=$("stage"),w=st.clientWidth,h=st.clientHeight,show=$("bag").hidden&&$("maker").hidden&&$("vault").hidden&&$("queue").hidden&&!queue&&!build,c=activeCam();
  $("signs").hidden=!show;if(!show)return;const p=P.m.position,[ox,oz]=OFF[lobby.place]||[0,0];
@@ -2648,7 +2741,7 @@ function vaultTick(dt){const s=lobby.spot,v=lobby.vault;if(!s)return;const p=P.m
   f.m.position.set(f.from.x+(v.x-f.from.x)*k,.9+.55*k+Math.sin(k*Math.PI)*1.2,f.from.z+(v.z-f.from.z)*k);f.m.rotation.y+=dt*7}
  v.open+=((near==="bank"||busy?1:0)-v.open)*Math.min(1,dt*9);v.lid.rotation.x=-1.85*v.open;v.light.intensity=1.6*v.open}
 function panel(){const q=$("queue"),d=DUNGEONS[dest],ok=open_(dest);q.querySelector("h1").textContent=d.name;
- q.querySelector("p").textContent=dest==="ruins"?"Two floors. Find the stairs to find the boss. You start with your fists unless you have a weapon equipped. "+(net?"Everyone who goes in together shares one dungeon. Each of you gets your own loot.":"Other players here are stand-ins."):!ok?"Sealed. Needs total level "+GATE+" and yours is "+total()+". Total level is Strength + Range + Magic, divided by 1.2.":dest==="crypt"?"Three floors, and only one hides the boss. Skeletons guard iron ore, iron armor and better weapons. Wear at least 2 pieces of armor or hits hurt double. You are wearing "+armorPieces()+" of 4.":"Four floors. Tougher enemies that hit two or three times as hard. Bring a full set of armor. You are wearing "+armorPieces()+" of 4.";
+ q.querySelector("p").textContent=dest==="ruins"?"Two floors. Find the stairs to find the boss. You start with your fists unless you have a weapon equipped. "+(net?"Everyone who goes in together shares one dungeon. Each of you gets your own loot.":"Other players here are stand-ins."):!ok?"Closed for now. It is being rebuilt with new rooms and will open again in a later update.":dest==="crypt"?"Three floors, and only one hides the boss. Skeletons guard iron ore, iron armor and better weapons. Wear at least 2 pieces of armor or hits hurt double. You are wearing "+armorPieces()+" of 4.":"Four floors. Tougher enemies that hit two or three times as hard. Bring a full set of armor. You are wearing "+armorPieces()+" of 4.";
  for(const b of $("modes").children)b.disabled=!ok&&b.id!=="notnow"}
 // the portal at your homestead reaches every town that has one
 function portals(){const q=$("queue"),el=$("modes");q.querySelector("h1").textContent="House portal";q.querySelector("p").textContent="Which town do you want to go to?";$("party").textContent="";el.innerHTML="";
@@ -2859,14 +2952,15 @@ function runBeat(n,now){const crew=mates(),p=P.m.position,act=climb||P.moved&&!J
  if(slow){n.slow=now;o.i=[run.dest,run.seed,run.n];o.k=rooms.filter(q=>q.done&&q.foeId).map(q=>q.i)}
  if(hot)o.f=foes.filter(f=>f.hp>0).slice(0,14).map(f=>{const q=f.m.position,a=[f.id,FOES.indexOf(f.type),q.x,q.z,f.m.rotation.y%(Math.PI*2),f.hp,f.cd||0];if(f.type==="boss"){const A=f.act;if(A&&!A.id)A.id=f.acts=(f.acts||0)+1;a.push(q.y,Math.max(0,f.stun||0),A?A.id:0,A?ACTS.indexOf(A.k):0,A?A.t:0,A&&A.face!==undefined?A.face:99,A&&A.pass?1:0)}return a.map(r2)});
  tell(n,JSON.stringify({t:"s",s:o,n:Math.round(now)}))}
-const goodRun=(d,i)=>typeof d==="string"&&/^[a-z0-9]{6,20}$/.test(d)&&Array.isArray(i)&&Object.hasOwn(DUNGEONS,i[0])&&Number.isInteger(i[1])&&i[1]>=0&&Number.isInteger(i[2])&&i[2]>=1&&i[2]<=CREW;
+// the B says which plan of rooms this is. A game from before rooms had shapes would build different ones, so it cannot join
+const goodRun=(d,i)=>typeof d==="string"&&/^B[a-z0-9]{6,20}$/.test(d)&&Array.isArray(i)&&Object.hasOwn(DUNGEONS,i[0])&&open_(i[0])&&Number.isInteger(i[1])&&i[1]>=0&&Number.isInteger(i[2])&&i[2]>=1&&i[2]<=CREW;
 function heardCrew(q,s,sent){const now=performance.now();
  if(typeof s.q==="string"){q.ready=Object.hasOwn(DUNGEONS,s.q)?s.q:"";q.readyAt=now;if(!$("crew").hidden)listCrew();return}
  if(s.go){const g=s.go;if(goodRun(g.id,[g.dest,g.seed,g.n])&&Array.isArray(g.who)&&queue&&queue.crew&&!queue.go&&dest===g.dest&&g.who.includes(net.id))launch({id:g.id,dest:g.dest,seed:g.seed,n:g.n});return}
  if(typeof s.d!=="string"||!Array.isArray(s.m)||s.m.length!==5||!s.m.every(Number.isFinite)||!Number.isInteger(s.r))return;
  const news=q.run!==s.d;if(news){q.run=s.d;q.info=null;q.live=false;q.ready=""}q.runAt=now;q.area=3;if(goodRun(s.d,s.i))q.info={id:s.d,dest:s.i[0],seed:s.i[1],n:s.i[2]};
- if(!playing||!run||run.id!==s.d||!cur)return;const r=rooms[s.r],[x,y,z,ry,act]=s.m;if(!r||Math.abs(x)>8||Math.abs(z)>8||Math.abs(y)>4||Math.abs(ry)>7||![0,1,2].includes(act))return;
- const fresh=q.space!==s.d||q.floor!==r.floor;q.space=s.d;q.floor=r.floor;q.room=r.i;q.live=s.l===1;q.lx=x;q.ly=Math.max(0,y);q.lz=z;if(Number.isFinite(s.h))q.hp=Math.min(100,Math.max(0,Math.round(s.h)));track(q,{x:r.x*GAP+x,y,z:r.y*GAP+z,r:ry,act},sent,fresh);if(news)say(q.name+" is with you");
+ if(!playing||!run||run.id!==s.d||!cur)return;const r=rooms[s.r],[x,y,z,ry,act]=s.m;if(!r||Math.abs(x)>10||Math.abs(z)>10||Math.abs(y)>4||Math.abs(ry)>7||![0,1,2].includes(act))return;
+ const fresh=q.space!==s.d||q.floor!==r.floor;q.space=s.d;q.floor=r.floor;q.room=r.i;q.live=s.l===1;q.lx=x;q.ly=Math.max(0,y);q.lz=z;if(Number.isFinite(s.h))q.hp=Math.min(100,Math.max(0,Math.round(s.h)));track(q,{x:r.x*span()+x,y,z:r.y*span()+z,r:ry,act},sent,fresh);if(news)say(q.name+" is with you");
  if(!r.seen){r.seen=true;reveal()}
  if(Array.isArray(s.e))for(const e of s.e.slice(0,40))if(Array.isArray(e)&&e.length<9&&typeof e[0]==="string"&&e.slice(1).every(v=>Number.isFinite(v)||typeof v==="string"&&v.length<14))heardEvent(q,r,e);if(!playing)return;
  if(Array.isArray(s.f))heardFoes(r,s.f,now);
@@ -2911,7 +3005,7 @@ function settleRoom(r){let boss=false;for(const f of r.foes)if(f.hp<=0){r.gone.a
 function catchUp(r){if(r.over)for(const f of r.foes)f.hp=0;if(r.early)for(const e of r.early)change(r,e);r.early=null;if(run&&r!==cur)settleRoom(r)}
 function leaveRun(){run=null;role=0;ghost=null;outbox=[];$("stage").classList.remove("crewed")}
 function mateTick(dt){const st=$("stage"),W=st.clientWidth,H=st.clientHeight,c=activeCam(),tags=$("bag").hidden&&$("queue").hidden&&!win;for(const q of net?net.peers.values():[]){const seen=q.run===run.id&&q.space===run.id&&q.s.length&&q.floor===cur.floor&&performance.now()-q.runAt<4000;if(!seen){if(q.m)q.m.visible=false;q.tag.hidden=true;continue}
-  if(!q.m){q.m=makeHuman(q.opts);world.add(q.m);q.act=q.roll=0}const t="Health "+(q.hp??100)+"%";if(q.tag.lastChild.textContent!==t)q.tag.lastChild.textContent=t;showPeer(q,cur.x*GAP,cur.y*GAP,dt,tags,c,W,H)}}
+  if(!q.m){q.m=makeHuman(q.opts);world.add(q.m);q.act=q.roll=0}const t="Health "+(q.hp??100)+"%";if(q.tag.lastChild.textContent!==t)q.tag.lastChild.textContent=t;showPeer(q,cur.x*span(),cur.y*span(),dt,tags,c,W,H)}}
 // ---------- going in together ----------
 const NICE={ruins:"slime dungeon",crypt:"skeleton dungeon",forge:"forge"};let inviteFor=null;
 const crewOf=id=>[...net.peers.values()].filter(q=>q.run===id&&performance.now()-q.runAt<2500).length;
@@ -2925,7 +3019,7 @@ function crewModes(el){const world=net.mode==="world",n=[...net.peers.values()].
  const no=document.createElement("button");no.id="notnow";no.textContent="Not now";no.onclick=dismiss;el.append(no);$("party").textContent="";panel()}
 function launch(g){queue.go=g;if(queue.phase==="wait"){queue.phase="count";queue.t=0}$("modes").innerHTML=""}
 function startCrew(){const with_=readyFor(dest).slice(0,CREW-1);if(!with_.length){queue.crew=false;callCrew();queue.phase="count";queue.t=0;$("modes").innerHTML="";return}
- const g={id:Array.from({length:10},()=>"abcdefghijkmnpqrstuvwxyz"[rand(24)]).join(""),dest,seed:rand(2**30),n:with_.length+1,who:with_.map(q=>q.id)};tell(net,JSON.stringify({t:"s",s:{go:g}}));launch(g)}
+ const g={id:"B"+Array.from({length:10},()=>"abcdefghijkmnpqrstuvwxyz"[rand(24)]).join(""),dest,seed:rand(2**30),n:with_.length+1,who:with_.map(q=>q.id)};tell(net,JSON.stringify({t:"s",s:{go:g}}));launch(g)}
 function crewTick(){if(!net){queue.crew=false;queue.phase="count";queue.t=0;say("You're playing solo now");return}const now=performance.now();if(queue.go||!net.id)return;if(now-queue.told>2500){queue.told=now;callCrew()}
  if(queue.phase!=="wait")return;const here=readyFor(dest),world=net.mode==="world",all=[...net.peers.values()].filter(q=>!q.run).length;
  // someone you play with is already down there
@@ -2935,7 +3029,7 @@ function crewTick(){if(!net){queue.crew=false;queue.phase="count";queue.t=0;say(
  let b=$("cstart");if(!b){b=document.createElement("button");b.id="cstart";b.onclick=startCrew;$("modes").prepend(b)}const t=here.length?"Start now":"Start alone";if(b.textContent!==t)b.textContent=t}
 // a friend is waiting: one tap takes you to them
 function inviteTick(){const e=$("invite");let f=null;if(net&&net.id&&net.mode!=="world"&&!queue&&!trip&&!titled&&menu()===null&&!build)for(const q of net.peers.values()){const k=callOf(q),id=q.ready?"w"+k:q.run;if(k&&q.no!==id){f={q,k,id};break}if(!k)q.no=""}
- inviteFor=f;const on=f&&armed!==f.k;if(!on){e.hidden=true;return}const ok=open_(f.k),t=f.q.name+(f.q.ready?" is waiting at the ":" is in the ")+NICE[f.k]+(ok?"":". It needs total level "+GATE);if(e.firstChild.textContent!==t)e.firstChild.textContent=t;$("ijoin").hidden=!ok;if(e.hidden){e.hidden=false;tone(660,.12,.16,0,"triangle");tone(880,.16,.16,.1,"triangle")}}
+ inviteFor=f;const on=f&&armed!==f.k;if(!on){e.hidden=true;return}const ok=open_(f.k),t=f.q.name+(f.q.ready?" is waiting at the ":" is in the ")+NICE[f.k]+(ok?"":". It is closed for now");if(e.firstChild.textContent!==t)e.firstChild.textContent=t;$("ijoin").hidden=!ok;if(e.hidden){e.hidden=false;tone(660,.12,.16,0,"triangle");tone(880,.16,.16,.1,"triangle")}}
 function joinCrew(k){if(!lobby||queue||!open_(k))return;stand();endGather();if(P.roll>0)P.roll=0;const s=stopOf(k);openLobby(townOf(k),[s.x,s.z+2.4]);trip={t:0};$("fade").style.opacity=1;P.m.rotation.y=Math.PI;dest=armed=k;$("queue").hidden=false;panel();join(1,true)}
 // the button in the corner and the list of who is here
 function chipNet(){const e=$("net"),n=net,on=!!(n&&n.id);e.hidden=!n||!n.seen;if(!e.hidden){e.classList.toggle("off",!on);e.textContent=!on?"Reconnecting":(n.mode==="world"?"Online":n.code)+": "+(n.peers.size+1)+" here"}if(!$("crew").hidden)listCrew()}
@@ -2993,7 +3087,7 @@ function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,
   else if(P){const at=P.m.position,big=cur&&cur.live?foes.find(f=>f.type==="boss"):null,q=big?big.m.position:at;
    let c,tx,ty,tz,px,py,pz,fov;
    if(view==="close"){c=pcam;if(camSnap||eye.distanceTo(at)>9)eye.set(at.x,0,at.z);eye.lerp(new THREE.Vector3(at.x,0,at.z),ease(9));tx=eye.x-Math.sin(turnCam)*.3;ty=.6;tz=eye.z-Math.cos(turnCam)*.3;px=tx;py=ty+5*zcur;pz=tz+6.7*zcur}
-   else{c=cam;if(lobby&&lobby.room)look.set(at.x*.5,0,at.z*.35-1);else if(lobby&&P.sit)look.set(at.x-Math.sin(turnCam)*1.4,0,at.z-Math.cos(turnCam)*1.4);else if(lobby&&lobby.lands){const L=lobby,k=camSnap?1:ease(1.2),to=L.wild?2.6:cam.aspect<1?3.4:4.6;L.ahead=(L.ahead||0)+(to-(L.ahead||0))*k;L.side=(L.side||0)+((L.wild||camFree?0:-at.x*.1)-(L.side||0))*k;look.set(at.x-Math.sin(turnCam)*L.ahead+L.side,0,at.z-Math.cos(turnCam)*L.ahead)}else if(lobby&&camFree){const ahead=cam.aspect<1?3.4:4.6;look.set(at.x-Math.sin(turnCam)*ahead,0,at.z-Math.cos(turnCam)*ahead)}else if(lobby)look.set(at.x*.9,0,at.z-(cam.aspect<1?3.4:4.6));else look.set((at.x+q.x)*.45,0,(at.z+q.z)*.45);
+   else{c=cam;if(lobby&&lobby.room)look.set(at.x*.5,0,at.z*.35-1);else if(lobby&&P.sit)look.set(at.x-Math.sin(turnCam)*1.4,0,at.z-Math.cos(turnCam)*1.4);else if(lobby&&lobby.lands){const L=lobby,k=camSnap?1:ease(1.2),to=L.wild?2.6:cam.aspect<1?3.4:4.6;L.ahead=(L.ahead||0)+(to-(L.ahead||0))*k;L.side=(L.side||0)+((L.wild||camFree?0:-at.x*.1)-(L.side||0))*k;look.set(at.x-Math.sin(turnCam)*L.ahead+L.side,0,at.z-Math.cos(turnCam)*L.ahead)}else if(lobby&&camFree){const ahead=cam.aspect<1?3.4:4.6;look.set(at.x-Math.sin(turnCam)*ahead,0,at.z-Math.cos(turnCam)*ahead)}else if(lobby)look.set(at.x*.9,0,at.z-(cam.aspect<1?3.4:4.6));else{const k=cur&&cur.cells?.5:.45;look.set((at.x+q.x)*k,0,(at.z+q.z)*k)}
     look.x+=(at.x-look.x)*J.focus*.2;look.z+=(at.z-look.z)*J.focus*.2; // lean in on the fighter while attacking
     look.lerp(new THREE.Vector3(at.x,0,at.z),Math.max(0,Math.min(1,(1-zcur)/.45))*.9); // zoomed in, stay on the fighter
     if(camSnap)camL.copy(look);else camL.lerp(look,ease(7));
