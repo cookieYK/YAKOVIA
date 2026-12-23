@@ -21,3 +21,4 @@ publishes a release. When players open the app, it offers them the new version.
 
 **Version numbers:** stay within 0.2.x for now. A small update goes up by 0.0.1; a larger one can
 take a bigger step. `versionCode` always goes up by 1.
+Add what changed to `NOTES` in `index.html`, which players see under Patch notes on the title screen.
