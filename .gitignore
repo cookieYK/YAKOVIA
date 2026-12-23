@@ -3,3 +3,6 @@ android/build/
 keystore.pass
 *.idsig
 /yakovia.apk
+desktop/node_modules/
+desktop/game/
+desktop/dist/

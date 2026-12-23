@@ -1,0 +1,21 @@
+{
+  "name": "yakovia",
+  "productName": "Yakovia",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Yakovia for Windows",
+  "author": "cookieYK",
+  "main": "main.js",
+  "scripts": {
+    "game": "node copy-game.js",
+    "start": "npm run game && electron .",
+    "dist": "npm run game && electron-builder --win --x64 --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}
