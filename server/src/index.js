@@ -3,7 +3,7 @@
 //   GET  /room/ABCDE opens a WebSocket to that room
 import { DurableObject } from "cloudflare:workers";
 
-const PROTOCOL = 1, MAX_PLAYERS = 10, MAX_BYTES = 2000, MAX_PER_SECOND = 25, EMPTY_FOR = 10 * 60 * 1000;
+const PROTOCOL = 1, MAX_PLAYERS = 10, MAX_BYTES = 2000, MAX_PER_SECOND = 25, EMPTY_FOR = 10 * 60 * 1000, SILENT_FOR = 20 * 1000;
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ"; // no I, L or O: easy to misread
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
 
@@ -34,6 +34,8 @@ export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.rate = new WeakMap();
+    this.heard = new WeakMap();
+    this.swept = 0;
   }
 
   // false if this code is already someone's room
@@ -48,14 +50,24 @@ export class Room extends DurableObject {
     const { 0: client, 1: server } = new WebSocketPair();
     const open = await this.ctx.storage.get("open");
     this.ctx.acceptWebSocket(server);
-    // say why before closing, so the game can show it
-    const refuse = why => {
-      server.send(JSON.stringify({ t: "no", why }));
-      server.close(4000, why);
-    };
-    if (!open) refuse("no room");
-    else if (this.ctx.getWebSockets().filter(w => w !== server && w.readyState === 1).length >= MAX_PLAYERS) refuse("full");
+    if (!open) this.refuse(server, "no room");
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  // say why before closing, so the game can show it
+  refuse(ws, why) {
+    ws.send(JSON.stringify({ t: "no", why }));
+    ws.close(4000, why);
+  }
+
+  // a phone that locks or loses signal never says goodbye, so drop anyone who has gone quiet. The game sends something every few seconds
+  sweep(now) {
+    if (now - this.swept < 2000) return;
+    this.swept = now;
+    for (const w of this.others(null)) {
+      if (!this.heard.has(w)) this.heard.set(w, now);
+      else if (now - this.heard.get(w) > SILENT_FOR) this.left(w);
+    }
   }
 
   // everyone who has said hello, apart from one socket
@@ -74,6 +86,8 @@ export class Room extends DurableObject {
     if (now - r.from > 1000) { r.from = now; r.n = 0; }
     r.n++;
     this.rate.set(ws, r);
+    this.heard.set(ws, now);
+    this.sweep(now);
     if (r.n > MAX_PER_SECOND * 4) return ws.close(4002, "too fast");
     if (r.n > MAX_PER_SECOND) return;
     let m;
@@ -81,10 +95,8 @@ export class Room extends DurableObject {
     if (!m || typeof m !== "object") return;
     const me = ws.deserializeAttachment();
     if (m.t === "hi") {
-      if (m.v !== PROTOCOL) {
-        ws.send(JSON.stringify({ t: "no", why: "version" }));
-        return ws.close(4003, "version");
-      }
+      if (m.v !== PROTOCOL) return this.refuse(ws, "version");
+      if (!me && this.others(ws).length >= MAX_PLAYERS) return this.refuse(ws, "full");
       // also sent again when someone changes their look or gear
       const who = { id: me ? me.id : crypto.randomUUID().slice(0, 8), who: m.who };
       ws.serializeAttachment(who);
