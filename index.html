@@ -217,7 +217,10 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
 #bag .slot b,#vault .slot b{color:#ffd870}#bag .slot em,#vault .slot em{background:#7dffe0;color:#10202a}
 #hero{margin:0;gap:12px;align-items:stretch}#heroView,#dollView,#makerView{background:radial-gradient(ellipse at 50% 62%,#5a49a0,#241650 75%);border:3px solid #7a5528;border-radius:6px;box-shadow:inset 0 0 0 2px #ffc857}
 #stats{font:600 13px var(--head);align-self:center}#stats h2{margin:0;color:var(--fg);font-size:21px;text-transform:none;overflow-wrap:anywhere}#stats .tl{color:#8f2f1c;font-size:15px}#stats dl{gap:3px 10px;margin-top:8px}#stats dd small{display:block;font:600 10px var(--head);color:var(--mute);text-align:left;width:auto}
-#skills>div{display:grid;grid-template-columns:76px 30px minmax(0,1fr);align-items:center;gap:8px;margin:7px 0;font:600 13px var(--head)}#skills b{font:italic 800 18px var(--head);text-align:right}#skills span{display:block;height:13px;border:2px solid #3b2614;border-radius:3px;background:#604429;overflow:hidden}#skills i{display:block;height:100%;background:var(--c)}#skills small{grid-column:3;margin-top:-5px;font:600 10px var(--head);color:var(--mute)}
+#skills{padding:7px;border:3px solid #ffc857;border-radius:8px;background:#1b1240;box-shadow:0 0 0 2px #3b2614}#skills .sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#skills button{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:56px;margin:0;padding:5px 8px 9px;border:2px solid #6a4fc4;border-radius:6px;background:linear-gradient(160deg,#4a3596,#33246f);box-shadow:none;transform:none;cursor:pointer}#skills button.on{border-color:#5ff5e0;background:linear-gradient(160deg,#5d45b4,#412f8a)}#skills svg{width:36px;height:36px;flex:none;filter:drop-shadow(1px 2px 0 #150d33)}
+#skills .lv{position:relative;width:54px;height:38px;color:#fff6de;font:800 17px/1 var(--head);text-shadow:1px 1px 0 #150d33}#skills .lv b,#skills .lv u{position:absolute;text-decoration:none}#skills .lv b{left:0;top:1px;width:25px;text-align:right}#skills .lv u{right:0;bottom:0;width:25px;text-align:left;color:#7ff0e2}#skills .lv:after{content:"";position:absolute;left:26px;top:2px;width:2px;height:34px;background:#a48bf0;transform:rotate(38deg)}
+#skills i{position:absolute;left:4px;bottom:3px;height:3px;background:var(--c);max-width:calc(100% - 8px)}#skills p{margin:5px 0 0;padding:6px;border-radius:5px;background:#ffc857;color:#2a1a4e;font:700 13px/1.25 var(--head);text-align:center}#skills p+p{margin-top:3px;font-size:11px;background:#2a1c5e;color:#e6dcff}
 #runinfo p{margin:3px 0;font:600 13px var(--head)}#runinfo .dot{display:inline-block;width:10px;height:10px;transform:rotate(45deg);border:1.5px solid #3b2614;margin:0 3px}
 #doll{display:grid;grid-template-columns:64px minmax(0,134px) 64px;justify-content:center;align-items:center;gap:12px}@media(max-width:400px){#doll{gap:6px}.page{padding:12px 9px 16px}}#dollL,#dollR{display:grid;gap:8px}#dollView{height:176px;overflow:hidden}#bag #doll .slot{width:64px;height:64px;border-width:3px;border-radius:6px}
 #apick{min-height:74px;margin-top:8px;text-align:center;font:600 13px var(--head)}#apick p{margin:0}#apick small{display:block;color:var(--mute);font:600 12px var(--head)}#apick button{margin-top:6px;font-size:13px;padding:6px 16px}
@@ -329,8 +332,8 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
 <section id="pgarmor" class="page" hidden><div class="leaf"><h1>Armor</h1><div id="doll"><div id="dollL"></div><div id="dollView"></div><div id="dollR"></div></div><div id="apick"></div></div><div class="leaf"><h2>Carried <small>drag or tap to wear</small></h2><div id="agrid" class="slots"></div><h2>What you're wearing does</h2><ul id="perks"></ul><h2>Pets</h2><div id="pets"></div></div></section>
 <section id="pgbag" class="page" hidden><div class="leaf"><h1>Your bag</h1><div class="label"><b>Equipped</b></div><div id="bworn" class="slots"></div><div class="label"><b>Action bar</b><small>Keys 1 to 4, or the D-pad</small></div><div id="bbar" class="slots"></div><div id="bpick"></div></div><div class="leaf"><div class="label"><b>Backpack</b><small id="bcount"></small></div><div id="bgrid" class="slots"></div></div></section>
 <section id="maker" class="page" hidden><div class="leaf"><h1>Your look</h1><div id="makerView"></div><input id="uname" maxlength="14" placeholder="Username" aria-label="Username" autocomplete="off"><p>Looks only. Armor and weapons keep their stats whatever you pick.</p></div><div class="leaf"><div id="opts"></div><button id="mdone">Done</button></div></section>
-<section id="pgsettings" class="page" hidden><div class="leaf"><h1>Settings</h1><div class="set" id="setchar"><b>Character</b><button id="swapchar">Change</button></div><div class="set"><b>Music</b><button id="setmusic"></button></div><div class="set"><b>Sound effects</b><button id="setsound"></button></div><div class="set"><b>Camera</b><button id="view"></button></div><div class="set"><b>Zoom</b><div id="zoom"><button id="zout" aria-label="Zoom out">&minus;</button><button id="zin" aria-label="Zoom in">+</button></div></div><div class="set"><b>View distance</b><button id="setdraw"></button></div><div class="set" id="setexit" hidden><b>Exit game</b><button id="exit"></button></div></div>
-<div class="leaf"><h2>Controls</h2><dl id="keys"><dt></dt><dd>Keyboard</dd><dd>Controller</dd><dt>Attack</dt><dd>Click, J or F</dd><dd>X or RT</dd><dt>Weapon spell</dt><dd>Q or E</dd><dd>Y</dd><dt>Jump</dt><dd>Space</dd><dd>A</dd><dt>Roll</dt><dd>Shift</dd><dd>B</dd><dt>Action bar</dt><dd>1 to 4</dd><dd>D-pad</dd><dt>Book</dt><dd>B</dd><dd>Start</dd><dt>Use, at home</dt><dd>E</dd><dd>X</dd><dt>Build, at home</dt><dd>G</dd><dd>Y</dd><dt>Bag page</dt><dd>I or Tab</dd><dd>RB</dd><dt>Turn page</dt><dd>Q and E</dd><dd>LB and RB</dd><dt>Zoom</dt><dd>Wheel, + and -</dd><dd>LB and LT</dd><dt>Switch view</dt><dd></dd><dd>Right stick click</dd></dl><p>On a phone, drag the Attack button to aim and pinch to zoom.</p></div></section>
+<section id="pgsettings" class="page" hidden><div class="leaf"><h1>Settings</h1><div class="set" id="setchar"><b>Character</b><button id="swapchar">Change</button></div><div class="set"><b>Music</b><button id="setmusic"></button></div><div class="set"><b>Sound effects</b><button id="setsound"></button></div><div class="set"><b>Camera</b><button id="view"></button></div><div class="set"><b>Zoom</b><div id="zoom"><button id="zout" aria-label="Zoom out">&minus;</button><button id="zin" aria-label="Zoom in">+</button></div></div><div class="set"><b>Camera control</b><button id="setcam"></button></div><div class="set"><b>View distance</b><button id="setdraw"></button></div><div class="set" id="setexit" hidden><b>Exit game</b><button id="exit"></button></div></div>
+<div class="leaf"><h2>Controls</h2><dl id="keys"><dt></dt><dd>Keyboard</dd><dd>Controller</dd><dt>Attack</dt><dd>Click, J or F</dd><dd>X or RT</dd><dt>Weapon spell</dt><dd>Q or E</dd><dd>Y</dd><dt>Jump</dt><dd>Space</dd><dd>A</dd><dt>Roll</dt><dd>Shift</dd><dd>B</dd><dt>Action bar</dt><dd>1 to 4</dd><dd>D-pad</dd><dt>Book</dt><dd>B</dd><dd>Start</dd><dt>Turn camera, if Free</dt><dd>Right-drag</dd><dd>Right stick</dd><dt>Use, at home</dt><dd>E</dd><dd>X</dd><dt>Build, at home</dt><dd>G</dd><dd>Y</dd><dt>Bag page</dt><dd>I or Tab</dd><dd>RB</dd><dt>Turn page</dt><dd>Q and E</dd><dd>LB and RB</dd><dt>Zoom</dt><dd>Wheel, + and -</dd><dd>LB and LT</dd><dt>Switch view</dt><dd></dd><dd>Right stick click</dd></dl><p>On a phone, drag the Attack button to aim and pinch to zoom.</p></div></section>
 </div><div id="turn"><button id="prev" aria-label="Previous page">&lsaquo;</button><span></span><button id="next" aria-label="Next page">&rsaquo;</button></div>
 </div></div>
 <div id="title" hidden><div id="tmain"><div id="logo">Yakovia</div><p>Alpha</p><button id="tplay">Play now</button><button id="topt">Options</button><button id="tnotes">Patch notes</button><small id="tver" hidden></small></div>
@@ -767,7 +770,7 @@ function masonry(ax,az,bx,bz,height,seed){const R=seeded(seed+7),len=Math.hypot(
 function walls(o,ox,oz,tall){for(let d=0;d<4;d++){const[dx,dz]=DIRS[d],h=tall?[1.9,.7,.34,.7][d]:.34,door=o.doors[d],spans=door?[[-5.8,-1.6],[1.6,5.8]]:[[-5.8,5.8]];
   for(const[a,b]of spans)masonry(ox+(dz?a:dx*5.75),oz+(dz?dz*5.75:a),ox+(dz?b:dx*5.75),oz+(dz?dz*5.75:b),h,(o.x*31+o.y*17+d*7+a*3+900)|0)}}
 const GAP=12,tile=new Map();let into=null;
-const block=(w,h,d,x,y,z,c)=>{const key=[w,h,d,c].join();if(!tile.has(key))tile.set(key,cube(w,h,d,0,0,0,c));const t=tile.get(key),m=new THREE.Mesh(t.geometry,t.material);m.position.set(x,y,z);(into||world).add(m);return m};
+const block=(w,h,d,x,y,z,c)=>{const key=[w,h,d,c].join();if(!tile.has(key)){const t=cube(w,h,d,0,0,0,c);t.material=mat("b"+c,()=>seeThrough(new THREE.MeshLambertMaterial({color:c})));tile.set(key,t)}const t=tile.get(key),m=new THREE.Mesh(t.geometry,t.material);m.position.set(x,y,z);(into||world).add(m);return m};
 // The whole dungeon is built once when a run starts. Walking through a door only slides it
 // under you, so nothing is rebuilt, nothing blinks and there is no hitch.
 let lair=null;
@@ -1016,7 +1019,8 @@ function breakCrate(c,dmg){if((c.hp-=dmg)>0){c.wob=.3;scatter(c,4,.6);thud(210,.
 const STYLE={fists:"melee",sword:"melee",bow:"range",crossbow:"range",staff:"magic",sword2:"melee",bow2:"range",crossbow2:"range",staff2:"magic",sword3:"melee"},BEATS={melee:"range",range:"magic",magic:"melee"},SKILL={melee:"Strength",range:"Range",magic:"Magic",wood:"Woodcutting",mine:"Mining"},TINT={melee:0xff6a4d,range:0x8dff7a,magic:0x8aa0ff,wood:0xf0b068,mine:0x9fc8f0};
 const edge=(att,def)=>BEATS[att]===def?1.5:BEATS[def]===att?.7:1;
 let xp={melee:0,range:0,magic:0,wood:0,mine:0};try{Object.assign(xp,JSON.parse(localStorage.getItem("dgxp")))}catch(e){}
-const levelOf=v=>Math.floor((1+Math.sqrt(1+v*.08))/2),need=l=>50*l*(l-1),bonus=style=>1+.05*(levelOf(xp[style])-1);
+// every skill stops at level 40
+const CAP=40,need=l=>50*l*(l-1),levelOf=v=>Math.min(CAP,Math.floor((1+Math.sqrt(1+v*.08))/2)),toNext=v=>{const l=levelOf(v);return l>=CAP?100:(v-need(l))/(need(l+1)-need(l))*100},bonus=style=>1+.05*(levelOf(xp[style])-1);
 // total level: the three skill levels added together, divided by 1.2 and rounded down
 const totalOf=x=>Math.floor((levelOf(x.melee)+levelOf(x.range)+levelOf(x.magic))/1.2),total=()=>totalOf(xp),GATE=25;
 const armorPieces=()=>Object.keys(SLOTS).filter(k=>gear.worn[k]).length;
@@ -1039,8 +1043,8 @@ function attack(m,kind,aim,power,triple,step,target){const p=m.position,w=WEAPON
   for(const o of shots)if(!o.mine&&inArc(o.m.position.x,o.m.position.z,.15)){o.life=0;world.remove(o.m)}
   if(slam&&!fist)shockwave(p,reach);
   if(!mine)return;
-  if(slam){P.chain=0;shake=Math.max(shake,.2);J.punch=Math.max(J.punch,.6);J.stop=hits?.08:0;J.flash=.25;thud(90,.35,.6);noise(.25,1200,150,.4,"lowpass")}
-  else if(hits){P.chain=Math.min(2,P.chain+1);P.chainT=2.2}else P.chain=0; // only swings that land build the combo
+  if(slam){P.chain=0;if(hits||!fist){shake=Math.max(shake,.2);J.punch=Math.max(J.punch,.6);J.stop=hits?.08:0;J.flash=.25;thud(90,.35,.6);noise(.25,1200,150,.4,"lowpass")}}
+  else if(hits||kind==="fists"){P.chain=Math.min(2,P.chain+1);P.chainT=2.2}else P.chain=0; // sword swings have to land to build the combo; punches run through it either way
   if(hits)hitFeel(aim,slam,hits);return}
  // ranged and magic
  const at=target?target.m.position:{x:p.x+Math.sin(aim)*3.5,z:p.z+Math.cos(aim)*3.5},volley={left:0,hit:false,fin,mine};
@@ -1084,7 +1088,7 @@ const SWINGS={
 const MOVES={jab:{dur:.26,at:.45},cross:{dur:.3,at:.45},upper:{dur:.56,at:.55},fore:{dur:.42,at:.52,trail:[.4,.7]},back:{dur:.4,at:.5,trail:[.38,.69]},slam:{dur:.72,at:.64,trail:[.53,.68]},dash:{dur:.38,at:.4,trail:[.26,.6]},
  quick:{dur:.78,at:.68},twin:{dur:.9,at:.7},rain:{dur:1.2,at:.6},bolt:{dur:.42,at:.3},burst:{dur:.5,at:.3},blast:{dur:.82,at:.55},orb:{dur:.4,at:.5},orbs:{dur:.54,at:.55},meteor:{dur:.92,at:.55}};
 const CHAINS={fists:["jab","cross","upper"],sword:["fore","back","slam"],bow:["quick","twin","rain"],crossbow:["bolt","burst","blast"],staff:["orb","orbs","meteor"]},FINISH={fists:"Uppercut!",sword:"Slam!",bow:"Rain!",crossbow:"Blast!",staff:"Meteor!"};
-const EASE={o:t=>1-Math.pow(1-t,3),x:t=>1-Math.pow(1-t,4),s:t=>t*t*(3-2*t),l:t=>t};
+const EASE={i:t=>t*t*t,o:t=>1-Math.pow(1-t,3),x:t=>1-Math.pow(1-t,4),s:t=>t*t*(3-2*t),l:t=>t};
 function sample(K,k){let i=1;while(i<K.length-1&&k>K[i][0])i++;const A=K[i-1],B=K[i],e=EASE[B[B.length-1]](Math.min(1,Math.max(0,(k-A[0])/(B[0]-A[0]))));return B.slice(1,-1).map((v,j)=>A[j+1]+(v-A[j+1])*e)}
 // how the whole body moves: [forward, sideways, squash, tilt] winding up, then at the moment it lands
 const BODY={jab:[[-.04,0,-.07,.05],[.15,.03,.06,-.09]],cross:[[-.07,0,-.1,-.07],[.2,-.03,.08,.12]],upper:[[-.05,.04,-.26,-.14],[.1,-.02,.2,.13]],
@@ -1251,18 +1255,33 @@ function move(o,dx,dz,r){const p=o.position,edge=lim-r,party=P&&(o===P.m||allies
  if(ok(p.x+dx,p.z))p.x+=dx;if(ok(p.x,p.z+dz))p.z+=dz}
 function hurt(){if(P.inv>0||P.safe>0||P.roll>0)return;P.hp-=blow();P.inv=1.1;shake=.45;J.stop=.09;J.combo=0;P.chain=0;$("combo").hidden=true;thud(90,.3,.7);popNumber(P.m.position,"-"+blow()*HP);hud();if(P.hp<=0)finish(false)}
 
-const skillBar=st=>{const l=levelOf(xp[st]);return{l,pct:(xp[st]-need(l))/(need(l+1)-need(l))*100}};
+// the skills grid: a stone tile each, with a little pixel picture
+const ART={Strength:["..........ww",".........wsw","........wsw.",".......wsw..","......wsw...",".....wsw....","y...wsw.....","yy.wsw......",".yysw.......","..yy........",".b.yy.......","b...yy......"],
+ Range:["...bbbb.....",".....obb....","......wob...",".......wob..","........wob.","ssssssssswbg","ssssssssswbg","........wob.",".......wob..","......wob...",".....obb....","...bbbb....."],
+ Magic:[".......pp...","......ppp...",".....pppp...",".....pyp....","....pppp....","....ppppp...","...pppypp...","...pppppp...","..pppppppp..","..yyyyyyyy..","pppppppppppp",".vvvvvvvvvv."],
+ Crafting:["..kkkkk.....",".kssssskk...",".kssssssk...","..kkkbbk....","....kbbk....",".....bb.....",".....bb.....",".....bb.....","ddddddddddd.",".ddddddddd..","...ddddd....","..ddddddd..."],
+ Woodcutting:["....ggg.....","..gggggg....",".ggGggggg...",".gggggGgg...","ggGgggggggg.","gggggGggggg.",".ggggggggg..","...gbbg.....","....bb......","....bb......","....bbb.....","..bbbbbb...."],
+ Mining:["..sssssss...",".swwwwwwss..","ss.....bwss.",".......bbws.","......bb.ws.",".....bb..ws.","....bb...ws.","...bb....s..","..bb.....s..",".bb.........","bb..........","b..........."]},
+ DYE={w:"#eef2f5",s:"#a4adb5",y:"#ffc93d",b:"#8a5630",o:"#c98a4e",g:"#3fae3a",G:"#6fd257",p:"#4aa3ff",v:"#2f6fd0",k:"#33373c",d:"#6d757d"};
+const artOf=n=>'<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">'+ART[n].map((r,y)=>[...r].map((c,x)=>c==="."?"":`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${DYE[c]}"/>`).join("")).join("")+"</svg>";
+let skillPick="Strength";
+function drawSkills(){const hex=k=>"#"+TINT[k].toString(16).padStart(6,"0"),L=[["Strength",xp.melee,hex("melee")],["Woodcutting",xp.wood,hex("wood")],["Range",xp.range,"#5fd84f"],["Mining",xp.mine,hex("mine")],["Magic",xp.magic,hex("magic")],["Crafting",craftXp,"#ffc857"]],box=$("skills");
+ box.innerHTML='<div class="sg"></div><p></p><p></p>';const tell=(n,v)=>{const l=levelOf(v);box.lastChild.textContent=n+": "+(l>=CAP?"max level":need(l+1)-v+" XP to level "+(l+1))};
+ for(const[n,v,c]of L){const l=levelOf(v),b=document.createElement("button");b.type="button";b.setAttribute("aria-label",n+", level "+l);b.style.setProperty("--c",c);b.innerHTML=artOf(n)+`<span class="lv"><b>${l}</b><u>${l}</u></span><i style="width:${toNext(v)}%"></i>`;
+  b.onclick=()=>{skillPick=n;for(const o of box.querySelectorAll("button"))o.classList.toggle("on",o===b);tell(n,v)};if(n===skillPick){b.classList.add("on");tell(n,v)}box.firstChild.append(b)}
+ box.children[1].textContent="Total level: "+total()}
+const skillBar=st=>{const l=levelOf(xp[st]);return{l,pct:toNext(xp[st])}};
 const hex=st=>"#"+TINT[st].toString(16).padStart(6,"0");
 let dropSum={},dropWait=0;
-function gainXp(st,amount){const n=Math.max(1,Math.round(amount)),before=levelOf(xp[st]);xp[st]+=n;if(playing)haul.xp[st]+=n;try{localStorage.setItem("dgxp",JSON.stringify(xp))}catch(e){}
+function gainXp(st,amount){const n=Math.min(Math.max(1,Math.round(amount)),need(CAP)-xp[st]),before=levelOf(xp[st]);if(n<=0)return;xp[st]+=n;if(playing)haul.xp[st]+=n;try{localStorage.setItem("dgxp",JSON.stringify(xp))}catch(e){}
  if(levelOf(xp[st])>before){cut(SKILL[st]+" "+levelOf(xp[st]),"Level up",1.6);thud(520,.5,.3);setTimeout(()=>thud(780,.5,.3),130);if(playing)hud()}
  // hits that land together show as one drop
  dropSum[st]=(dropSum[st]||0)+n;if(!dropWait)dropWait=setTimeout(showDrops,70)}
 function showDrops(){dropWait=0;const sum=dropSum;dropSum={};for(const st in sum){const e=document.createElement("div");e.className="xpd";e.style.setProperty("--c",hex(st));e.append(document.createElement("i"),"+"+sum[st]+" "+SKILL[st]);$("xpdrops").append(e);setTimeout(()=>e.remove(),1100);
-  const{l,pct}=skillBar(st),t=$("tracker");t.hidden=false;t.style.setProperty("--c",hex(st));t.querySelector("b").textContent=SKILL[st]+" "+l;t.querySelector("i").style.width=pct+"%";t.querySelector("small").textContent=xp[st]+" / "+need(l+1)+" XP";clearTimeout(showDrops.t);showDrops.t=setTimeout(()=>t.hidden=true,3200)}}
+  const{l,pct}=skillBar(st),t=$("tracker");t.hidden=false;t.style.setProperty("--c",hex(st));t.querySelector("b").textContent=SKILL[st]+" "+l;t.querySelector("i").style.width=pct+"%";t.querySelector("small").textContent=l>=CAP?"Max level":xp[st]+" / "+need(l+1)+" XP";clearTimeout(showDrops.t);showDrops.t=setTimeout(()=>t.hidden=true,3200)}}
 // end of a run: what each skill picked up
 function award(){const el=$("xp");el.innerHTML="";let any=false;for(const st in haul.xp){const got=haul.xp[st];if(!got)continue;any=true;const{l,pct}=skillBar(st),row=document.createElement("div");row.innerHTML="<b></b><span><i></i></span><small></small>";
-  row.querySelector("b").textContent="+"+got+" "+SKILL[st]+" XP";const bar=row.querySelector("i");bar.style.width=pct+"%";bar.style.background=hex(st);row.querySelector("small").textContent=SKILL[st]+" level "+l+". "+(need(l+1)-xp[st])+" XP to go";el.append(row)}
+  row.querySelector("b").textContent="+"+got+" "+SKILL[st]+" XP";const bar=row.querySelector("i");bar.style.width=pct+"%";bar.style.background=hex(st);row.querySelector("small").textContent=SKILL[st]+" level "+l+". "+(l>=CAP?"Max level":need(l+1)-xp[st]+" XP to go");el.append(row)}
  if(!any)el.textContent="No damage dealt, so no XP this run."}
 // the boss is down: turn to the camera and dance before the results fade in
 function victory(){ground_();for(const w of rings)world.remove(w.m);rings=[];for(const o of shots)world.remove(o.m);shots=[];firing=false;for(const k in keys)keys[k]=false;win={t:0};shake=0;P.inv=0;P.roll=0;P.swing=0;P.m.visible=true;
@@ -1281,7 +1300,7 @@ function finish(won){playing=false;award();$("tracker").hidden=true;$("xpdrops")
 // hand the last scene's shapes back to the graphics chip before dropping it
 const scrub=()=>{world.traverse(o=>{if(o.geometry)o.geometry.dispose()});world.clear()};
 let had=new Set();
-function start(){debris=[];scrub();lobby=null;scene.background=null;hemi.color.setHex(0x9fd8ff);hemi.groundColor.setHex(0x2a1e34);hemi.intensity=.72;moon.color.setHex(0xbfdcff);moon.intensity=.62;mode(false);theme=DUNGEONS[dest];win=null;had=new Set(Object.keys(UNLOCK).filter(unlocked));ren.setClearColor(theme.sky);scene.fog.color.setHex(theme.sky);haul={coin:0,gel:0,cloth:0,iron:0,core:0,xp:{melee:0,range:0,magic:0}};pending=[];trails=[];
+function start(){debris=[];scrub();turnCam=tiltCam=0;lookId=null;lobby=null;scene.background=null;hemi.color.setHex(0x9fd8ff);hemi.groundColor.setHex(0x2a1e34);hemi.intensity=.72;moon.color.setHex(0xbfdcff);moon.intensity=.62;mode(false);theme=DUNGEONS[dest];win=null;had=new Set(Object.keys(UNLOCK).filter(unlocked));ren.setClearColor(theme.sky);scene.fog.color.setHex(theme.sky);haul={coin:0,gel:0,cloth:0,iron:0,core:0,xp:{melee:0,range:0,magic:0}};pending=[];trails=[];
  P={m:makeHuman(hero()),kind:inHand(),swing:0,chain:0,chainT:0,after:0,hp:hearts(),max:hearts(),pace:pace(),safe:0,inv:0,roll:0,rollCd:0,cd:0,face:[0,1],list:[]};
  const wisp=P.m.userData.wisp;wisp.parent.remove(wisp);fxs=[];
  allies=NAMES.slice(0,size-1).map((n,i)=>{const m=makeHuman({...LOOKS[i],...kit(Object.keys(KITS)[i])});return{m,name:n,cd:i*.3,swing:0}});
@@ -1328,6 +1347,10 @@ function setView(v){view=v;$("view").textContent=v==="close"?"Close":"Wide";try{
 const ZMIN=.5,ZMAX=1.45;let zoom=1,zcur=1;try{zoom=Math.max(ZMIN,Math.min(ZMAX,+localStorage.getItem("dgzoom")||1))}catch(e){}
 function setZoom(z){zoom=Math.max(ZMIN,Math.min(ZMAX,z));try{localStorage.setItem("dgzoom",zoom.toFixed(2))}catch(e){}}
 const gp={x:0,y:0};
+// a free camera circles you: turn is how far round it has gone, tilt how far up or down from the usual angle
+let camFree=false,turnCam=0,tiltCam=0,lookId=null;const lookFrom=[0,0];try{camFree=localStorage.getItem("dgcam")==="Free"}catch(e){}
+function setCam(free){camFree=free;turnCam=tiltCam=0;lookId=null;$("setcam").textContent=free?"Free":"Locked";try{localStorage.setItem("dgcam",free?"Free":"Locked")}catch(e){}}
+function swing(dx,dy){turnCam=(turnCam-dx)%6.283185;tiltCam=Math.max(-.7,Math.min(.7,tiltCam+dy))}
 // which menu is in front, if any
 const menu=()=>["update","notes","end","bag","maker","title","queue","vault"].map($).find(e=>!e.hidden)||null;
 let padFocus=null,padSpot=null,padMenu=null,swallow=false;
@@ -1366,13 +1389,13 @@ function gamepad(dt){let g=null;try{g=[...navigator.getGamepads()].find(Boolean)
   if(A&&padFocus){padSpot=middle(padFocus);padFocus.click()}else if(B)back(m);
   return}
  unfocus();padMenu=null;
- gp.x=dead(ax(0));gp.y=dead(ax(1));if(Math.hypot(ax(2),ax(3))>.35){padAim=Math.atan2(ax(2),ax(3));mouseAim=false}
+ gp.x=dead(ax(0));gp.y=dead(ax(1));if(camFree){const x=dead(ax(2)),y=dead(ax(3));if(x||y)swing(x*Math.abs(x)*3.4*dt,y*Math.abs(y)*1.8*dt)}else if(Math.hypot(ax(2),ax(3))>.35){padAim=Math.atan2(ax(2),ax(3));mouseAim=false}
  if(!b(0)&&!b(1))swallow=false;if(swallow)return; // the press that closed a menu shouldn't also attack
  if(build){if(A)put();else if(B)endBuild();else if(X_)turnPiece();else if(Y)takeUp();else if(pads[0]||pads[2]){const l=Object.keys(PIECES).filter(k=>PIECES[k].cat===build.cat);pickPiece(l[(l.indexOf(build.k)+(pads[2]?1:l.length-1))%l.length])}else if(pads[1]||pads[3]){const i=CATS.findIndex(c=>c[0]===build.cat);build.cat=CATS[(i+(pads[3]?1:3))%4][0];pickPiece(Object.keys(PIECES).find(k=>PIECES[k].cat===build.cat))}return}
  if(lobby&&lobby.wild&&X_){doUse();return}if(lobby&&lobby.place==="home"){if(X_){doUse();return}if(Y){startBuild();return}}
  padFire=b(2)||b(7);if(A)doJump();if(B)doRoll();pads.forEach((hit,i)=>{if(hit)useSlot(i)});if(zIn)setZoom(zoom/1.15);if(zOut)setZoom(zoom*1.15);if(Y)castSpell();if(R3)setView(view==="wide"?"close":"wide")}
 function input(){let x=gp.x+stick.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),y=gp.y+stick.y+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
- const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}return[x,y]} // screen directions are floor directions
+ const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}if(!turnCam)return[x,y];const s=Math.sin(turnCam),c=Math.cos(turnCam);return[x*c+y*s,y*c-x*s]} // up on the stick is always away from the camera
 // a jump clears the shockwaves bosses send across the floor; it does not dodge anything else
 const HOP=4.5,FALL=13.5;let wantJump=0;
 const canMove=()=>((playing&&!J.intro&&!win&&!climb)||(lobby&&!titled&&!queue&&$("maker").hidden&&$("vault").hidden&&$("queue").hidden))&&$("bag").hidden&&!task;
@@ -1398,6 +1421,8 @@ function dropSpot(aim,cursor){const p=P.m.position;if(cursor){const d=Math.min(6
 let aimMark=null;
 function makeAimMark(){const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:0x5ff5e0,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide});
  [.85,1.25,1.65].forEach((r,i)=>{const k=1.45-i*.25,shape=new THREE.Shape([[0,.17],[.15,-.05],[.08,-.05],[0,.06],[-.08,-.05],[-.15,-.05]].map(([x,y])=>new THREE.Vector2(x*k,y*k))),m=new THREE.Mesh(new THREE.ShapeGeometry(shape),mat);m.rotation.x=Math.PI/2;m.position.set(0,.05,r);g.add(m)});g.visible=false;return g}
+// chips, sparks and rings fly off and fade, in dungeons and outside alike
+function fxTick(dt){for(const e of fxs){if(e.delay>0){e.delay-=dt;continue}e.m.visible=true;if(e.grow){const k=1-e.life/e.max;e.m.scale.setScalar(.25+.75*(1-(1-k)*(1-k)));e.m.material.opacity=1-k}if(e.sweep){const k=Math.min(1,(1-e.life/e.max)*2.4);e.m.rotation.z=e.sweep[0]+(e.sweep[1]-e.sweep[0])*(1-(1-k)*(1-k));e.m.material.opacity=Math.min(1,e.life/e.max*1.7)}e.m.position.x+=e.vx*dt;e.m.position.z+=e.vz*dt;if((e.life-=dt)<0)world.remove(e.m)}fxs=fxs.filter(e=>e.life>0);}
 function tick(dt){
  const p=P.m.position,[ix,iz]=input(),moving=Math.hypot(ix,iz)>.12;
  jumpTick(dt);P.inv-=dt;P.safe-=dt;P.roll-=dt;P.rollCd-=dt;P.cd-=dt;
@@ -1410,7 +1435,7 @@ function tick(dt){
  const sword=P.kind==="sword"||P.kind==="fists";
  // you aim yourself: attack-button drag, right stick, mouse, and otherwise the way you walk
  const shooting=firing||padFire||keys.KeyJ||keys.KeyF,cursor=drag===null&&padAim===null&&mouseAim?floorPoint():null;
- const chosen=drag??padAim??(cursor?Math.atan2(cursor.x-p.x,cursor.z-p.z):moving?Math.atan2(ix,iz):null);
+ const chosen=(drag===null?null:drag+turnCam)??padAim??(cursor?Math.atan2(cursor.x-p.x,cursor.z-p.z):moving?Math.atan2(ix,iz):null);
  if(chosen!==null)P.aim=chosen;else if(P.aim===undefined)P.aim=Math.atan2(P.face[0],P.face[1]);
  const aim=P.aim;
  if(shooting){
@@ -1466,7 +1491,7 @@ function tick(dt){
   else if(Math.hypot(q.x-p.x,q.z-p.z)<.36&&P.roll<=0){s.life=0;hurt();if(!playing)return}
   if(s.life<=0){boom();if(s.end){const e=s.end;s.end=null;e(q.x,q.z)}volleyEnd(s);world.remove(s.m)}}
  shots=shots.filter(s=>s.life>0);
- for(const e of fxs){if(e.delay>0){e.delay-=dt;continue}e.m.visible=true;if(e.grow){const k=1-e.life/e.max;e.m.scale.setScalar(.25+.75*(1-(1-k)*(1-k)));e.m.material.opacity=1-k}if(e.sweep){const k=Math.min(1,(1-e.life/e.max)*2.4);e.m.rotation.z=e.sweep[0]+(e.sweep[1]-e.sweep[0])*(1-(1-k)*(1-k));e.m.material.opacity=Math.min(1,e.life/e.max*1.7)}e.m.position.x+=e.vx*dt;e.m.position.z+=e.vz*dt;if((e.life-=dt)<0)world.remove(e.m)}fxs=fxs.filter(e=>e.life>0);
+ fxTick(dt);
  for(const f of foes){const base=f.base||(f.base=f.m.scale.x),k=Math.max(0,f.flash)/.14;f.m.scale.set(base*(1+k*.22),base*(1-k*.18),base*(1+k*.22));if(f.hp<=0){count("kills");if(f.type!=="boss"&&Math.random()<(f.human?.07:.02)){const g=findGear();if(g)drop(g,f.m.position.x-.35,f.m.position.z)}if(f.type!=="boss"&&Math.random()<.03){const w=findWeapon();if(w)drop(w,f.m.position.x+.35,f.m.position.z)}spark(f.m.position.x,f.m.position.z,0xffffff,.9);f.m.parent.remove(f.m);const q=f.m.position;
    if(f.type==="boss"){count("bosses");if(theme.hard||theme.tough)count("hard");const g=findGear();if(g)gain(g);haul.core+=theme.hard?3:theme.tough?2:1;haul.cloth+=theme.hard?8:theme.tough?5:3;if(theme.iron)haul.iron+=5;const rare=haul.rare=rareDrop();hud();victory();if(rare)setTimeout(()=>{if(!win)return;cut(rare,"Rare drop",1.8);[784,988,1175,1568].forEach((n,i)=>tone(n,.3,.24,i*.1,"triangle"))},1700);return}
    drop(f.style==="magic"?"gel":theme.iron&&Math.random()<.55?"iron":"cloth",q.x,q.z);if(Math.random()<.05)drop("potion",q.x-.3,q.z+.2);if(Math.random()<.2)drop("coin",q.x+.3,q.z)}}
@@ -1531,7 +1556,7 @@ const LOOKS=[look(0xf6d0b1,0xbfc2d6,0x6b2443,"long",0xff6f91),look(0x8d5a3c,0x1d
 LOOKS[5].cap=0x6b2443;
 let mapT=0,size=1,queue=null,fx={flames:[],mist:[],lights:[]},clock=0;
 function mode(inLobby){$("stage").classList.toggle("lobbying",inLobby);$("stage").classList.remove("won");$("bag").hidden=true;$("maker").hidden=true;$("tag").hidden=true;$("tracker").hidden=true;$("xpdrops").textContent="";$("vault").hidden=true;$("signs").textContent="";$("chain").hidden=true;$("chain").dataset.n="";$("fire").textContent="Attack";$("fire").classList.remove("ready");J.intro=null;J.combo=0;J.slow=J.stop=0;$("combo").hidden=true;$("cut").hidden=true;$("queue").hidden=true;$("hint").hidden=!inLobby;armed=null;$("fire").hidden=inLobby;$("roll").hidden=false;document.querySelector(".hud").hidden=inLobby;if(inLobby){$("boss").hidden=true;$("msg").textContent=""}}
-function openLobby(place="hub",at){const atHome=place==="home",out=place==="wild";endBuild();endGather();use=task=stationAt=null;$("use").hidden=$("buildb").hidden=true;debris=[];scrub();lair=null;into=null;camSnap=true;foes=[];shots=[];drops=[];crates=[];chest=null;allies=[];playing=false;queue=null;lim=7.45;cur={type:"lobby",done:false,doors:[]};theme=DUNGEONS.ruins;win=null;dest="ruins";ren.setClearColor(theme.sky);scene.fog.color.setHex(theme.sky);fx={flames:[],mist:[],lights:[]};
+function openLobby(place="hub",at){const atHome=place==="home",out=place==="wild";endBuild();endGather();use=task=stationAt=null;$("use").hidden=$("buildb").hidden=true;debris=[];scrub();lair=null;into=null;camSnap=true;turnCam=tiltCam=0;lookId=null;foes=[];shots=[];drops=[];crates=[];chest=null;allies=[];playing=false;queue=null;lim=7.45;cur={type:"lobby",done:false,doors:[]};theme=DUNGEONS.ruins;win=null;dest="ruins";ren.setClearColor(theme.sky);scene.fog.color.setHex(theme.sky);fx={flames:[],mist:[],lights:[]};
  $("end").hidden=true;$("fade").style.opacity=0;mode(true);const add=o=>(world.add(o),o);
  const land=atHome?buildHome():out?buildWild():null,solids=land?land.solids:buildWorld();$("hint").textContent=atHome?"Your homestead":out?"":"Walk to a gate to enter a dungeon, or take the south road to the wilds";clearTimeout(hintT);if(!land)hintT=setTimeout(()=>{if(lobby&&lobby.place==="hub")$("hint").textContent=""},7000);
  const mk=(o,x,z)=>{const m=makeHuman(o);m.position.set(x,0,z);add(m);return m};
@@ -1552,7 +1577,7 @@ const WALKS=[["arrive","court",2.5],["arrive","craft",1.7],["arrive","hearth",1.
  .map(([a,b,w])=>({a:PLAZAS[a]||a,b:PLAZAS[b]||b,w}));
 let heap=null;const bulkM=new THREE.Object3D();
 function bulk(w,h,d,x,y,z,c,rx=0,ry=0,rz=0){bulkM.position.set(x,y,z);bulkM.rotation.set(rx,ry,rz);bulkM.scale.set(w,h,d);bulkM.updateMatrix();if(!heap.has(c))heap.set(c,[]);heap.get(c).push(bulkM.matrix.clone())}
-function pour(){const g=new THREE.BoxGeometry(1,1,1);for(const[c,list]of heap){const m=new THREE.InstancedMesh(g,mat("l"+c,()=>new THREE.MeshLambertMaterial({color:c})),list.length);list.forEach((q,i)=>m.setMatrixAt(i,q));m.castShadow=m.receiveShadow=true;m.frustumCulled=false;world.add(m)}heap=null}
+function pour(){const g=new THREE.BoxGeometry(1,1,1);for(const[c,list]of heap){const m=new THREE.InstancedMesh(g,mat("b"+c,()=>seeThrough(new THREE.MeshLambertMaterial({color:c}))),list.length);list.forEach((q,i)=>m.setMatrixAt(i,q));m.castShadow=m.receiveShadow=true;m.frustumCulled=false;world.add(m)}heap=null}
 // round plaza: rings of wedge-shaped slabs around a hub
 let discMat=null;
 function plaza(x,z,r,y,turn=0){if(!discMat){const S=1024,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d"),R=seeded(77),H=S/2;g.fillStyle="#1d1a33";g.fillRect(0,0,S,S);
@@ -1707,11 +1732,11 @@ let felled=new Map(); // what you have used up, and when it is back
 const lieOf=(x,z)=>Math.sin(x*.09+1.3)+Math.sin(z*.11-.7)+Math.sin((x+z)*.07+2.1); // high is forest, low is rocky
 // scenery is gathered in lists instead of one heap per colour: a square costs one or two draws in all
 const intoList=l=>({has:()=>true,get:c=>({push:q=>l.push([q,c])})});
-let sqBox=null,wildMat=null,wildLit=null,glowHeap=null;const youAt={value:new THREE.Vector3()};
+let sqBox=null,wildMat=null,wildLit=null,glowHeap=null;const youAt={value:new THREE.Vector3()},seeOn={value:0};
 function lit(...a){const h=heap;heap=glowHeap;bulk(...a);heap=h}
 // whatever stands between you and the camera is drawn as a fine mesh, so trees never hide you
-function seeThrough(m){m.onBeforeCompile=s=>{s.uniforms.youAt=youAt;s.vertexShader="uniform vec3 youAt;varying vec3 vHere,vYou;\n"+s.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\nvHere=mvPosition.xyz;vYou=(viewMatrix*vec4(youAt,1.)).xyz;");
- s.fragmentShader="varying vec3 vHere,vYou;\n"+s.fragmentShader.replace("void main() {","void main() {\nif(vHere.z>vYou.z+.55){float off=length(vHere.xy-vYou.xy*(vHere.z/vYou.z));vec2 q=mod(floor(gl_FragCoord.xy),2.);if(off<1.25&&q.x!=q.y)discard;if(off<.95&&q.x>.5)discard;}")};return m}
+function seeThrough(m){m.onBeforeCompile=s=>{s.uniforms.youAt=youAt;s.uniforms.seeOn=seeOn;s.vertexShader="uniform vec3 youAt;varying vec3 vHere,vYou;\n"+s.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\nvHere=mvPosition.xyz;vYou=(viewMatrix*vec4(youAt,1.)).xyz;");
+ s.fragmentShader="uniform float seeOn;varying vec3 vHere,vYou;\n"+s.fragmentShader.replace("void main() {","void main() {\nif(seeOn>.5&&vHere.z>vYou.z+.55){float off=length(vHere.xy-vYou.xy*(vHere.z/vYou.z));vec2 q=mod(floor(gl_FragCoord.xy),2.);if(off<1.25&&q.x!=q.y)discard;if(off<.95&&q.x>.5)discard;}")};return m}
 function pourInto(g,make){if(!sqBox){sqBox=new THREE.BoxGeometry(1,1,1);sqBox.boundingSphere=new THREE.Sphere(new THREE.Vector3(SQ/2,2,SQ/2),SQ*1.05);wildMat=seeThrough(new THREE.MeshLambertMaterial({color:0xffffff}));wildLit=seeThrough(new THREE.MeshBasicMaterial({color:0xffffff}))}
  const a=[],b=[],was=heap,c=new THREE.Color();heap=intoList(a);glowHeap=intoList(b);make();heap=was;
  for(const[l,m]of[[a,wildMat],[b,wildLit]]){if(!l.length)continue;const o=new THREE.InstancedMesh(sqBox,m,l.length);l.forEach(([q,k],i)=>{o.setMatrixAt(i,q);o.setColorAt(i,c.setHex(k))});if(m===wildMat)o.castShadow=o.receiveShadow=true;g.add(o)}}
@@ -1787,7 +1812,7 @@ function buildWild(){scene.background=new THREE.Color(DUSK);scene.fog.color.setH
   world.add(cube(.3,.4,.3,k*2.05,3.38,z,0xffc857,1));bulk(.44,.1,.44,k*2.05,3.63,z,0x2b2539)}bulk(5.1,.42,.6,0,2.75,z,0x565080);bulk(4.4,.16,.7,0,3.02,z,0x7a74a0);bulk(.62,.62,.3,0,2.75,z+.25,0xffc857,0,0,.785);bulk(.34,.34,.34,0,2.75,z+.28,0x2f9a86,0,0,.785);pour();
  const l=new THREE.PointLight(0xffc98a,1.2,9);l.position.set(0,2.4,z+1);world.add(l);fx.glow=l;
  return{solids:[],bounds:[-EDGE,EDGE,-EDGE,EDGE]}}
-function squareGap(i,j,p){const x=i*SQ-EDGE,z=j*SQ-EDGE,dz=Math.max(z-p.z,0,p.z-z-SQ),south=z>p.z;return south&&dz>20?999:Math.hypot(Math.max(x-p.x,0,p.x-x-SQ),dz)}
+function squareGap(i,j,p){const x=i*SQ-EDGE,z=j*SQ-EDGE,dz=Math.max(z-p.z,0,p.z-z-SQ),south=z>p.z;return south&&dz>20&&!camFree?999:Math.hypot(Math.max(x-p.x,0,p.x-x-SQ),dz)}
 // build what has come into range, nearest first and one square a frame, and drop what is well out of it
 function stream(all){const w=lobby.wild,p=P.m.position,far=DRAW[draw];
  for(const[k,q]of w.squares)if(squareGap(q.i,q.j,p)>far+5&&!(task&&task.node&&task.node.q===q)){world.remove(q.g);empty(q.live);empty(q.g);w.squares.delete(k)}
@@ -1805,20 +1830,31 @@ function gatherAt(n){const w=lobby.wild,d=FINDS[n.kind],u=P.m.userData,p=P.m.pos
  // the thing you are working on comes out of its square so that it can shake and fall
  n.held=true;drawFinds(n.q);const g=new THREE.Group();g.position.set(n.x,0,n.z);const inner=new THREE.Group();inner.position.set(-SQ/2,0,-SQ/2);g.add(inner);pourInto(inner,()=>drawFind(n,n.x-SQ/2,n.z-SQ/2));world.add(g);
  let tool=null;if(d.st){tool=makeTool(d.st);u.arms[1].add(tool)}task={wild:true,t:0,node:n,g,tool,hit:0,dry:0,shake:0};thud(300,.08,.15)}
-function endGather(){const k=task;if(!k||!k.wild)return;task=null;const n=k.node,u=P.m.userData;if(k.tool&&k.tool.parent)k.tool.parent.remove(k.tool);u.rig.rotation.set(0,0,0);n.held=false;if(k.g){world.remove(k.g);empty(k.g.children[0])}if(lobby&&lobby.wild&&lobby.wild.squares.get(n.q.i+","+n.q.j)===n.q)drawFinds(n.q)}
+function endGather(){const k=task;if(!k||!k.wild)return;task=null;const n=k.node,u=P.m.userData;if(k.tool&&k.tool.parent)k.tool.parent.remove(k.tool);u.rig.rotation.set(0,0,0);u.arms.forEach((a,i)=>{a.position.set(i?.27:-.27,.53,0);a.rotation.set(-.4,0,i?.1:-.1)});n.held=false;if(k.g){world.remove(k.g);empty(k.g.children[0])}if(lobby&&lobby.wild&&lobby.wild.squares.get(n.q.i+","+n.q.j)===n.q)drawFinds(n.q)}
 function makeTool(st){const t=new THREE.Group(),b=(w,h,d,x,y,z,c,l)=>part(t,w,h,d,x,y,z,c,l);t.position.set(.01,-.2,.05);t.rotation.x=.45;b(.06,.06,.86,0,0,.3,0x8a5a33);b(.075,.075,.14,0,0,-.04,0x3a2a22);
  if(st==="wood"){b(.075,.14,.17,0,0,.64,0x59627a);b(.05,.24,.2,0,-.17,.64,0xaab4c8);b(.03,.07,.26,0,-.31,.64,0xe6eeff,false);b(.07,.08,.12,0,.1,.64,0x59627a)}
  else{b(.09,.16,.14,0,0,.66,0x59627a);b(.065,.3,.09,0,-.2,.63,0xaab4c8).rotation.x=.22;b(.065,.3,.09,0,.2,.63,0xaab4c8).rotation.x=-.22;b(.04,.1,.05,0,-.38,.585,0xe6eeff,false);b(.04,.1,.05,0,.38,.585,0xe6eeff,false)}t.scale.setScalar(1.15);return t}
 // chips share one box, so an hour of chopping costs no memory
 let chipBox=null;function chip(w,h,d,x,y,z,c){const m=new THREE.Mesh(chipBox||(chipBox=new THREE.BoxGeometry(1,1,1)),mat("l"+c,()=>new THREE.MeshLambertMaterial({color:c})));m.scale.set(w,h,d);m.position.set(x,y,z);world.add(m);return m}
-function chips(n,c,many,y){const p=P.m.position,a=Math.atan2(p.x-n.x,p.z-n.z),r=findSize(n);for(let i=0;i<many;i++){const m=chip(.1,.1,.1,n.x+Math.sin(a)*r,y,n.z+Math.cos(a)*r,c),d=a+(Math.random()-.5)*2.2;m.rotation.set(Math.random()*3,Math.random()*3,0);fxs.push({m,vx:Math.sin(d)*(1.4+Math.random()*1.6),vz:Math.cos(d)*(1.4+Math.random()*1.6),life:.32})}}
+function chips(n,c,many,y){const p=P.m.position,a=Math.atan2(p.x-n.x,p.z-n.z)-(FINDS[n.kind].st==="wood"?.8:0),r=findSize(n);for(let i=0;i<many;i++){const m=chip(.1,.1,.1,n.x+Math.sin(a)*r,y,n.z+Math.cos(a)*r,c),d=a+(Math.random()-.5)*2.2;m.rotation.set(Math.random()*3,Math.random()*3,0);fxs.push({m,vx:Math.sin(d)*(1.4+Math.random()*1.6),vz:Math.cos(d)*(1.4+Math.random()*1.6),life:.32})}}
 const BEAT=.62;
+// the axe comes round from over the right shoulder, bites the side of the trunk edge first, sticks, then is wrenched out. Same columns as SWINGS
+const CHOP=[key(0,[74,26,.36,0,.06,0]),key(.42,[116,56,.31,42,-.08,0],"s"),key(.54,[122,62,.3,47,-.11,0],"l"),key(.74,[50,20,.45,-15,.16,-.05],"i"),key(.86,[51,20,.45,-13,.15,-.04],"l"),key(1,[74,26,.36,0,.06,0],"s")];
+function chopPose(u,tool,s){const[yaw,pitch,reach,twist,lean,lift]=sample(CHOP,s),D=Math.PI/180,y=yaw*D,p=pitch*D,tw=twist*D,arm=u.arms[1],off=u.arms[0],r=u.rig;
+ r.rotation.set(lean,tw,0);r.position.y=lift;
+ handV.set(Math.sin(y*.7)*reach+.05,.42+Math.sin(p)*reach*.9,Math.cos(y*.7)*reach+.03);dirV.set(.27,.53,0);dirV.subVectors(handV,dirV).normalize();arm.quaternion.setFromUnitVectors(DOWN,dirV);arm.position.copy(handV).addScaledVector(dirV,-.19);
+ // rolled so that the edge, not the flat, leads the cut
+ tool.position.set(0,-.19,0);bladeQ.setFromEuler(eul.set(-p,y,-1.3,"YXZ"));tool.quaternion.copy(arm.quaternion).invert().multiply(bladeQ);
+ // the other hand reaches across for the end of the handle
+ dirV.set(-.24,.5,.02);handV.sub(dirV).normalize();off.quaternion.setFromUnitVectors(DOWN,handV);off.position.set(-.24,.5,.02).addScaledVector(handV,.05);
+ u.head.rotation.set(-lean*.4,-tw*.8,0);u.legs[0].rotation.x=-.34;u.legs[1].rotation.x=.34}
 function gatherTick(dt){const k=task,n=k.node,d=FINDS[n.kind],u=P.m.userData;if(menu()){endGather();return}k.t+=dt;
  if(!d.st){const s=Math.min(1,k.t/.9),e=Math.sin(s*Math.PI);u.rig.rotation.x=.55*e;u.rig.position.y=-.1*e;for(const[i,m]of u.arms.entries()){m.rotation.x=-1.1*e+Math.sin(k.t*16+i*2)*.2*e}
   if(s>=1){const got=d.n[0]+rand(d.n[1]-d.n[0]+1),seed=Math.random()<.4;gather_(d.item,got);if(seed)gather_("s_"+d.item,1);use_up(n,d);u.rig.rotation.x=0;endGather();saveVault();tone(740,.12,.2,0,"triangle");tone(988,.16,.18,.07,"triangle");noise(.12,1200,3000,.15);chips(n,d.chip,6,.4);if(!gainCraft(CROPS[d.item].xp))say("+"+got+" "+nameOf(d.item)+(seed?", +1 seeds":""))}return}
  // wind up slowly, strike fast, then a short recoil
- const s=(k.t%BEAT)/BEAT,wood=d.st==="wood",up=s<.6?Math.sin(s/.6*Math.PI/2):s<.74?1-(s-.6)/.14:0,rest=s>=.74?Math.sin((s-.74)/.26*Math.PI)*.14:0,a=-.45-2.15*up-rest;
- u.arms[1].rotation.set(a,0,wood?.1:.02);u.arms[0].rotation.set(a+.12,0,.38);u.rig.rotation.x=.2-.34*up;u.rig.rotation.y=wood?-.5*up:-.14*up;
+ const s=(k.t%BEAT)/BEAT,wood=d.st==="wood";
+ if(wood){const p=P.m.position,x=p.x-n.x,z=p.z-n.z,l=Math.hypot(x,z)||1,far=.88+findSize(n)*n.k-l;if(far>.01&&k.t<.5){const q=Math.min(far,2.4*dt)/l;move(P.m,x*q,z*q,.28)}chopPose(u,k.tool,s)} // half a step back, to fit the swing
+ else{const up=s<.6?Math.sin(s/.6*Math.PI/2):s<.74?1-(s-.6)/.14:0,rest=s>=.74?Math.sin((s-.74)/.26*Math.PI)*.14:0,a=-.45-2.15*up-rest;u.arms[1].rotation.set(a,0,.02);u.arms[0].rotation.set(a+.12,0,.38);u.rig.rotation.x=.2-.34*up;u.rig.rotation.y=-.14*up}
  if(Math.floor(k.t/BEAT+.26)>k.hit){k.hit++;k.shake=1;thud(wood?170+Math.random()*30:300+Math.random()*60,.12,.42);noise(.07,wood?1500:3600,wood?600:1400,.24);if(!wood)tone(1700+Math.random()*300,.09,.06,0,"triangle");chips(n,d.chip,5,wood?.55:.5);if(!calm)shake=Math.max(shake,.05);
   const odds=Math.min(.85,d.odds+(levelOf(xp[d.st])-d.lv)*.025);
   if(k.dry>=4||Math.random()<odds){k.dry=0;n.left--;gather_(d.item,1);let txt="+1 "+nameOf(d.item);if(d.rare&&Math.random()<d.rare[1]){gather_(d.rare[0],1);txt+=", +1 "+nameOf(d.rare[0]);tone(1319,.2,.14,.08,"triangle")}say(txt);tone(660,.1,.16,0,"triangle");gainXp(d.st,d.xp);saveVault();
@@ -1838,9 +1874,9 @@ function goalStep([ix,iz],dt){const w=lobby.wild,o=w&&w.goal;if(!o)return[ix,iz]
  o.t+=dt;if(Math.hypot(p.x-(o.x??1e9),p.z-(o.z??1e9))<1.2*dt)o.still+=dt;o.x=p.x;o.z=p.z;if(o.still>.12&&!(o.side>0)){o.side=.45;o.turn=-(o.turn||-1);o.still=0;o.tries=(o.tries||0)+1}if(o.t>9||o.tries>8){w.goal=null;return d<1.7?(gatherAt(o.n),[0,0]):[0,0]}
  if(o.side>0){o.side-=dt;return[(-dz*o.turn+dx*.25)/d,(dx*o.turn+dz*.25)/d]}return[dx/d,dz/d]}
 let wildT=0;
-function wildTick(dt){const w=lobby.wild,p=P.m.position;youAt.value.set(p.x,.7+p.y,p.z);stream(false);fallTick(dt);
+function wildTick(dt){const w=lobby.wild,p=P.m.position;stream(false);fallTick(dt);
  if((wildT-=dt)<0){wildT=.25;const now=Date.now();for(const q of w.squares.values()){let grew=false;for(const n of q.finds)if(!n.up&&!(felled.get(n.id)>now)){n.up=true;felled.delete(n.id);grew=true}if(grew)drawFinds(q)}
-  const dx=WGATE.x-p.x,dz=WGATE.z-p.z,m=Math.round(Math.hypot(dx,dz)),way=["\u2193","\u2198","\u2192","\u2197","\u2191","\u2196","\u2190","\u2199"][Math.round((Math.atan2(dx,dz)+6.2832)/.7854)%8],s="Woodcutting "+levelOf(xp.wood)+" \u00b7 Mining "+levelOf(xp.mine)+" \u00b7 Gate "+way+" "+m;if($("hint").textContent!==s)$("hint").textContent=s}
+  const dx=WGATE.x-p.x,dz=WGATE.z-p.z,m=Math.round(Math.hypot(dx,dz)),way=["\u2193","\u2198","\u2192","\u2197","\u2191","\u2196","\u2190","\u2199"][Math.round((Math.atan2(dx,dz)-turnCam+12.5664)/.7854)%8],s="Woodcutting "+levelOf(xp.wood)+" \u00b7 Mining "+levelOf(xp.mine)+" \u00b7 Gate "+way+" "+m;if($("hint").textContent!==s)$("hint").textContent=s}
  let best=null,bd=.75;if(!trip&&!task&&!menu())for(const n of findsNear()){const d=reach(n.x,n.z,findSize(n)*n.k);if(d<bd){bd=d;best=n}}
  const left=best&&!best.up?Math.ceil((felled.get(best.id)-Date.now())/1000):0,d=best&&FINDS[best.kind];
  use=task?{text:"Stop",go:endGather}:!best?null:!best.up?{off:true,text:clockText(Math.max(1,left))}:!canGather(best)?{off:true,text:SKILL[d.st]+" "+d.lv}:{text:d.verb,go:()=>gatherAt(best)};
@@ -1900,7 +1936,7 @@ function newHome(){const it=(k,x,y,r=0)=>({k,x,y,r});home={v:1,land:[0],items:[i
  for(const[k,n]of[["wood",12],["stone",8],["s_redberry",6]])bank[k]=(bank[k]||0)+n;saveHome();saveVault()}
 // what opens up at a given Crafting level
 function unlocksAt(l){return[...LAND.filter(p=>p.lv===l).map(p=>p.name),...Object.values(PIECES).filter(p=>p.lv===l).map(p=>p.name),...Object.values(CROPS).filter(c=>c.lv===l).map(c=>c.name+" seeds"),...BREWS.filter(b=>b[1]===l).map(b=>nameOf(b[0])),...MAKE.filter(m=>m[1]===l).map(m=>nameOf(m[0])),...(l===REFORGE[0]?["Better weapons"]:[])]}
-function gainCraft(n){const was=cLvl();craftXp+=n;try{localStorage.setItem("dgcraft",craftXp)}catch(e){}const now=cLvl();if(now>was){[523,659,784,1047].forEach((f,i)=>tone(f,.22,.24,i*.09,"triangle"));const u=[];for(let l=was+1;l<=now;l++)u.push(...unlocksAt(l));if(lobby&&lobby.place==="home")signs();cut("Crafting "+now,u.length?"Level up! New: "+u.slice(0,3).join(", ")+(u.length>3?" and more":""):"Level up!",2.6)}return now>was}
+function gainCraft(n){const was=cLvl();craftXp=Math.max(craftXp,Math.min(craftXp+n,need(CAP)));try{localStorage.setItem("dgcraft",craftXp)}catch(e){}const now=cLvl();if(now>was){[523,659,784,1047].forEach((f,i)=>tone(f,.22,.24,i*.09,"triangle"));const u=[];for(let l=was+1;l<=now;l++)u.push(...unlocksAt(l));if(lobby&&lobby.place==="home")signs();cut("Crafting "+now,u.length?"Level up! New: "+u.slice(0,3).join(", ")+(u.length>3?" and more":""):"Level up!",2.6)}return now>was}
 function gather_(k,n){bank[k]=(bank[k]||0)+n}
 // ---- the shape of each piece, as boxes on its own square ----
 const WOOD=[0x8a5a33,0x7a4b2c,0x9c6b3f],STONE=[0x767099,0x68628c,0x8a84b0];
@@ -2187,7 +2223,7 @@ function showStats(){const style=STYLE[inHand()],st=$("stats");preview($("heroVi
  const skillPct=Math.round((bonus(style)-1)*100),itemPct=Math.round(gearDamage(style)*100),plus=hearts()-5,spd=Math.round((pace()-1)*100);
  st.innerHTML="<h2></h2><div class='tl'></div><dl></dl>";st.querySelector("h2").textContent=userName();st.querySelector(".tl").textContent="Total level "+total();
  for(const[a,b,c]of[["Health",playing?P.hp*HP+" / "+P.max*HP:hearts()*HP,plus?"+"+plus*HP+" from armor":""],["Damage","+"+Math.round((bonus(style)*(1+gearDamage(style))-1)*100)+"%",skillPct+"% skill, "+itemPct+"% gear"],["Speed","+"+spd+"%",""],["Armor",armorPieces()+" of 4 pieces",""],["Coins",stock("coin")+(playing?haul.coin:0),""]]){const t=document.createElement("dt"),d=document.createElement("dd");t.textContent=a;d.textContent=b;if(c){const m=document.createElement("small");m.textContent=c;d.append(m)}st.querySelector("dl").append(t,d)}
- const sk=$("skills");sk.innerHTML="";for(const[name,v,c]of[["Strength",xp.melee,hex("melee")],["Range",xp.range,"#5fd84f"],["Magic",xp.magic,hex("magic")],["Crafting",craftXp,"#ffc857"],["Woodcutting",xp.wood,hex("wood")],["Mining",xp.mine,hex("mine")]]){const l=levelOf(v),lo=need(l),hi=need(l+1),d=document.createElement("div");d.innerHTML="<em style='font-style:normal'></em><b></b><span><i></i></span><small></small>";d.style.setProperty("--c",c);d.firstChild.textContent=name;d.querySelector("b").textContent=l;d.querySelector("i").style.width=(v-lo)/(hi-lo)*100+"%";d.querySelector("small").textContent=hi-v+" XP to level "+(l+1);sk.append(d)}
+ drawSkills();
  const r=$("runinfo"),weak=Object.keys(BEATS).find(k=>BEATS[k]===style),dot=k=>"<i class='dot' style='background:"+hex(k)+"'></i>"+SKILL[k];
  r.innerHTML="<h2>Your weapon</h2><p>Trains "+SKILL[style]+". Strong against "+dot(BEATS[style])+", weak against "+dot(weak)+".</p>"+(spellId()?"<p>"+[ARM_NAME[spellId()]+(rankOf(spellId())?" +"+rankOf(spellId()):"")+": +"+Math.round(boostOf(spellId())*100)+"% damage.",TRAIT[spellId()],spellText(spellId())+" Recharges in "+spellCd(spellId()).toFixed(1).replace(".0","")+" seconds."].filter(Boolean).join(" ")+"</p>":"<p>Find a weapon to unlock its spell.</p>")+(playing?"<h2>This run</h2><p>"+["coin","gel","cloth","iron","core"].filter(k=>haul[k]||k==="coin").map(k=>haul[k]+" "+nameOf(k).toLowerCase()).join(", ")+"</p>"+(P.list.length?"<p>Boosts: "+P.list.join(", ")+"</p>":""):"")}
 function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollView"),hero());
@@ -2217,7 +2253,7 @@ function showNotes(){$("nlist").replaceChildren(...NOTES.flatMap(([v,...changes]
 const APP=window.YakoviaApp;let leaving=false;
 function exitGame(){if(!leaving){leaving=true;showExit();return}stash();APP.exit()}
 function showExit(){$("setexit").hidden=!APP;$("exit").textContent=!leaving?"Exit":playing?"Tap again, run is lost":"Tap again to exit"}
-function showSettings(){leaving=false;showExit();$("setchar").hidden=titled||!lobby||!!queue;for(const[id,on]of[["setmusic",musicOn&&!muted],["setsound",!muted]]){$(id).textContent=on?"On":"Off";$(id).setAttribute("aria-pressed",on)}setView(view);setDraw(draw)}
+function showSettings(){leaving=false;showExit();$("setchar").hidden=titled||!lobby||!!queue;for(const[id,on]of[["setmusic",musicOn&&!muted],["setsound",!muted]]){$(id).textContent=on?"On":"Off";$(id).setAttribute("aria-pressed",on)}setView(view);setDraw(draw);$("setcam").textContent=camFree?"Free":"Locked"}
 function showBag(){const ic=itemIcons();
  const slot=(grid,id,where,i,label,count)=>{const e=document.createElement("button");e.className="slot"+(id?" full":"")+(bsel&&bsel.where===where&&bsel.i===i?" sel":"");
   if(id){const img=new Image();img.src=ic[id];img.alt="";img.draggable=false;e.append(img);if(count){const b=document.createElement("b");b.textContent=count;e.append(b)}}else e.textContent=label||"";
@@ -2294,7 +2330,7 @@ function store(el,key,{cats,items,top,empty}){const ic=itemIcons(),v=$("vault"),
  const shelf=mk("div","shelf","",body);for(const i of list){const b=mk("button","good"+(i.low?i.lowText?" poor":" low":i.owned?" owned":i.acts.length&&i.acts.every(a=>a.off)?" poor":""),undefined,shelf),img=new Image();img.src=ic[i.id];img.alt="";if(i.id.startsWith("weapon:"))img.className="arm";b.append(img);if(i.n)mk("b","",i.n,b);mk("span","",i.name,b);const t=mk("small","tag","",b);if(i.coin&&!i.low){const c=new Image();c.src=ic.coin;c.alt="";t.append(c)}t.append(i.low?"Level "+i.low:i.owned?"Owned":i.tag||"");b.setAttribute("aria-pressed",i===it);b.setAttribute("aria-label",i.name);b.onclick=()=>{shop_.sel[sk]=i.id;thud(440,.07,.18);showVault()}}
  v.scrollTop=scroll}
 // the strip at the top of every crafting counter: level, progress, and what just happened
-function levelBar(el,mk){const lvl=cLvl(),lo=need(lvl),hi=need(lvl+1);el.id="have";mk("b","","Crafting level "+lvl,el);const s=mk("span","","",el);mk("i","","",s).style.width=(craftXp-lo)/(hi-lo)*100+"%";mk("small","",hi-craftXp+" XP to level "+(lvl+1),el);const p=mk("p",craftNote?"made":"",craftNote||"Pick something to see it up close.",el);p.setAttribute("aria-live","polite");craftNote=""}
+function levelBar(el,mk){const lvl=cLvl(),hi=need(lvl+1);el.id="have";mk("b","","Crafting level "+lvl,el);const s=mk("span","","",el);mk("i","","",s).style.width=toNext(craftXp)+"%";mk("small","",lvl>=CAP?"Max level":hi-craftXp+" XP to level "+(lvl+1),el);const p=mk("p",craftNote?"made":"",craftNote||"Pick something to see it up close.",el);p.setAttribute("aria-live","polite");craftNote=""}
 const RECIPE={boots:[1,60],hat:[2,80],pants:[3,110],chest:[4,160]},RECIPE2={boots:[5,180],hat:[6,220],pants:[7,260],chest:[8,340]},REFORGE=[6,300];
 const MAKE=[["potion",1,15,{gel:3}],["lamp",1,30,{gel:4}],["banner",2,45,{cloth:4}],["stand",5,100,{bar:3}]];
 const ABOUT={lamp:"Sell it, or put it on show at your homestead.",banner:"Sell it, or hang it at your homestead.",stand:"Sell it, or light it at your homestead.",gel:"For potions and slime lamps.",cloth:"For armor, rugs and banners.",iron:"Smelt it into bars at your homestead.",core:"A boss's heart. Needed for the best gear.",wood:"For building. Chop trees in the wilds or at your homestead.",stone:"For building. Mine rocks in the wilds or at your homestead.",amber:"Found in emberleaf trees. The merchant pays well for it.",crystal:"Found in crystal rocks. The merchant pays well for it.",bar:"For iron armor and better weapons.",coin:"Money."};
@@ -2339,6 +2375,7 @@ function join(n){if(!open_(dest))return;ground_();size=n;const s=stopOf(dest);
  // friends who are back at camp turn up beside you
  lobby.others.slice(0,n-1).forEach((o,i)=>{o.to=null;if(Math.hypot(o.m.position.x-s.x,o.m.position.z-s.z)>5)o.m.position.set(s.x+(i?-1.8:1.8),0,s.z+2.4)});queue={t:0,phase:"walk"};const el=$("modes");el.innerHTML="";const b=document.createElement("button");b.textContent="Leave queue";b.onclick=()=>{queue=null;const s=stopOf(dest);P.m.position.set(s.x,0,s.z+2.4);armed=null;dismiss()};el.append(b)}
 function lobbyTick(dt){
+ fxTick(dt);
  // stepping through a portal: fade out, swap the land, fade back in
  if(trip){trip.t+=dt;if(trip.to){$("fade").style.opacity=Math.min(1,trip.t/.45);if(trip.t>.5){const to=trip.to;trip={t:0};const back=to==="hub"&&lobby.place==="wild";openLobby(to,back?[0,5.8]:to==="hub"?[PORTAL.x,PORTAL.z+1.7]:to==="wild"?[0,WGATE.z+2.6]:[HOMEGATE.x,HOMEGATE.z+1.5]);P.m.rotation.y=back?Math.PI:0;P.face=[0,back?-1:1];$("fade").style.opacity=1;return}}else{$("fade").style.opacity=Math.max(0,1-trip.t/.45);if(trip.t>.45)trip=null}}
  else if(!queue&&menu()===null){const to=wayOut();if(to)travel(to)}
@@ -2437,12 +2474,13 @@ function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,
   if(titled&&P){const a=Math.sin(clock*.09)*.5;cam.fov=cam.aspect<1?58:40;cam.updateProjectionMatrix();cam.position.set(Math.sin(a)*15,6.2+Math.sin(clock*.13)*.6,-4+Math.cos(a)*15);cam.lookAt(0,cam.aspect<1?1.2:2.4,-7);camSnap=true;sun.position.set(-4,11,3);sun.target.position.set(0,0,-2);lamp.position.set(0,2.1,3)}
   else if(P){const at=P.m.position,big=cur&&cur.live?foes.find(f=>f.type==="boss"):null,q=big?big.m.position:at;
    let c,tx,ty,tz,px,py,pz,fov;
-   if(view==="close"){c=pcam;if(camSnap||eye.distanceTo(at)>9)eye.set(at.x,0,at.z);eye.lerp(new THREE.Vector3(at.x,0,at.z),ease(9));tx=eye.x;ty=.6;tz=eye.z-.3;px=eye.x;py=ty+5*zcur;pz=tz+6.7*zcur}
-   else{c=cam;if(lobby&&lobby.wild)look.set(at.x,0,at.z-2.6);else if(lobby)look.set(at.x*.9,0,at.z-(cam.aspect<1?3.4:4.6));else look.set((at.x+q.x)*.45,0,(at.z+q.z)*.45);
+   if(view==="close"){c=pcam;if(camSnap||eye.distanceTo(at)>9)eye.set(at.x,0,at.z);eye.lerp(new THREE.Vector3(at.x,0,at.z),ease(9));tx=eye.x-Math.sin(turnCam)*.3;ty=.6;tz=eye.z-Math.cos(turnCam)*.3;px=tx;py=ty+5*zcur;pz=tz+6.7*zcur}
+   else{c=cam;if(lobby&&(lobby.wild||camFree)){const ahead=lobby.wild?2.6:cam.aspect<1?3.4:4.6;look.set(at.x-Math.sin(turnCam)*ahead,0,at.z-Math.cos(turnCam)*ahead)}else if(lobby)look.set(at.x*.9,0,at.z-(cam.aspect<1?3.4:4.6));else look.set((at.x+q.x)*.45,0,(at.z+q.z)*.45);
     look.x+=(at.x-look.x)*J.focus*.2;look.z+=(at.z-look.z)*J.focus*.2; // lean in on the fighter while attacking
     look.lerp(new THREE.Vector3(at.x,0,at.z),Math.max(0,Math.min(1,(1-zcur)/.45))*.9); // zoomed in, stay on the fighter
     if(camSnap)camL.copy(look);else camL.lerp(look,ease(7));
     tx=camL.x;ty=.3;tz=camL.z;px=camL.x;py=ty+(lobby?10.6:17.7)*zcur;pz=tz+(lobby?14.6:12.2)*zcur}
+   if(turnCam||tiltCam){const up=py-ty,out=pz-tz,r=Math.hypot(up,out),a=Math.max(.44,Math.min(1.3,Math.atan2(up,out)+tiltCam));px=tx+Math.sin(turnCam)*Math.cos(a)*r;py=ty+Math.sin(a)*r;pz=tz+Math.cos(turnCam)*Math.cos(a)*r}
    if(win){const k=Math.min(1,win.t/.9),w=k*k*(3-2*k),mix=(a,b)=>a+(b-a)*w;tx=mix(tx,at.x);ty=mix(ty,.65);tz=mix(tz,at.z);px=mix(px,at.x);py=mix(py,2.5);pz=mix(pz,at.z+4.7-Math.min(.6,win.t*.2))}
    camSnap=false;
    fov=c===cam?(c.aspect<1?(lobby?53:46):lobby?44:32):(c.aspect<1?56:40);
@@ -2454,25 +2492,28 @@ function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,
     const mix=(a,b)=>a+(b-a)*w;tx=mix(tx,f.x);ty=mix(ty,i.boss?1.7:.7);tz=mix(tz,f.z);px=mix(px,f.x+Math.sin(turn)*r);py=mix(py,i.boss?4.8:4.4);pz=mix(pz,f.z+Math.cos(turn)*r);if(i.boss)J.lines=Math.max(J.lines,.45*w)}
    c.fov=fov;c.updateProjectionMatrix();c.position.set(px,py,pz);c.lookAt(tx,ty,tz);
    lamp.position.set(at.x,2.1,at.z+.6);lamp.intensity=.78+Math.sin(now/130)*.06+J.flash;sun.position.set(at.x-4,11,at.z+5);sun.target.position.set(at.x,0,at.z);motes.position.set(at.x+Math.sin(now/4000),Math.sin(now/2300)*.25,at.z)}
+  seeOn.value=P&&!titled&&!win&&(camFree||(lobby&&lobby.wild))?1:0;if(P)youAt.value.set(P.m.position.x,.7+P.m.position.y,P.m.position.z);
   ren.render(scene,view==="close"&&!titled?pcam:cam)});
  const st=$("stage");let ox=0,oy=0;const pad=$("pad"),knob=$("knob");
  st.addEventListener("pointerdown",e=>{if(titled||(!playing&&!lobby)||e.target.closest("#queue,#end,#vault,#maker,#bag,#bar,#build")||e.target.tagName==="BUTTON")return;
   if(build){tapAt=[e.pointerId,e.clientX,e.clientY,Date.now()];if(e.pointerType==="mouse"){buildTap(e);return}}
+  if(camFree&&e.pointerType==="mouse"&&e.button===2){lookId=e.pointerId;lookFrom[0]=e.clientX;lookFrom[1]=e.clientY;st.setPointerCapture(e.pointerId);return}
   if(e.pointerType==="mouse"&&playing){if(e.button===0){point(e);firing=true}return}
   if(e.pointerType!=="mouse")mouseAim=false;
   // two fingers on open ground pinch the camera in and out
-  pinch.set(e.pointerId,[e.clientX,e.clientY]);if(pinch.size===2&&Math.hypot(stick.x,stick.y)<.35){release();span=gap();from=zoom;return}
+  pinch.set(e.pointerId,[e.clientX,e.clientY]);if(pinch.size===2&&Math.hypot(stick.x,stick.y)<.35&&!(camFree&&stick.id!==null)&&!(camFree&&e.clientX<=st.clientWidth*.6)){release();lookId=null;span=gap();from=zoom;return}
+  if(camFree&&lookId===null&&e.clientX>st.clientWidth*.6){lookId=e.pointerId;lookFrom[0]=e.clientX;lookFrom[1]=e.clientY;st.setPointerCapture(e.pointerId);return}
   if(stick.id!==null||e.clientX>st.clientWidth*.6)return;stick.id=e.pointerId;ox=e.clientX;oy=e.clientY;pad.style.left=ox-55+"px";pad.style.bottom=st.clientHeight-oy-55+"px";st.setPointerCapture(e.pointerId)});
  const point=e=>{const r=ren.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);mouseAim=true};
  addEventListener("pointermove",e=>{if(e.pointerType==="mouse")point(e)});addEventListener("pointerup",e=>{if(e.pointerType==="mouse")firing=false});
- st.addEventListener("pointermove",e=>{if(pinch.has(e.pointerId))pinch.set(e.pointerId,[e.clientX,e.clientY]);if(span&&pinch.size===2){setZoom(from*span/Math.max(20,gap()));return}if(e.pointerId!==stick.id)return;let x=(e.clientX-ox)/45,y=(e.clientY-oy)/45;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.x=x;stick.y=y;knob.style.transform="translate("+x*32+"px,"+y*32+"px)"});
+ st.addEventListener("pointermove",e=>{if(pinch.has(e.pointerId))pinch.set(e.pointerId,[e.clientX,e.clientY]);if(span&&pinch.size===2){setZoom(from*span/Math.max(20,gap()));return}if(e.pointerId===lookId){swing((e.clientX-lookFrom[0])*.0075,(e.clientY-lookFrom[1])*.005);lookFrom[0]=e.clientX;lookFrom[1]=e.clientY;return}if(e.pointerId!==stick.id)return;let x=(e.clientX-ox)/45,y=(e.clientY-oy)/45;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.x=x;stick.y=y;knob.style.transform="translate("+x*32+"px,"+y*32+"px)"});
  const release=()=>{stick.id=null;stick.x=stick.y=0;knob.style.transform="";pad.style.left=pad.style.bottom=""};
  const pinch=new Map();let span=0,from=1;const gap=()=>{const[a,b]=[...pinch.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
  let poke=null;st.addEventListener("pointerdown",e=>{poke=lobby&&lobby.wild&&e.target.tagName!=="BUTTON"&&!e.target.closest("#queue,#vault,#maker,#bag,#bar,#title,#update,#notes")?[e.pointerId,e.clientX,e.clientY,Date.now()]:null});
  st.addEventListener("pointerup",e=>{if(!poke||poke[0]!==e.pointerId)return;const quick=Math.hypot(e.clientX-poke[1],e.clientY-poke[2])<12&&Date.now()-poke[3]<350;poke=null;if(quick&&lobby&&lobby.wild)tapFind(e.clientX,e.clientY)});
  let tapAt=null;st.addEventListener("pointerup",e=>{if(!build||!tapAt||tapAt[0]!==e.pointerId)return;const quick=Math.hypot(e.clientX-tapAt[1],e.clientY-tapAt[2])<12&&Date.now()-tapAt[3]<450;tapAt=null;if(!quick)return;buildTap(e);if(e.pointerType==="mouse"){buildTick();put()}});
  st.addEventListener("pointermove",e=>{if(build&&e.pointerType==="mouse"&&!e.target.closest("#build"))buildTap(e)});
- const up=e=>{pinch.delete(e.pointerId);if(pinch.size<2)span=0;if(e.pointerId===stick.id)release()};
+ const up=e=>{pinch.delete(e.pointerId);if(pinch.size<2)span=0;if(e.pointerId===lookId)lookId=null;if(e.pointerId===stick.id)release()};
  st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
  st.addEventListener("wheel",e=>{if(e.target.closest("#vault,#queue,#end,#maker,#bag,#title,#build"))return;e.preventDefault();setZoom(zoom*Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.0022))},{passive:false});
  $("zin").onclick=()=>setZoom(zoom/1.18);$("zout").onclick=()=>setZoom(zoom*1.18);
@@ -2486,7 +2527,7 @@ function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,
  // three steps: everything, effects only, silent
  $("snd").onclick=()=>{if(muted){muted=false;musicOn=true}else if(musicOn)musicOn=false;else muted=true;try{localStorage.setItem("dgmute",muted?"1":"0");localStorage.setItem("dgmusic",musicOn?"1":"0")}catch(e){}musicT=0;snd();audio()};
  const keep=()=>{try{localStorage.setItem("dgmute",muted?"1":"0");localStorage.setItem("dgmusic",musicOn?"1":"0")}catch(e){}musicT=0;snd();audio();showSettings()};
- $("setdraw").onclick=()=>{const l=Object.keys(DRAW);setDraw(l[(l.indexOf(draw)+1)%l.length])};$("setmusic").onclick=()=>{if(muted){muted=false;musicOn=true}else musicOn=!musicOn;keep()};$("setsound").onclick=()=>{muted=!muted;keep()};
+ $("setcam").onclick=()=>setCam(!camFree);$("setdraw").onclick=()=>{const l=Object.keys(DRAW);setDraw(l[(l.indexOf(draw)+1)%l.length])};$("setmusic").onclick=()=>{if(muted){muted=false;musicOn=true}else musicOn=!musicOn;keep()};$("setsound").onclick=()=>{muted=!muted;keep()};
  document.addEventListener("visibilitychange",()=>{if(!ac)return;document.hidden?ac.suspend():ac.resume()});
  addEventListener("pointerdown",audio,true);addEventListener("pointerdown",e=>{if(e.isTrusted){unfocus();padSpot=null;if(e.pointerType==="touch")setPadPlay(false)}},true);addEventListener("touchend",audio,true);addEventListener("keydown",audio,true);
  $("vclose").onclick=closeVault;$("bclose").onclick=closeBag;$("book").onclick=()=>{$("book").blur();openBag()};$("prev").onclick=()=>flip(-1);$("next").onclick=()=>flip(1);$("bag").addEventListener("click",e=>{if(e.target===$("bag"))closeBag()});addEventListener("gamepadconnected",drawBar);
