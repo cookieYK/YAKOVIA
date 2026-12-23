@@ -428,6 +428,7 @@ function sculpt(to,rings,x,y,z,c,line=true){const m=part(to,.1,.1,.1,x,y,z,c,fal
 let kite=null;function kiteGeo(){if(kite)return kite;const mk=(k,d)=>{const s=new THREE.Shape(),w=.2*k,t=.2*k,b=-.29*k;s.moveTo(-w,t*.86);s.quadraticCurveTo(0,t*1.16,w,t*.86);s.bezierCurveTo(w*1.04,-.02,w*.72,-.18*k,0,b);s.bezierCurveTo(-w*.72,-.18*k,-w*1.04,-.02,-w,t*.86);const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:.014,bevelSize:.012,bevelSegments:2,curveSegments:8});geos.set("kite"+k,g);return g};return kite={rim:mk(1,.02),face:mk(.84,.03),line:mk(1.045,.02)}}
 // plate armor: chunky chamfered plates in two tones. Bronze and iron share the smithing, each with its own helm and trim.
 const PLATE={bronze:{A:0xb58c5c,K:0x5e4018,L:0xd9b07a,plume:0x6a2fd0},iron:{A:0x98a4bf,K:0x414b66,L:0xd0d9ea,plume:null}};
+const V=.075; // how far the visor sits up toward the forehead
 function plateArmor(o,body,head,arms,legs,glow){const E=o.E||0;
  const plate=(to,w,h,d,x,y,z,c,r=.05,line=true)=>part(to,w,h,d,x,y,z,c,line,r);
  for(const set of["bronze","iron"]){const{A,K,L,plume}=PLATE[set],iron=set==="iron",dark=0x15111c;
@@ -446,8 +447,8 @@ function plateArmor(o,body,head,arms,legs,glow){const E=o.E||0;
   if(o.ahat===set){ // full helm: domed skull, tapered jaw, a visor you look out through
    plate(head,.61,.44,.53,0,.315,-.005,A,.13);plate(head,.46,.09,.39,0,.535,-.01,A,.044,false);plate(head,.5,.17,.43,0,.095,.0,A,.075);
    plate(head,.07,.04,.36,0,.59,-.03,iron?L:K,.018,false);
-   if(iron){plate(head,.5,.24,.09,0,.2,.25,A,.04);plate(head,.42,.075,.02,0,.215,.293,dark,.006,false);plate(head,.055,.2,.03,0,.2,.3,L,.012,false);for(const k of[-1,1])for(const y of[.13,.105])plate(head,.1,.012,.012,k*.12,y,.297,dark,.003,false)}
-   else{plate(head,.47,.19,.12,0,.205,.255,A,.04);plate(head,.41,.13,.02,0,.205,.31,dark,.006,false);for(const x of[-.18,-.06,.06,.18])plate(head,.036,.14,.024,x,.205,.324,K,.008,false)}
+   if(iron){plate(head,.5,.24,.09,0,.2+V,.25,A,.04);plate(head,.42,.075,.02,0,.215+V,.293,dark,.006,false);plate(head,.055,.2,.03,0,.2+V,.3,L,.012,false);for(const k of[-1,1])for(const y of[.13,.105])plate(head,.1,.012,.012,k*.12,y+V,.297,dark,.003,false)}
+   else{plate(head,.47,.19,.12,0,.205+V,.255,A,.04);plate(head,.41,.13,.02,0,.205+V,.31,dark,.006,false);for(const x of[-.18,-.06,.06,.18])plate(head,.036,.14,.024,x,.205+V,.324,K,.008,false)}
    for(const k of[-1,1])plate(head,.035,.085,.085,k*.305,.26,.1,iron?L:K,.03,false);
    const p=plume??glow,q=new THREE.Color(p).multiplyScalar(iron?.42:.72).getHex(),F=(w,h,d,y,z,c,rx=0)=>{plate(head,w,h,d,0,y,z,c,.035).rotation.x=rx};
    const q2=new THREE.Color(q).multiplyScalar(1.45).getHex();
@@ -581,7 +582,7 @@ function makeHuman(o){const E=o.E=o.stubby||o.achest==="wizard"?0:FOREARM,g=new 
  PLATE[o.ahat]?part(head,.4,.38,.34,0,.22,0,skin):part(head,.5,.42,.4,0,.22,0,skin);
  const eyes=[-.12,.12].map(x=>{const j=joint(head,x,.2,.205);part(j,.08,.1,.014,0,0,0,0x17121f,false);j.add(cube(.05,.062,.012,0,-.008,.008,o.eye||glow,1),cube(.022,.026,.012,.016,.024,.012,0xffffff,1));return j});
  const brows=[-.12,.12].map(x=>{const b=part(head,.1,.022,.012,x,.285,.205,shade(hair,.6),false);b.rotation.z=x<0?-.16:.16;return b});
- part(head,.045,.04,.03,0,.145,.21,shade(skin,.9),false);
+ if(!PLATE[o.ahat])part(head,.045,.04,.03,0,.145,.21,shade(skin,.9),false);
  const mouth=part(head,.09,.022,.012,0,.08,.205,0x8c4a48,false),flaps=[];
  if(!PLATE[o.ahat]&&o.ahat!=="leather"){for(const k of[-1,1]){part(head,.05,.1,.08,k*.27,.19,0,skin);part(head,.05,.2,.34,k*.255,.33,-.05,hair,false)}if(o.ahat!=="wizard")part(head,.54,.1,.44,0,.45,-.005,hair);part(head,.52,.3,.07,0,.28,-.21,hair)}
  if(style==="mohawk")for(let i=0;i<4;i++)part(head,.11,[.13,.17,.16,.11][i],.11,0,.55,.13-i*.11,hair);
@@ -596,7 +597,7 @@ function makeHuman(o){const E=o.E=o.stubby||o.achest==="wizard"?0:FOREARM,g=new 
  if(o.acc==="cape"){const c=shade(glow,.42);const f=joint(body,0,.53,-.2);part(f,.46,.44,.035,0,-.22,-.01,c);part(f,.465,.035,.045,0,-.42,-.01,glow,false);f.stiff=1;flaps.push(f)}
  if(o.acc==="crown"){part(head,.42,.07,.36,0,.535,0,0xffc857);for(const x of[-.17,0,.17])part(head,.07,.11,.07,x,.615,.14,0xffc857),part(head,.07,.11,.07,x,.615,-.14,0xffc857);part(head,.05,.05,.02,0,.535,.186,glow,false)}
  if(o.acc==="horns")for(const k of[-1,1]){part(head,.11,.13,.11,k*.22,.54,.02,0x3a2a3c).rotation.z=-k*.45;part(head,.07,.14,.07,k*.3,.66,.02,0xe9d2a8).rotation.z=-k*.2}
- plateArmor(o,body,head,arms,legs,glow);leatherGear(o,body,head,arms,legs,glow);wizardGear(o,body,head,arms,legs,glow);if(PLATE[o.ahat])eyes.forEach(e=>{e.position.z=.312;e.position.y=.224;e.children[0].visible=false});
+ plateArmor(o,body,head,arms,legs,glow);leatherGear(o,body,head,arms,legs,glow);wizardGear(o,body,head,arms,legs,glow);if(PLATE[o.ahat])mouth.visible=false,eyes.forEach(e=>{e.position.z=.312;e.position.y=.224+V;e.children[0].visible=false});
  const weapon=makeWeapon(o.weapon,glow);let grip=null;const motes=[];if(weapon){weapon.position.y-=E;arms[1].add(weapon);for(let i=0;i<Math.floor((o.rank||0)/3)*2;i++){const c=o.weapon==="sword3"?0xc77dff:SPELLS[o.weapon].hue,q=gem3(c,.026,.026,.05);weapon.add(q);motes.push(q)}const arm=baseOf(o.weapon);if(arm==="sword")weapon.scale.setScalar(1.22);if(arm!=="crossbow")grip=part(arms[1],.1,.055,.045,.035,-.19-E,arm==="bow"?.14:.125,skin)}
  const rig=new THREE.Group();[...g.children].forEach(c=>rig.add(c));g.add(rig);
  if(weapon){if(grip)grip.visible=false;stow({weapon,kind:baseOf(o.weapon),body,grip})}
@@ -2493,7 +2494,7 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
- ["0.3.1","Play dungeons together. Go in with friends and you share the same rooms, enemies and boss. Everyone gets their own loot.","The dungeon waits for your friends before it starts, and they get a message to join. You can also start alone.","Other players move more smoothly, with less delay.","A second town, Gravemoor. Walk into towns with no loading, and go inside buildings.","Jump over or onto low things such as stumps, rocks and fences.","Climb the ladder at the start of a dungeon to leave. You don't keep what you found on that run.","When you fall in a dungeon you drop into the wilds with your gear.","Your character faces where the camera looks, and walking looks better.","Choose keyboard and mouse, touch or controller in Settings.","Each player name can only be used by one player.","Longer arms, and eyes that sit higher in the bronze and iron helmets."],
+ ["0.3.1","Play dungeons together. Go in with friends and you share the same rooms, enemies and boss. Everyone gets their own loot.","The dungeon waits for your friends before it starts, and they get a message to join. You can also start alone.","Other players move more smoothly, with less delay.","A second town, Gravemoor. Walk into towns with no loading, and go inside buildings.","Jump over or onto low things such as stumps, rocks and fences.","Climb the ladder at the start of a dungeon to leave. You don't keep what you found on that run.","When you fall in a dungeon you drop into the wilds with your gear.","Your character faces where the camera looks, and walking looks better.","Choose keyboard and mouse, touch or controller in Settings.","Each player name can only be used by one player.","Longer arms, and a higher eye slot on the bronze and iron helmets."],
  ["0.3.0","Play online. Meet other players in the open world, or host a private world and share its 5-letter code with friends. Solo still works without internet.","The retreat is now a town, twice the size, with a shop, vault, workshop, tavern and houses.","The dungeons moved into a castle at the north end of town. Each has its own tower.","The wilds are twice the size.","New characters fall from the sky into the wilds, then get a quick guide to the controls.","Change any key or controller button in Settings, under Controls.","Camera control in Settings: keep it locked, or turn it with the right stick or the right side of the screen.","New skills page. Every skill now stops at level 40.","New axe swing, and punches run their full combo even when they miss.","Fixed: wood chips and dust froze in the air outside dungeons."],
  ["0.2.6","New area: the wilds. Take the south road out of the retreat.","New skills: Woodcutting and Mining. Tap a tree or rock, or press the button beside it. They grow back.","New finds: amber and crystal, which the merchant buys.","Added View distance to Settings. Lower it if the wilds run slowly.","The book's tabs are now down its right side.","Touch buttons hide while you use a controller.","Yakovia now has a Windows version."],
  ["0.2.4","Added these patch notes to the title screen.","Fixed the touch controls flashing up while the game loads."],
