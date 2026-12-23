@@ -10,9 +10,8 @@ html,body{height:100%}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;overflow:hidden}
 #stage{position:relative;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
-canvas{display:block;filter:saturate(1.08) contrast(1.07)}
-#map{filter:none}
-#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 52%,transparent 45%,rgba(2,8,14,.72) 100%)}
+canvas{display:block}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(16,10,44,.4) 100%)}
 #stage>:not(canvas){z-index:1}
 .hud{position:absolute;top:8px;left:max(16px,calc(env(safe-area-inset-left,0px)/var(--z,1)));right:max(16px,calc(env(safe-area-inset-right,0px)/var(--z,1)));display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-size:13px}
 #hp{font-size:22px;color:var(--hp);letter-spacing:2px}
@@ -420,7 +419,7 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
  el("ulater").onclick=()=>{if(step==="progress")YakoviaApp.cancelUpdate();step="";box.hidden=true};
  box.addEventListener("keydown",e=>{e.stopPropagation();if(e.code==="Escape")el("ulater").click()})})();
 </script>
-<script src="lib/three.min.js"></script><script src="lib/areas.js"></script><script src="lib/lairs.js"></script><script src="lib/bosses.js"></script>
+<script src="lib/three.min.js"></script><script src="lib/look.js"></script><script src="lib/areas.js"></script><script src="lib/lairs.js"></script><script src="lib/bosses.js"></script>
 <script>
 const mats=new Map(),mat=(key,make)=>{let m=mats.get(key);if(!m)mats.set(key,m=make());return m};
 const cube=(w,h,d,x,y,z,c,glow)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat((glow?"g":"l")+c,()=>glow?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c})));m.position.set(x,y,z);if(!glow)m.castShadow=m.receiveShadow=true;return m};
@@ -439,7 +438,7 @@ let envTex;
 function env(){if(!envTex){const face=(top,mid,low)=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,top);g.addColorStop(.48,mid);g.addColorStop(1,low);x.fillStyle=g;x.fillRect(0,0,64,64);return c};
  const side=face("#fff1d6","#c9a27a","#2c1c14"),lit=face("#ffffff","#ffd9a0","#3a2414");envTex=new THREE.CubeTexture([lit,side,face("#fff6e4","#fff0d8","#ffe6c4"),face("#2a1a12","#2a1a12","#2a1a12"),lit,side]);envTex.needsUpdate=true}return envTex}
 // softly lit box with a fine outline
-function part(to,w,h,d,x,y,z,c,line=true,r){const metal=METAL.has(c),m=new THREE.Mesh(soft(w,h,d,r),mat("s"+c,()=>new THREE.MeshStandardMaterial({color:c,roughness:metal?.3:.68,metalness:BRONZE.has(c)?.72:metal?.45:0,envMap:metal?env():null,envMapIntensity:1})));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;to.add(m);
+function part(to,w,h,d,x,y,z,c,line=true,r){const metal=METAL.has(c),m=new THREE.Mesh(soft(w,h,d,r),mat("s"+c,()=>LOOK.rim(new THREE.MeshStandardMaterial({color:c,roughness:metal?.3:.68,metalness:BRONZE.has(c)?.72:metal?.45:0,envMap:metal?env():null,envMapIntensity:1}))));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;to.add(m);
  if(line)m.add(new THREE.Mesh(soft(w+.017,h+.017,d+.017,r&&r+.008),ink));return m}
 let contactTex;
 function contact(){if(!contactTex){const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),gr=x.createRadialGradient(32,32,4,32,32,31);gr.addColorStop(0,"rgba(0,0,0,.5)");gr.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gr;x.fillRect(0,0,64,64);contactTex=new THREE.CanvasTexture(c)}
@@ -690,7 +689,7 @@ const SWATCH={skin:[0xf6d0b1,0xe9b98f,0xc98e66,0x8d5a3c,0x5c3826],hair:[0x1d1620
 const css=n=>"#"+n.toString(16).padStart(6,"0");
 // one small 3D window, shared by the character screen and the vault
 let pv=null,pvTurn=0;
-function preview(box,look){const big=box.id==="tview";if(!pv){const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(128,176);const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(30,128/176,.1,20);c.position.set(0,1.1,3.45);c.lookAt(0,.7,0);
+function preview(box,look){const big=box.id==="tview";if(!pv){const r=LOOK.finish(new THREE.WebGLRenderer({antialias:true,alpha:true}));r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(128,176);const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(30,128/176,.1,20);c.position.set(0,1.1,3.45);c.lookAt(0,.7,0);
    sc.add(new THREE.HemisphereLight(0xcfe6ff,0x2a1e34,.95));const l=new THREE.DirectionalLight(0xffffff,.55);l.position.set(2,3,3);sc.add(l);pv={r,sc,c,m:null};
    let drag=null;r.domElement.addEventListener("pointerdown",e=>{drag=e.clientX;r.domElement.setPointerCapture(e.pointerId)});r.domElement.addEventListener("pointermove",e=>{if(drag!==null){pvTurn+=(e.clientX-drag)*.02;drag=e.clientX}});
    for(const n of["pointerup","pointercancel"])r.domElement.addEventListener(n,()=>drag=null)}
@@ -815,7 +814,7 @@ const seeded=n=>()=>(n=(n*16807)%2147483647)/2147483647;
 const stones=new Map();
 function flagstones(kind){if(stones.has(kind))return stones.get(kind);
  const S=1024,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d"),R=seeded(kind==="boss"?91:kind==="chest"?37:kind==="rug"?53:11);
- const hue={crypt:[272,26,22],forge:[14,30,21],stone:[196,17,27],boss:[332,22,24],chest:[38,24,27],rug:[258,22,23],dirt:[28,24,20],grass:[46,20,17],slab:[230,17,33],meadow:[136,26,19],moor:[186,13,16],...LAIR_FLOOR}[kind];
+ const hue={crypt:[272,26,22],forge:[14,30,21],stone:[196,17,27],boss:[332,22,24],chest:[38,24,27],rug:[258,22,23],dirt:[28,24,20],grass:[84,26,20],slab:[244,13,37],meadow:[128,32,22],moor:[186,13,16],...LAIR_FLOOR}[kind];
  g.fillStyle=`hsl(${hue[0]},${hue[1]+6}%,9%)`;g.fillRect(0,0,S,S);
  if(kind==="grass"||kind==="dirt"||kind==="meadow"||kind==="moor"){ // soft ground: clumps and pebbles instead of flagstones
   g.fillStyle=`hsl(${hue[0]},${hue[1]}%,${hue[2]}%)`;g.fillRect(0,0,S,S);const grass=kind!=="dirt";
@@ -942,7 +941,7 @@ function shapedWalls(r,add){const v=(x,z)=>cellOf(r,x,z),wall=(x,z)=>!v(x,z),R=s
   if(b===-1&&k>.6&&!inStairs(r,x,z)&&k<.84){const h=.3+R()*.5;for(let i=0;i<3;i++){const g=h*(.5+R()*.5);bulk(.09,g,.05,x-.25+i*.24,1.2-g/2,z-.47,[theme.moss,0x3f7a5a,0x4f9a62][i])}}}}
 function shapeRoom(r,add,floor_){add(shapedFloor(r,floor_));const before=r.g.children.length;pourInto(r.g,()=>shapedWalls(r,add));for(const o of r.g.children.slice(before))o.frustumCulled=false;
  if(r.runs.some(q=>q[3]===2)){const pos=[];for(const[z,a,b,v]of r.runs)if(v===2)for(const[x,y]of[[a-.5,z-.5],[a-.5,z+.5],[b+.5,z+.5],[a-.5,z-.5],[b+.5,z+.5],[b+.5,z-.5]])pos.push(x,-.16,y);const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();add(new THREE.Mesh(g,mat("slimepool"+(theme.look||""),()=>new THREE.MeshBasicMaterial({color:theme.pool?theme.pool[0]:0x46c46a,transparent:true,opacity:theme.pool?theme.pool[1]:.72}))))}
- DIRS.forEach(([dx,dz],d)=>{if(!r.doors[d])return;const k=r.mouth[d]+.72;for(const q of[-1.6,1.6])add(cube(.3,d===0?1.5:.85,.3,dz?q:dx*k,d===0?.75:.42,dz?dz*k:q,0x8d7bb8));const gate=add(cube(dz?2.9:.2,d===0?.9:.5,dz?.2:2.9,dx*k,d===0?.45:.25,dz*k,0xff5d7a,1));gate.visible=false;r.gates.push(gate)});
+ DIRS.forEach(([dx,dz],d)=>{if(!r.doors[d])return;const k=r.mouth[d]+.72;for(const q of[-1.6,1.6])add(cube(.3,d===0?1.5:.85,.3,dz?q:dx*k,d===0?.75:.42,dz?dz*k:q,0x8d7bb8));const gate=add(cube(dz?2.9:.2,d===0?.9:.5,dz?.2:2.9,dx*k,d===0?.45:.25,dz*k,0xff5d7a,1));gate.material=mat("gate",()=>new THREE.MeshBasicMaterial({color:0xe2475e,transparent:true,opacity:.78}));gate.visible=false;r.gates.push(gate)});
  // lamps in the corners
  r.lamps=add(new THREE.Group());const got=[];for(const[x,z]of r.edges.filter(q=>q[2]>1).concat(r.edges)){if(got.length>5||got.some(q=>Math.hypot(q[0]-x,q[1]-z)<5)||r.mouth.some((k,d)=>k&&Math.hypot(x-DIRS[d][0]*k,z-DIRS[d][1]*k)<2))continue;got.push([x,z]);const w=DIRS.filter(([a,b])=>!cellOf(r,x+a,z+b)).reduce((t,[a,b])=>[t[0]+a*.24,t[1]+b*.24],[x,z]);add(cube(.14,.7,.14,w[0],.35,w[1],0x4a3428));r.lamps.add(cube(.3,.3,.3,w[0],.85,w[1],theme.lamp||0xffb347,1))}}
 function buildRoom(r){const g=r.g=new THREE.Group();g.position.set(r.x*span(),0,r.y*span());lair.add(g);into=g;
@@ -955,12 +954,12 @@ function buildRoom(r){const g=r.g=new THREE.Group();g.position.set(r.x*span(),0,
   if(!door)continue;
   ground(dx*5.75-(dz?1.6:.25),dx*5.75+(dz?1.6:.25),dz*5.75-(dz?.25:1.6),dz*5.75+(dz?.25:1.6),theme.floor,-.004);
   for(const k of[-1.55,1.55])add(cube(.3,d===0?1.4:.8,.3,dz?k:dx*5.7,d===0?.7:.4,dz?dz*5.7:k,0x8d7bb8));
-  const gate=add(cube(dz?2.9:.2,d===0?.9:.5,dz?.2:2.9,dx*5.7,d===0?.45:.25,dz*5.7,0xff5d7a,1));gate.visible=false;r.gates.push(gate)}
+  const gate=add(cube(dz?2.9:.2,d===0?.9:.5,dz?.2:2.9,dx*5.7,d===0?.45:.25,dz*5.7,0xff5d7a,1));gate.material=mat("gate",()=>new THREE.MeshBasicMaterial({color:0xe2475e,transparent:true,opacity:.78}));gate.visible=false;r.gates.push(gate)}
  r.lamps=add(new THREE.Group());for(const[x,z]of[[-5,-5],[5,-5],[-5,5],[5,5]]){if(inStairs(r,x,z))continue;add(cube(.14,.7,.14,x,.35,z,0x4a3428));r.lamps.add(cube(.3,.3,.3,x,.85,z,theme.lamp||0xffb347,1))}}
  r.solids=[];if(theme.bones)cryptDecor(r,add);if(r.stairs)cornerStairs(r,add);if(ladderAt(r))ladder(r,add);
  r.crates=[];const n=r.type==="path"?3+pick(3):boss||r.type==="chest"||r.type==="start"||r.type==="landing"?0:1+pick(2);
  for(let t=0;r.crates.length<n&&t<200;t++){const[x,z]=r.cells?r.spots[pick(r.spots.length)]||[0,0]:[pick(7)-3,pick(7)-3];if(inStairs(r,x,z)||(Math.abs(x)<2&&Math.abs(z)<2)||x===0||z===0||r.crates.some(c=>c.x===x&&c.z===z))continue;r.crates.push({x,z,hp:2})}
- for(const c of r.crates){const b=c.m=add(new THREE.Group());b.add(cube(.8,.75,.8,0,.38,0,0x9a6a3c),cube(.84,.1,.84,0,.58,0,0x5a3a2a),cube(.84,.1,.84,0,.18,0,0x5a3a2a));b.position.set(c.x,0,c.z)}
+ for(const c of r.crates){const b=c.m=add(new THREE.Group());b.add(cube(.8,.75,.8,0,.38,0,0x8a664c),cube(.84,.1,.84,0,.58,0,0x54403a),cube(.84,.1,.84,0,.18,0,0x54403a),cube(.62,.03,.62,0,.765,0,0x74543e));b.position.set(c.x,0,c.z)}
  r.chest=null;if(r.type==="chest"){const b=add(new THREE.Group());b.add(cube(1.1,.5,.8,0,.25,0,0x7a4b30),cube(1.14,.26,.84,0,.63,0,0x9a6a3c),cube(.2,.3,.08,0,.5,.43,0xffc857,1));r.chest={m:b,open:false}}
  r.drops=[];r.foes=[];r.live=false;r.foeGroup=add(new THREE.Group());
  const spawn=(t,k)=>{for(let i=0;i<k;i++)addFoe(t,r)};
@@ -971,7 +970,7 @@ function buildRoom(r){const g=r.g=new THREE.Group();g.position.set(r.x*span(),0,
  if(boss)spawn("boss",theme.pair&&lairBoss()?2:1);
  if(theme.extra&&r.foes.length&&!boss)spawn(r.type==="slime"?"big":"archer",theme.extra);
  if(r.foes.length&&!boss)for(let i=0;i<tierMore(tierOn);i++)addFoe(i===1?"archer":r.type.startsWith("zombie")?"zombie":"big",r);
- heights(g,r.solids);bossDoor(r,add);r.done=!r.foes.length;into=null}
+ heights(g,r.solids);if(r.lamps.children.length)r.lamps.add(LOOK.glows(r.lamps.children.map(q=>[q.position.x,.85,q.position.z,theme.lamp||0xffb347,1.15,0,1])));bossDoor(r,add);r.done=!r.foes.length;into=null}
 // the way to the boss looks like trouble: dark horned posts with red fire, a skull over the door and one painted on the floor
 const skullArt=()=>mat("skullart",()=>{const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");x.fillStyle="#fff";const b=(X,Y,w,h)=>x.fillRect(X,Y,w,h);b(28,22,72,52);b(20,32,88,34);b(40,74,48,30);x.globalCompositeOperation="destination-out";b(34,42,22,20);b(72,42,22,20);b(60,66,8,10);for(const k of[50,62,74])b(k,86,4,18);
  return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),color:0xff5d7a,transparent:true,opacity:.75,depthWrite:false})});
@@ -1004,7 +1003,7 @@ function warden(){const m=makeHuman({stubby:1,skin:0x1b1430,hair:0x1b1430,shirt:
 // Only rooms you have set foot in are drawn. The one you are in is lit, the rest are dimmed.
 const DIM=.34,shades=new Map();
 function shadeOf(m,k){const key=m.uuid+k;let d=shades.get(key);if(!d){d=m.clone();d.color.multiplyScalar(k);shades.set(key,d)}return d}
-function lightRoom(r,k){if((r.level??1)===k)return;r.level=k;r.g.traverse(o=>{if(!o.material)return;const base=o.userData.lit||(o.userData.lit=o.material);o.material=k===1?base:shadeOf(base,k)})}
+function lightRoom(r,k){if((r.level??1)===k)return;r.level=k;r.g.traverse(o=>{if(!o.material)return;if(o.userData.glow){o.visible=k===1;return}const base=o.userData.lit||(o.userData.lit=o.material);o.material=k===1?base:shadeOf(base,k)})}
 function reveal(){for(const r of rooms){if(!r.g)continue;r.g.visible=!!r.seen&&r.floor===cur.floor;if(r!==cur){r.fade=0;lightRoom(r,DIM);for(const g of r.gates)g.visible=false}}}
 function enterRoom(r,from,walking){const prev=cur;lim=5.45;for(const q of INSIDE)q.constant=r.cells?7.6:5.5;const fresh=!r.seen;cur=r;r.seen=true;
  for(const o of shots)world.remove(o.m);for(const e of fxs)world.remove(e.m);for(const e of pending)if(e.fall||e.mesh)world.remove(e.fall||e.mesh);for(const t of trails)world.remove(t.mesh);shots=[];fxs=[];pending=[];trails=[];debris.forEach(toss);debris=[];
@@ -1468,7 +1467,7 @@ const TALL=1.36,LEDGE=.08,GRAB=.3,CRATE=.76;
 const topM=new THREE.Matrix4(),topI=new THREE.Matrix4();
 function heights(root,solids,ox=0,oz=0,hilly=false){const todo=solids.filter(s=>s[4]===undefined);if(!todo.length)return;const boxes=[];root.updateMatrixWorld(true);topI.copy(root.matrixWorld).invert();
  const add=(e,hx,hy,hz,cx=0,cy=0,cz=0)=>boxes.push([e[0]*cx+e[4]*cy+e[8]*cz+e[12]+ox,e[2]*cx+e[6]*cy+e[10]*cz+e[14]+oz,Math.abs(e[0])*hx+Math.abs(e[4])*hy+Math.abs(e[8])*hz,Math.abs(e[2])*hx+Math.abs(e[6])*hy+Math.abs(e[10])*hz,e[1]*cx+e[5]*cy+e[9]*cz+e[13]+Math.abs(e[1])*hx+Math.abs(e[5])*hy+Math.abs(e[9])*hz]);
- root.traverse(o=>{if(!o.isMesh)return;if(o.isInstancedMesh){const n=o.instanceMatrix.array;for(let i=0;i<o.count;i++){topM.fromArray(n,i*16);add(topM.elements,.5,.5,.5)}return}
+ root.traverse(o=>{if(!o.isMesh||o.userData.glow)return;if(o.isInstancedMesh){const n=o.instanceMatrix.array;for(let i=0;i<o.count;i++){topM.fromArray(n,i*16);add(topM.elements,.5,.5,.5)}return}
   const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;topM.multiplyMatrices(topI,o.matrixWorld);add(topM.elements,(b.max.x-b.min.x)/2,(b.max.y-b.min.y)/2,(b.max.z-b.min.z)/2,(b.max.x+b.min.x)/2,(b.max.y+b.min.y)/2,(b.max.z+b.min.z)/2)});
  for(const q of todo){const[a,b,c,d]=q,mx=(a+b)/2,mz=(c+d)/2;let top=hilly?landY(mx,mz):0;for(const[x,z,hx,hz,y]of boxes)if(y>top&&(x>a-.02&&x<b+.02&&z>c-.02&&z<d+.02||Math.abs(mx-x)<hx&&Math.abs(mz-z)<hz))top=y;if(hilly)top-=landY(mx,mz);q[4]=top<.1||top>TALL?Infinity:top}}
 const solidsHere=()=>lobby?lobby.solids:cur&&cur.solids||[];
@@ -1533,9 +1532,12 @@ function finish(won){tally(won?"clear":"death");playing=false;crewed=!!run;leave
  const fresh=Object.keys(UNLOCK).filter(k=>unlocked(k)&&!had.has(k));if(fresh.length)$("end").querySelector("p").textContent+=" New in Character: "+fresh.map(k=>UNLOCK_NAME[k]).join(", ")+".";
  $("bank").textContent=bankText();$("boss").hidden=true;firing=false}
 // hand the last scene's shapes back to the graphics chip before dropping it
+// under the ground: torchlight from one side, the cool of the stone from the other, and a slow glow far below the floor
+const UNDER={ruins:[0x9ad4e4,0x3a3040,.66,0xffdcaa,.78,0x14486c,0xb0f0f0],crypt:[0xa4a4ec,0x3a2840,.66,0xffdcd0,.74,0x1a2e6c,0xe0c8ff],mire:[0xa0c8c8,0x3a3428,.64,0xfff0c4,.78,0x124850,0xdcffb0],keep:[0xa4a8ec,0x3c2c40,.66,0xffdcc4,.76,0x1c2c70,0xe8ccff],deep:[0xa8a0cc,0x4c2c2c,.66,0xffd6ac,.86,0x3e1c46,0xffc890],peak:[0xa4c8ff,0x44405c,.7,0xfff0d4,.74,0x2c5ca0,0xe0f2ff]};
+function underAir(){const U=UNDER[dest]||UNDER.ruins,q=dome.u;hemi.color.setHex(U[0]);hemi.groundColor.setHex(U[1]);hemi.intensity=U[2];moon.color.setHex(U[3]);moon.intensity=U[4];q.low.value.setHex(U[5]).multiplyScalar(.62);q.top.value.setHex(theme.sky);q.glow.value.setHex(0);q.stars.value=.5;LOOK.rimC.value.setHex(U[6])}
 const scrub=()=>{if(net)for(const q of net.peers.values())q.m=q.tool=null;world.traverse(o=>{if(o.geometry)o.geometry.dispose()});world.clear()};
 let had=new Set();
-function start(){tierOn=run?run.t||1:picked(dest);tally("run");if(run)tally("crew");role=0;ghost=null;outbox=[];$("stage").classList.toggle("crewed",!!run);runFrom=JSON.parse(JSON.stringify({pack,bank,owned:gear.owned,worn:gear.worn}));atLadder=false;debris=[];scrub();turnCam=tiltCam=0;lookId=null;lobby=null;scene.background=null;hemi.color.setHex(0x9fd8ff);hemi.groundColor.setHex(0x2a1e34);hemi.intensity=.72;moon.color.setHex(0xbfdcff);moon.intensity=.62;mode(false);theme=DUNGEONS[dest];fetchBoss(theme.lair);win=null;had=new Set(Object.keys(UNLOCK).filter(unlocked));ren.setClearColor(theme.sky);scene.fog.color.setHex(theme.sky);haul={coin:0,gel:0,cloth:0,iron:0,core:0,xp:{melee:0,range:0,magic:0}};pending=[];trails=[];
+function start(){tierOn=run?run.t||1:picked(dest);tally("run");if(run)tally("crew");role=0;ghost=null;outbox=[];$("stage").classList.toggle("crewed",!!run);runFrom=JSON.parse(JSON.stringify({pack,bank,owned:gear.owned,worn:gear.worn}));atLadder=false;debris=[];scrub();turnCam=tiltCam=0;lookId=null;lobby=null;scene.background=sky();mode(false);theme=DUNGEONS[dest];underAir();fetchBoss(theme.lair);win=null;had=new Set(Object.keys(UNLOCK).filter(unlocked));ren.setClearColor(theme.sky);scene.fog.color.setHex(theme.sky);haul={coin:0,gel:0,cloth:0,iron:0,core:0,xp:{melee:0,range:0,magic:0}};pending=[];trails=[];
  P={m:makeHuman(hero()),kind:inHand(),swing:0,chain:0,chainT:0,after:0,hp:hearts(),max:hearts(),pace:pace(),safe:0,inv:0,roll:0,rollCd:0,cd:0,face:[0,1],list:[]};
  const wisp=P.m.userData.wisp;wisp.parent.remove(wisp);fxs=[];
  allies=NAMES.slice(0,size-1).map((n,i)=>{const m=makeHuman({...LOOKS[i],...kit(Object.keys(KITS)[i])});return{m,name:n,cd:i*.3,swing:0}});
@@ -1873,15 +1875,15 @@ function openLobby(place="hub",at){const atHome=place==="home",out=!!OFF[place],
  const land=atHome?buildHome():room?buildInside(place):{solids:[]};if(atHome)heights(world,land.solids);if(!out)$("hint").textContent=atHome?"Your homestead":"";
  const mk=(o,x,z)=>{const m=makeHuman(o);m.position.set(x,0,z);add(m);return m};
  $("vault").hidden=true;P={m:mk(hero(),...(at||(atHome?[0,3.8]:place==="wild"?[0,WGATE.z+2.6]:room?[0,2.4]:TOWNS[place]&&TOWNS[place].at||[0,2.5]))),inv:0,roll:0,rollCd:0,face:[0,-1],list:[]};P.m.rotation.y=Math.PI;
- lobby={place,wild:null,lands:null,gridLines:atHome&&land.gridLines,bounds:land.bounds,room,seats:land.seats,spot:land.spot,keeper:room?keeper(place):null,others:[],vault:place==="bank"?vaultChest():null,near:null,seen:false,solids:land.solids,base:land.solids};if(atHome)drawHome();
- if(out){scene.background=sky();scene.fog.color.setHex(DUSK);lobby.lands={};for(const k in OFF)lobby.lands[k]=buildLand(k);lobby.lands.wild.data={squares:new Map(),falls:[],goal:null};lobby.pool=Array.from({length:LAMPS},()=>{const l=add(new THREE.PointLight());l.userData.fixed=true;return l});
+ lobby={place,wild:null,lands:null,gridLines:atHome&&land.gridLines,bounds:land.bounds,room,seats:land.seats,spot:land.spot,keeper:room?keeper(place):null,others:[],vault:place==="bank"?vaultChest():null,near:null,seen:false,solids:land.solids,base:land.solids};if(atHome){drawHome();setAir(1)}
+ if(out){scene.background=sky();lobby.lands={};for(const k in OFF)lobby.lands[k]=buildLand(k);lobby.lands.wild.data={squares:new Map(),falls:[],goal:null};lobby.pool=Array.from({length:LAMPS},()=>{const l=add(new THREE.PointLight());l.userData.fixed=true;return l});
   settle(place);if(lobby.wild)zoneTick(lobby.wild,P.m.position.x,P.m.position.z,true);setAir(1);youAt.value.copy(P.m.position);stream(true,P.m.position.x+OFF[place][0],P.m.position.z+OFF[place][1]);lampTick(P.m.position.x+OFF[place][0],P.m.position.z+OFF[place][1]);landT=0;mergeFx()}signs();
  if(lastHaul&&lobby.vault){let n=0;for(const[k]of ITEMS)for(let i=0;i<Math.min(lastHaul[k]||0,6);i++){const m=itemModel(k);m.visible=false;add(m);lobby.vault.fly.push({m,t:-.4-n++*.12,from:{x:P.m.position.x,z:P.m.position.z}})}}
  $("bank").textContent=bankText();climb=null;rings=[];callPet();if(room&&pet)pet.m.position.set(P.m.position.x+.9,0,P.m.position.z);drawBar()}
 // ---- the towns ----
 // The retreat is a castle town round a square; Gravemoor is a sunken village in the bones of a giant beast. Each has one dungeon, a portal to your homestead, a bank, a shop and a fire to sit at.
 // doors: buildings you can walk into. seats: x, z, facing, height. folk: where stand-ins wait, and which seat they are in
-const NORTH=-27.4,SOUTH=10.6,WIDE=18.6,CASTLE=-14,SHOP={x:-7,z:-5.4},VAULT={x:7,z:-5},GARDEN={x:-12.5,z:.1},DUSK=0x5a3fa8,BONEWEST=-16;
+const NORTH=-27.4,SOUTH=10.6,WIDE=18.6,CASTLE=-14,SHOP={x:-7,z:-5.4},VAULT={x:7,z:-5},GARDEN={x:-12.5,z:.1},BONEWEST=-16;
 const TOWNS={
  hub:{name:"The retreat",about:"The slime dungeon",hint:"The slime dungeon is in the castle. Walk down the south road to the wilds",portal:{x:-14.8,z:-7.3},stop:{k:"ruins",x:0,z:-25,half:1.5,deep:4},
   doors:[{k:"shop",x:-7,z:-4.15},{k:"bank",x:7,z:-3.7}],folk:[[-1.9,3.4],[14.5,3.65,3],[-10.6,5.2],[5.4,-.9],[-2.4,-9.6],[2.6,-18.2]],
@@ -1893,7 +1895,9 @@ let town="hub";const stopOf=k=>ZONES[k]?ZONES[k].stop:TOWNS[townOf(k)].stop,town
 // ---- the outdoors: the wilds and both towns are one land you walk across ----
 // Each keeps its own coordinates. Whichever you stand in is the origin, and when you cross a border everything shifts over at once, so nothing is seen to change
 const SQ=10,SQS=27,EDGE=SQ*SQS/2,OFF={wild:[0,0],hub:[0,-EDGE-13],bone:[EDGE+20,0]},BORDER={hub:13,bone:-20};
-const AIR={wild:[0xcfc0ff,0x3c4458,.92,0xffdcea,.62],hub:[0xc4b0ff,0x4a2f58,.86,0xffd9f2,.55],bone:[0xa9c0d8,0x33404a,.84,0xe2f4ff,.62,0x35506a]},LAMPS=4;
+const AIR={ // light from above, light off the ground, how much, sunlight, how much, haze, top of the sky, glow low in the sky, light round the edge of characters
+ wild:[0xaebcf2,0x5a4a5c,.68,0xffdcae,.86,0x7a74c0,0x2c2f7c,0xf08a86,0xc8d0ff],hub:[0xb4b0ee,0x64465a,.66,0xffd2a2,.8,0x7566b4,0x2d2a78,0xf28c84,0xffd9b8],bone:[0x9cc6d4,0x3c4a50,.68,0xf0f4d8,.74,0x45707e,0x1c3452,0x6fb8a0,0xc0f4e4],
+ home:[0xb8c0f4,0x5c5a58,.72,0xffe0b4,.86,0x7a74c0,0x2c2f7c,0xf08a86,0xd0d8ff]},LAMPS=4;
 // ground that belongs to a town, where the wilds put no trees or crags
 const inTown=(x,z)=>Math.abs(x)<28&&z<.4-EDGE||x>EDGE-.4&&z>-44&&z<15;
 const farFrom=(k,x,z)=>{const[a,b,c,d]=k==="hub"?[-30,30,-EDGE-61,-EDGE]:[EDGE,EDGE+47,-40,16];return Math.hypot(Math.max(a-x,0,x-b),Math.max(c-z,0,z-d))};
@@ -1901,7 +1905,7 @@ function buildLand(k){const top=world,g=new THREE.Group();g.userData.fixed=true;
  l.g=g;l.fx=fx;l.others=[];const T=TOWNS[k];if(T){l.open=open_(T.stop.k);if(!net)l.others=T.folk.map(([x,z,sit],i)=>{const m=makeHuman({...LOOKS[i],...kit(Object.keys(KITS)[i%5])});m.position.set(x,0,z);g.add(m);if(sit)seat(m,T.seats[sit-1]);return{m,name:NAMES[i],home:[x,z],to:null,wait:Math.random()*3,sit}})}
  world=top;world.add(g);return l}
 function mergeFx(){const l=lobby.lands;fx={flames:[],mist:[],lights:[],spin:[],glow:l[lobby.place].fx.glow};for(const k in l)if(l[k].g.visible)for(const n of["flames","mist","lights","spin"])fx[n].push(...l[k].fx[n])}
-function setAir(k){const z=lobby.wild&&lobby.wild.zone,A=z?ZONES[z].air:AIR[lobby.place];for(const[i,c]of[[0,hemi.color],[1,hemi.groundColor],[3,moon.color]])c.lerp(airC.setHex(A[i]),k);hemi.intensity+=(A[2]-hemi.intensity)*k;moon.intensity+=(A[4]-moon.intensity)*k;scene.fog.color.lerp(airC.setHex(A[5]||DUSK),k)}
+function setAir(k){const z=lobby.wild&&lobby.wild.zone,A=z?ZONES[z].air:AIR[lobby.place]||AIR.home;dome.u.stars.value=1;for(const[i,c]of[[0,hemi.color],[1,hemi.groundColor],[3,moon.color]])c.lerp(airC.setHex(A[i]),k);hemi.intensity+=(A[2]-hemi.intensity)*k;moon.intensity+=(A[4]-moon.intensity)*k;scene.fog.color.lerp(airC.setHex(A[5]),k);dome.u.top.value.lerp(airC.setHex(A[6]),k);dome.u.glow.value.lerp(airC.setHex(A[7]).multiplyScalar(.5),k);LOOK.rimC.value.lerp(airC.setHex(A[8]),k)}
 const airC=new THREE.Color();
 // make a place the origin: where each land is drawn, and what you can walk on, bump into and talk to
 function settle(k){const L=lobby,l=L.lands[k],T=TOWNS[k];L.place=k;for(const n in L.lands)L.lands[n].g.position.set(OFF[n][0]-OFF[k][0],0,OFF[n][1]-OFF[k][1]);
@@ -1930,7 +1934,10 @@ const PLAZAS={arrive:[0,1.6,3.6],garden:[-12.5,3.9,2.4],hearth:[12.5,4,2.6],vaul
 const WALKS=paths(PLAZAS,[["arrive","cross",2.5],["cross","court",2.5],["arrive","garden",1.7],["arrive","hearth",1.7],[[0,-2.8,1.2],"vault",1.5],[[0,-2.8,1.2],"arms",1.5],["cross","crystal",1.7],["cross","home",1.7],["court","west",1.7],["court","east",1.7]]);
 let heap=null,rise=0;const bulkM=new THREE.Object3D(); // rise: how high the ground is under what is being built
 function bulk(w,h,d,x,y,z,c,rx=0,ry=0,rz=0){bulkM.position.set(x,y+rise,z);bulkM.rotation.set(rx,ry,rz);bulkM.scale.set(w,h,d);bulkM.updateMatrix();if(!heap.has(c))heap.set(c,[]);heap.get(c).push(bulkM.matrix.clone())}
-function pour(){const g=new THREE.BoxGeometry(1,1,1);for(const[c,list]of heap){const lit=typeof c==="string",m=new THREE.InstancedMesh(g,lit?mat("h"+c,()=>seeThrough(new THREE.MeshBasicMaterial({color:+c}))):mat("b"+c,()=>seeThrough(new THREE.MeshLambertMaterial({color:c}))),list.length);list.forEach((q,i)=>m.setMatrixAt(i,q));m.castShadow=m.receiveShadow=!lit;m.frustumCulled=false;world.add(m)}heap=null}
+function pour(){const g=new THREE.BoxGeometry(1,1,1);for(const[c,list]of heap){const lit=typeof c==="string",m=new THREE.InstancedMesh(g,lit?mat("h"+c,()=>seeThrough(new THREE.MeshBasicMaterial({color:+c}))):mat("b"+c,()=>seeThrough(new THREE.MeshLambertMaterial({color:c}))),list.length);list.forEach((q,i)=>m.setMatrixAt(i,q));m.castShadow=m.receiveShadow=!lit;m.frustumCulled=false;world.add(m)}const l=[];for(const[c,list]of heap)if(typeof c==="string")for(const q of list)shine(l,q,+c,scene.background===null);if(l.length)world.add(LOOK.glows(l));heap=null}
+// lit boxes the size of a lamp shine: a soft ball of light, and a pool of it on the floor if they hang low enough
+const shineV=new THREE.Vector3();
+function shine(l,q,c,pool){shineV.setFromMatrixScale(q);const{x,y,z}=shineV,a=Math.min(x,y,z),b=Math.max(x,y,z);if(a<.1||b<.22||b>.62)return;const e=q.elements,h=e[13],s=.5+b*2;l.push([e[12],h,e[14],c,s,pool&&h>.3&&h<3.4?0:-50,.55+b])}
 // a glowing box in the same batches: colours kept as text are lit
 const glim=(w,h,d,x,y,z,c,...r)=>bulk(w,h,d,x,y,z,String(c),...r);
 // round plaza: rings of wedge-shaped slabs around a hub
@@ -1959,7 +1966,7 @@ function arch(x,z,a,tall,[dark,mid,light],R){const w=a+.38;
  bulk(.5,.62,1.1,x,tall+rise+.45,z,light,0,0,.785);
  for(let y=0;y<tall+rise-.2;y+=.42){const t=Math.max(0,(y-tall)/rise),half=y<tall?a+.1:w*(1-Math.pow(t,1.7))-.1;if(half<.2)break;let px=-half;while(px<half-.05){const bw=Math.min(half-px,.5+R()*.5);bulk(bw-.03,.39,.4,x+px+bw/2,y+.2,z-.2+R()*.05,R()<.6?dark:mid);px+=bw}}}
 // boulders in our blocky style: a few tilted slabs with a lit cap
-function boulder(x,z,k,R,moss){const c=(moss?[0x46564f,0x3d4c48,0x50615a]:[0x5b5380,0x655c8c,0x4c456e])[R()*3|0],top=(moss?[0x5f7a62,0x6c8a6a]:[0x8278aa,0x776d9e])[R()*2|0],ry=R()*3;
+function boulder(x,z,k,R,moss){const c=(moss?[0x46564f,0x3d4c48,0x50615a]:[0x5f5a78,0x696482,0x504b66])[R()*3|0],top=(moss?[0x5f7a62,0x6c8a6a]:[0x8a86a4,0x7c7896])[R()*2|0],ry=R()*3;
  bulk(k*1.35,k*.9,k*1.1,x,k*.36,z,c,(R()-.5)*.25,ry,(R()-.5)*.3);bulk(k*.95,k*.85,k*.85,x+(R()-.5)*k*.5,k*.85,z+(R()-.5)*k*.4,c,(R()-.5)*.5,ry+.5,(R()-.5)*.5);
  bulk(k*.62,k*.4,k*.6,x+(R()-.5)*k*.4,k*1.3,z+(R()-.5)*k*.3,top,(R()-.5)*.5,ry+.9,(R()-.5)*.5);bulk(k*.6,k*.5,k*.55,x+Math.cos(ry)*k*.8,k*.2,z+Math.sin(ry)*k*.7,top,(R()-.5)*.4,ry*2,.2)}
 // bare, twisting trees
@@ -1979,9 +1986,9 @@ function shard(x,z,h,w,c,rz=0,rx=0){const m=new THREE.Mesh(new THREE.CylinderGeo
 function flame(x,y,z,k){const g=new THREE.Group();g.position.set(x,y,z);for(const[w,h,py,pz,c,t]of[[.36,.24,.12,0,0xff5a1f,.2],[.27,.28,.34,0,0xff8a2f,-.25],[.16,.24,.56,0,0xffb347,.3],[.07,.14,.76,0,0xffe29a,0],[.2,.2,.12,.12,0xffc857,-.1],[.11,.2,.3,.11,0xfff0b8,.15]]){const m=cube(w*k,h*k,w*k,0,py*k,pz*k,c,1);m.rotation.y=t*2;m.rotation.z=t*.4;g.add(m)}world.add(g);fx.flames.push(g)}
 function bowl(x,z){bulk(1,.24,1,x,.12,z,0x6a6490);bulk(.46,.5,.46,x,.45,z,0x4d4870);bulk(.86,.16,.86,x,.75,z,0xb5863b);bulk(.66,.14,.66,x,.87,z,0x5a3a1c);
  flame(x,.9,z,1.1);flame(x+.2,.9,z+.08,.6);flame(x-.19,.9,z+.1,.7)}
-let duskSky=null;
-function sky(){if(!duskSky){const c=document.createElement("canvas");c.width=256;c.height=512;const g=c.getContext("2d"),v=g.createLinearGradient(0,0,0,512);v.addColorStop(0,"#4b2fa6");v.addColorStop(.25,"#6a48c4");v.addColorStop(.5,"#5a3fa8");v.addColorStop(1,"#3a2874");g.fillStyle=v;g.fillRect(0,0,256,512);
-  for(let i=0;i<9;i++){g.save();g.translate(20+i*29,0);g.rotate(.5);const l=g.createLinearGradient(0,0,14,0);l.addColorStop(0,"rgba(255,190,255,0)");l.addColorStop(.5,"rgba(255,190,255,.16)");l.addColorStop(1,"rgba(255,190,255,0)");g.fillStyle=l;g.fillRect(0,-60,14,230);g.restore()}duskSky=new THREE.CanvasTexture(c)}return duskSky}
+// the sky is a dome drawn behind everything (lib/look.js). Its rim is always the colour of the haze
+let dome=null;
+function sky(){dome.m.visible=true;return null}
 // ground with holes left for the stairs
 function paving(holes){const cover=(x0,x1,z0,z1,kind,y,i=0)=>{if(x1-x0<.01||z1-z0<.01)return;const h=holes[i];if(!h){ground(x0,x1,z0,z1,kind,y);return}const[a,b,c,d]=h;
   if(b<=x0||a>=x1||d<=z0||c>=z1){cover(x0,x1,z0,z1,kind,y,i+1);return}
@@ -2125,7 +2132,7 @@ function buildBone(){const solids=[],R=seeded(907),{stop,portal:gate,seats}=TOWN
  pour();for(const k of[-1,1])solids.push([BORDER.bone-.6,BORDER.bone+.6,k*2.05-.6,k*2.05+.6,Infinity]);return{solids,seats,bounds:[BONEWEST-1,18.6,-13.2,9.6],lanes:[[BORDER.bone-2,BONEWEST+1,-1.6,1.6]]}}
 // ---- inside the shop and the bank: one small room each, open on the side you look from ----
 function buildInside(kind){const bank=kind==="bank",R=seeded(bank?51:52),solids=[],solid=(x,z,w,d)=>solids.push([x-w,x+w,z-d,z+d]),wallC=bank?[0x5d5784,0x6a6490,0x625b8c]:[0x6f5a72,0x7a647c,0x745f76],wood=0x3a2a3c;heap=new Map();fx.spin=[];
- scene.background=new THREE.Color(0x150e28);scene.fog.color.setHex(0x150e28);hemi.color.setHex(0xffe6cc);hemi.groundColor.setHex(0x3a2a4a);hemi.intensity=.78;moon.color.setHex(0xffe2c0);moon.intensity=.42;
+ scene.background=new THREE.Color(0x150e28);scene.fog.color.setHex(0x150e28);dome.m.visible=false;hemi.color.setHex(0xe8dcf4);hemi.groundColor.setHex(0x5a3a40);hemi.intensity=.62;moon.color.setHex(0xffdcae);moon.intensity=.6;LOOK.rimC.value.setHex(0xffe0b8);
  if(bank)for(let i=0;i<10;i++)for(let j=0;j<8;j++)bulk(.97,.1,.97,i-4.5,-.05,j-3.5,(i+j)%2?0x565080:0x474272);else for(let i=0;i<20;i++)bulk(.48,.1,8,(i-9.5)*.5,-.05,0,[0x6b4632,0x74503a,0x633f2e][R()*3|0]);
  // walls, a rail in front, and the way out
  for(let y=0;y<3;y+=.6){for(let i=0;i<6;i++)bulk(1.74,.58,.4,(i-2.5)*1.77,y+.3,-4.2,wallC[R()*3|0]);for(const k of[-1,1])for(let i=0;i<5;i++)bulk(.4,.58,1.66,k*5.2,y+.3,(i-2)*1.69,wallC[R()*3|0])}
@@ -2317,18 +2324,18 @@ function seeThrough(m){m.onBeforeCompile=s=>{s.uniforms.youAt=youAt;s.uniforms.s
  s.fragmentShader="uniform float seeOn;varying vec3 vHere,vYou;\n"+s.fragmentShader.replace("void main() {","void main() {\nif(seeOn>.5&&vHere.z>vYou.z+.55){float off=length(vHere.xy-vYou.xy*(vHere.z/vYou.z));vec2 q=mod(floor(gl_FragCoord.xy),2.);if(off<1.25&&q.x!=q.y)discard;if(off<.95&&q.x>.5)discard;}")};return m}
 function pourInto(g,make){if(!sqBox){sqBox=new THREE.BoxGeometry(1,1,1);sqBox.boundingSphere=new THREE.Sphere(new THREE.Vector3(SQ/2,2,SQ/2),SQ*1.2);wildMat=seeThrough(new THREE.MeshLambertMaterial({color:0xffffff}));wildLit=seeThrough(new THREE.MeshBasicMaterial({color:0xffffff}))}
  const a=[],b=[],was=heap,c=new THREE.Color();heap=intoList(a);glowHeap=intoList(b);make();heap=was;
- for(const[l,m]of[[a,wildMat],[b,wildLit]]){if(!l.length)continue;const o=new THREE.InstancedMesh(sqBox,m,l.length);l.forEach(([q,k],i)=>{o.setMatrixAt(i,q);o.setColorAt(i,c.setHex(k))});if(m===wildMat)o.castShadow=o.receiveShadow=true;g.add(o)}}
+ for(const[l,m]of[[a,wildMat],[b,wildLit]]){if(!l.length)continue;const o=new THREE.InstancedMesh(sqBox,m,l.length);l.forEach(([q,k],i)=>{o.setMatrixAt(i,q);o.setColorAt(i,c.setHex(k))});if(m===wildMat)o.castShadow=o.receiveShadow=true;g.add(o)}const l=[];for(const[q,k]of b)shine(l,q,k);if(l.length)g.add(LOOK.glows(l))}
 const empty=g=>{for(const o of[...g.children]){g.remove(o);if(o.isInstancedMesh)o.dispose()}};
 // ---- what grows and lies out there ----
 function trunk(x,z,k,h,w,c,R){const lean=(R()-.5)*.12;bulk(w*k,h*.55*k,w*k,x,h*.25*k,z,c[0],lean,R(),lean);bulk(w*.8*k,h*.6*k,w*.8*k,x+lean*k,h*.72*k,z,c[1],-lean,R(),lean);
  for(let i=0;i<4;i++){const a=i*1.57+R();bulk(w*.42*k,.42*k,w*.42*k,x+Math.cos(a)*w*.62*k,.1*k,z+Math.sin(a)*w*.62*k,c[0],Math.sin(a)*.7,0,-Math.cos(a)*.7)}}
 let treeLook=0; // 1 blossom, 2 birch
 const SHAPE={
- oak(x,z,k,R){const L=[[0x2c5c50,0x3a7659,0x64a874],[0x33604a,0x457f55,0x7cb56c],[0x2b5560,0x387068,0x5fa88c],[0x9a4a7c,0xc56a9a,0xffb4d4],[0x6a7a34,0x8f9a44,0xd2cf6a],[0x2f4a2c,0x46663a,0x8aa85a]][treeLook===1?3:treeLook===2?4:treeLook===4?5:R()*3|0];if(treeLook)R();trunk(x,z,k,1.7,treeLook===2?.32:.44,treeLook===2?[0xb8b2c4,0xd8d4e0]:[0x4a342e,0x5e4438],R);
+ oak(x,z,k,R){const L=[[0x2c5c50,0x3a7659,0x64a874],[0x33604a,0x457f55,0x7cb56c],[0x2b5560,0x387068,0x5fa88c],[0x9a4a7c,0xc56a9a,0xffb4d4],[0x73803e,0x929a50,0xc4c47c],[0x2f4a2c,0x46663a,0x8aa85a]][treeLook===1?3:treeLook===2?4:treeLook===4?5:R()*3|0];if(treeLook)R();trunk(x,z,k,1.7,treeLook===2?.32:.44,treeLook===2?[0xb8b2c4,0xd8d4e0]:[0x4a342e,0x5e4438],R);
   for(const s of[-1,1])bulk(.17*k,.8*k,.17*k,x+s*.34*k,1.42*k,z+(R()-.5)*.3*k,0x5e4438,0,0,-s*.8);
   const n=6,t=R()*6;for(let i=0;i<n;i++){const a=t+i/n*6.283,r=(.62+R()*.16)*k,y=(1.85+R()*.4)*k,w=(.82+R()*.28)*k,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r,ry=R()*3;bulk(w,.62*k,w,X,y,Z,L[i%2],(R()-.5)*.35,ry,(R()-.5)*.35);bulk(w*.7,.16*k,w*.7,X,y+.35*k,Z,L[2],(R()-.5)*.25,ry+.3,(R()-.5)*.25)}
   bulk(1.35*k,.9*k,1.35*k,x,2.3*k,z,L[1],0,t,0);bulk(1*k,.6*k,1*k,x+.1*k,2.86*k,z,L[1],.1,t+.7,-.08);bulk(.72*k,.24*k,.72*k,x+.06*k,3.2*k,z,L[2],-.08,t+.2,.1)},
- pine(x,z,k,R){const L=treeLook===3?[0x3a5a6c,0x5a7d8e,0xf2f8ff]:[0x23505c,0x2d6470,0x8fc7c4];trunk(x,z,k,1.5,.34,[0x40302f,0x523c36],R);const t=R()*3;
+ pine(x,z,k,R){const L=treeLook===3?[0x3a5a6c,0x5a7d8e,0xf2f8ff]:[0x24565a,0x2f6c68,0x6fb09c];trunk(x,z,k,1.5,.34,[0x40302f,0x523c36],R);const t=R()*3;
   for(let i=0;i<5;i++){const w=(1.95-i*.36)*k,y=(1.05+i*.6)*k,lean=(R()-.5)*.1;for(let j=0;j<2;j++)bulk(w,.4*k,w,x,y+j*.07*k,z,L[(i+j)%2],lean,t+i*.4+j*.785,lean);for(let j=0;j<4;j++){const a=t+i*.4+j*1.571+.785;bulk(w*.3,.12*k,w*.3,x+Math.cos(a)*w*.5,y+.2*k,z+Math.sin(a)*w*.5,L[2],0,-a,-.25)}}
   bulk(.36*k,.42*k,.36*k,x,3.78*k,z,L[1],0,t,0);bulk(.22*k,.26*k,.22*k,x,4.04*k,z,L[2],0,t+.6,0)},
  ember(x,z,k,R){const L=[0x96382f,0xc65a34,0xf2a04e];trunk(x,z,k,2,.42,[0x2f2434,0x413046],R);const t=R()*6;for(let i=0;i<3;i++){const a=t+i*2.1;bulk(.16*k,1.1*k,.16*k,x+Math.cos(a)*.42*k,1.75*k,z+Math.sin(a)*.42*k,0x413046,Math.sin(a)*.75,0,-Math.cos(a)*.75)}
@@ -2364,13 +2371,15 @@ const MARKS={
  shrine(R,solid){for(const[w,y]of[[4.6,.12],[3.8,.36]])bulk(w,.24,w*.8,5,y,4.2,y<.2?0x4d4870:0x6f689a);solid(5,4.2,2.3,1.84,.24);solid(5,4.2,1.9,1.52,.48);for(const a of[-1,1])for(const b of[-1,1]){bulk(.36,2.4,.36,5+a*1.5,1.6,4.2+b*1.1,0x8a84b0);solid(5+a*1.5,4.2+b*1.1,.2,.2,Infinity)}bulk(4.2,.3,3.2,5,2.95,4.2,0x5a3fa8);bulk(3,.3,2.2,5,3.25,4.2,0x6d50c0);bulk(1.6,.3,1.1,5,3.55,4.2,0x8068d8);lit(.34,.5,.34,5,1.5,4.2,0x7ff5e0,.4,.6,.2);bulk(.8,.6,.6,5,.78,4.2,0x5d5784);solid(5,4.2,.42,.32,Infinity)},
  wagon(R,solid){bulk(2.8,.2,1.5,5.4,.72,4.6,0x7a5238,0,.3,.16);for(const s of[-1,1])bulk(2.8,.5,.12,5.4+s*.2,1.05,4.6+s*.72,0x6b4632,0,.3,.16);for(const[x,z]of[[4.5,5.7],[6.2,3.6],[6.7,5.1]])for(let i=0;i<6;i++){const a=i*1.047;bulk(.42,.12,.12,x+Math.cos(a)*.42,.5+Math.sin(a)*.42,z,0x3f2f2a,0,0,a+1.571)}bulk(.7,.6,.6,3.4,.3,3.2,0x9a6a3c,0,.5,0);bulk(.5,.5,.5,7.8,.25,6.2,0x9a6a3c,.3,.9,0);bulk(1.8,.08,.12,2.6,.2,4.6,0x6b4632,0,-.4,0);solid(5.4,4.6,1.5,.9);solid(3.4,3.2,.4,.35);solid(7.8,6.2,.3,.3)}};
 // ---- laying out one square ----
+// trees and ore of a kind keep together, so a wood has one colour and you can see from afar where to go for what
+const groveOf=(x,z)=>1/(1+Math.exp(-1.5*(Math.sin(x*.071+z*.034+2.1)+Math.sin(z*.083-x*.027-1.2)+Math.sin((x+z)*.049+.7))));
 const mainRoad=(x,z)=>Math.abs(x)<2.6&&z<0||Math.abs(z)<2.6&&x>0,onRoad=(x,z)=>mainRoad(x,z)||trailAt(x,z)<1.5;
 function makeSquare(i,j){const x0=i*SQ-EDGE,z0=j*SQ-EDGE,R=seeded(Math.abs(Math.imul(i+54,73856093)^Math.imul(j+90,19349663))%2147483000+11);for(let k=0;k<4;k++)R();
  const q={i,j,x:x0,z:z0,g:new THREE.Group(),live:new THREE.Group(),finds:[],solids:[]},inside=i>=0&&j>=0&&i<SQS&&j<SQS,spot=PLACES[i+","+j],[zone,zin]=inside?zoneAt(x0+5,z0+5):[null,0],site=zone&&ZONES[zone].stop,clear=(x,z)=>site&&Math.abs(x-site.x)<17&&z-site.z<(zone==="mire"?9:20)&&z-site.z>-17;q.g.position.set(x0,0,z0);q.g.add(q.live);
  const solid=(x,z,w,d,h)=>{const s=[x0+x-w,x0+x+w,z0+z-d,z0+z+d,h];q.solids.push(s);return s};
  if(inside&&!spot){const wild=lieOf(x0+5,z0+5),deep=Math.max(.1,Math.min(1,.3+Math.hypot(x0+5,z0+5+40)/190)),mood=moodOf(x0+5,z0+5),want=zone?1.6+R()*2:mood>1.3?2+R()*2:wild>.6?6+R()*3:wild<-.6?4+R()*3:3+R()*2;
   for(let t=0;t<40&&q.finds.length<Math.floor(want);t++){const x=x0+1.15+R()*(SQ-2.3),z=z0+1.15+R()*(SQ-2.3);if(onRoad(x,z)||trailAt(x,z)<2.4||pondAt(x,z)[0]<1.6||clear(x,z)||zone&&landY(x,z)<-.6||Math.hypot(x,z+EDGE)<4.5||Math.hypot(x-EDGE,z)<4.5||q.finds.some(n=>Math.hypot(n.x-x,n.z-z)<2.4))continue;
-   const r=R(),tree=wild>.6?.86:wild<-.6?.16:.44,rock=wild>.6?.08:wild<-.6?.74:.32,s=R(),hard=Math.max(0,Math.min(.3,(deep-.42)*.6)),mid=Math.max(.04,Math.min(.45,(deep-.1)*.8));
+   const r=R(),tree=wild>.6?.86:wild<-.6?.16:.44,rock=wild>.6?.08:wild<-.6?.74:.32,s=R()*.2+.8*groveOf(x,z),hard=Math.max(0,Math.min(.3,(deep-.42)*.6)),mid=Math.max(.04,Math.min(.45,(deep-.1)*.8));
    const kind=zone?ZONE_FINDS[zone][(r*ZONE_FINDS[zone].length)|0]:mood>1.3&&r>.62?(R()<.6?"redberry":"frostmint"):r<tree?s<hard?"ember":s<hard+mid?"pine":"oak":r<tree+rock?s<hard?"crystal":s<hard+mid?"iron":"stone":R()<.7?"redberry":"frostmint",id=i+","+j+","+q.finds.length,d=FINDS[kind],k=.88+R()*.3;
    q.finds.push({id,kind,x,z,k,seed:1+(R()*2e9|0),up:!(felled.get(id)>Date.now()),q,h:{oak:3.2,pine:4.2,ember:3.3}[kind]||1.2});if(d.st)q.finds[q.finds.length-1].solid=solid(x-x0,z-z0,(d.st==="wood"?.34:.62)*k,(d.st==="wood"?.34:.55)*k)}}
  // every place worth finding has a chest
@@ -2711,7 +2720,7 @@ function landMat(kind){if(landMats[kind])return landMats[kind];const n=8,U=64,c=
  const t=new THREE.CanvasTexture(c);t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;return landMats[kind]=kind==="grid"?new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.55,depthWrite:false}):new THREE.MeshLambertMaterial({map:t})}
 function landPlane(x0,x1,z0,z1,kind,y){const g=new THREE.PlaneGeometry(x1-x0,z1-z0),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(x1-x0)/8,uv.getY(i)*(z1-z0)/8);const m=new THREE.Mesh(g,landMat(kind));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,y,(z0+z1)/2);m.receiveShadow=kind!=="grid";world.add(m);return m}
 function buildHome(){if(!home)newHome();const add=o=>(world.add(o),o),solids=[],R=seeded(811);heap=new Map();fx.spin=[];const end=GZ;
- scene.background=sky();scene.fog.color.setHex(DUSK);hemi.color.setHex(0xd0c4ff);hemi.groundColor.setHex(0x3c4a58);hemi.intensity=.95;moon.color.setHex(0xffe2ee);moon.intensity=.6;
+ scene.background=sky();
  const solid=(x,z,w,d)=>solids.push([x-w,x+w,z-d,z+d]);
  ground(-46,46,-70,26,"meadow",0);ground(-1.1,1.1,-1.02,3,"slab",.012);
  plaza(0,3.6,3,.016);plaza(HOMEGATE.x,HOMEGATE.z+.5,1.9,.013,.8);portal(HOMEGATE.x,HOMEGATE.z,0xc77dff,solids);
@@ -2848,7 +2857,7 @@ function vaultChest(){const g=new THREE.Group();g.position.set(1.5,1,-1.2);g.sca
  const l=new THREE.PointLight(0xffc857,0,3.5);l.position.set(0,1.1,.2);g.add(l);return{lid,light:l,open:0,fly:[],x:1.5,z:-1.2}}
 // pictures of the items for the vault panel, drawn once from the same models
 let icons=null;
-function itemIcons(){if(icons)return icons;icons={};const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setSize(112,112);
+function itemIcons(){if(icons)return icons;icons={};const r=LOOK.finish(new THREE.WebGLRenderer({antialias:true,alpha:true}));r.setSize(112,112);
  const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(30,1,.1,10);c.position.set(.35,.4,1.25);c.lookAt(0,0,0);sc.add(new THREE.HemisphereLight(0xffffff,0x3a2a44,.95));const sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(2,3,3);sc.add(sun);
  const snap=(key,m)=>{const holder=new THREE.Group();holder.add(m);const box=new THREE.Box3().setFromObject(m),mid=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());m.position.sub(mid);holder.scale.setScalar(.52/Math.max(size.x,size.y,size.z));if(key.startsWith("weapon:"))holder.rotation.set(0,0,-.75);sc.add(holder);r.render(sc,c);icons[key]=r.domElement.toDataURL();sc.remove(holder)};
  for(const[k]of ITEMS)snap(k,itemModel(k));for(const set in SETS)for(const slot in SLOTS)snap("gear:"+set+":"+slot,itemModel("gear:"+set+":"+slot));
@@ -3042,7 +3051,7 @@ const shop_={cat:{},sel:{}};let sv=null;
 function windowModel(id){let m;if(id.startsWith("gear:")){const[set,slot]=parts(id);m=makeHuman(heroOf({...myLook,hideHat:false,acc:slot==="hat"?"none":myLook.acc},{worn:{...gear.worn,weapon:null,[slot]:set}}));m.userData.wisp.visible=false}
  else if(id.startsWith("weapon:")){m=makeWeapon(valOf(id),0x5ff5e0);m.position.set(0,0,0);const k=baseOf(valOf(id));if(k==="crossbow")m.rotation.set(-.6,0,0);else m.rotation.set(-1.1,0,0)}else m=id.startsWith("piece:")?pieceModel(id.slice(6)):itemModel(id);
  const box=new THREE.Box3().setFromObject(m),s=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3()),turn=new THREE.Group(),fit=(id.startsWith("gear:")?1.18:.95)/Math.max(s.x,s.y,s.z);m.position.sub(c);turn.add(m);turn.scale.setScalar(fit);turn.position.y=.12;turn.hero=id.startsWith("gear:")?m:null;return turn}
-function showWindow(box,id){if(!sv){const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(150,150);const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(30,1,.1,20);c.position.set(0,.55,2.7);c.lookAt(0,.06,0);sc.add(new THREE.HemisphereLight(0xfff4e0,0x3a2450,.95));const l=new THREE.DirectionalLight(0xffffff,.7);l.position.set(2,3,3);sc.add(l);
+function showWindow(box,id){if(!sv){const r=LOOK.finish(new THREE.WebGLRenderer({antialias:true,alpha:true}));r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(150,150);const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(30,1,.1,20);c.position.set(0,.55,2.7);c.lookAt(0,.06,0);sc.add(new THREE.HemisphereLight(0xfff4e0,0x3a2450,.95));const l=new THREE.DirectionalLight(0xffffff,.7);l.position.set(2,3,3);sc.add(l);
   const st=new THREE.Mesh(new THREE.CylinderGeometry(.56,.62,.1,28),new THREE.MeshLambertMaterial({color:0x8a5a33}));st.position.y=-.52;const rim=new THREE.Mesh(new THREE.CylinderGeometry(.585,.585,.03,28),new THREE.MeshBasicMaterial({color:0xffc857}));rim.position.y=-.5;sc.add(st,rim);r.domElement.setAttribute("aria-hidden","true");sv={r,sc,c,m:null,id:null}}
  const key=id+(id.startsWith("gear:")?JSON.stringify([gear.worn,myLook]):"");if(sv.id!==key){if(sv.m){sv.m.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep&&!sharedGeo(o.geometry))o.geometry.dispose()});sv.sc.remove(sv.m)}sv.m=windowModel(id);sv.sc.add(sv.m);sv.id=key;sv.turn=-.5}
  box.append(sv.r.domElement)}
@@ -3163,7 +3172,7 @@ function titleView(to){to=to===true?"chars":to||"main";$("tmain").hidden=to!=="m
 function titleBack(){if($("tmode").hidden){titleView(false);return}if(net){hangUp();ways(!$("tfriend").hidden);return}if(!$("tfriend").hidden)ways(false);else titleView(true)}
 let mugs=null;
 // head and shoulders pictures for the slots, drawn once per look
-function mug(c){const key=JSON.stringify([c.look,c.gear.worn]);mugs=mugs||new Map();if(mugs.has(key))return mugs.get(key);const r=mug.r||(mug.r=new THREE.WebGLRenderer({antialias:true,alpha:true}));r.setSize(168,168);
+function mug(c){const key=JSON.stringify([c.look,c.gear.worn]);mugs=mugs||new Map();if(mugs.has(key))return mugs.get(key);const r=mug.r||(mug.r=LOOK.finish(new THREE.WebGLRenderer({antialias:true,alpha:true})));r.setSize(168,168);
  const sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(26,1,.1,10);cm.position.set(.5,1.08,2.65);cm.lookAt(0,.9,0);sc.add(new THREE.HemisphereLight(0xdcecff,0x2a1e44,1));const l=new THREE.DirectionalLight(0xffffff,.6);l.position.set(2,3,3);sc.add(l);
  const m=makeHuman(heroOf(c.look,c.gear));m.userData.wisp.visible=false;m.rotation.y=.12;sc.add(m);r.render(sc,cm);const url=r.domElement.toDataURL();m.traverse(o=>{if(o.geometry)o.geometry.dispose()});mugs.set(key,url);return url}
 const nameIn=c=>(c.look.name||"").trim()||"Adventurer";
@@ -3459,10 +3468,10 @@ function deleteChar(){if(!slots.list[chosen])return;if(!sure){sure=true;showChar
 function titleTick(dt){for(const o of lobby.others){if(o.sit){animate(o.m,dt,false,true,"walk");continue}if((o.wait-=dt)<0){o.wait=3+Math.random()*5;emote(o.m,["wave","dance","wiggle","hop"][rand(4)])}animate(o.m,dt,false,false,"walk")}animate(P.m,dt,false,false,"walk");petTick(dt);if(lobby.keeper)animate(lobby.keeper.m,dt,false,false,"walk")}
 let hemi,moon;
 function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,90);
- ren=new THREE.WebGLRenderer({antialias:true});ren.localClippingEnabled=true;ren.setClearColor(0x071218);ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.setPixelRatio(Math.min(devicePixelRatio,3));$("stage").prepend(ren.domElement);
+ ren=LOOK.finish(new THREE.WebGLRenderer({antialias:true}));ren.localClippingEnabled=true;ren.setClearColor(0x071218);ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.setPixelRatio(Math.min(devicePixelRatio,3));$("stage").prepend(ren.domElement);
  hemi=new THREE.HemisphereLight(0x9fd8ff,0x2a1e34,.72);scene.add(hemi);const sun=moon=new THREE.DirectionalLight(0xbfdcff,.62);sun.position.set(-4,11,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0015;Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10});scene.add(sun,sun.target);
  const lamp=new THREE.PointLight(0xffc998,.8,8,1.6);scene.add(lamp);
- scene.fog=new THREE.Fog(0x071218,22,40);
+ scene.fog=new THREE.Fog(0x071218,22,40);dome=LOOK.sky();scene.add(dome.m);
  // sparkles in the air fill the whole view. Each stays where it is in the world and wraps round far away, where it has already faded out
  const AIRY=84,moteAt={value:new THREE.Vector3()},motes=new THREE.Points(new THREE.BufferGeometry().setAttribute("position",new THREE.Float32BufferAttribute(Array.from({length:5400},(_,i)=>i%3===1?Math.random()*3+.2:Math.random()*AIRY),3)),new THREE.PointsMaterial({color:0xaef5e6,size:2.4,sizeAttenuation:false,transparent:true,opacity:.55,depthWrite:false}));motes.frustumCulled=false;
  motes.material.onBeforeCompile=q=>{q.uniforms.moteAt=moteAt;q.vertexShader="uniform vec3 moteAt;varying float vNear;\n"+q.vertexShader.replace("#include <begin_vertex>",`vec3 transformed=position;vec2 off=mod(position.xz-moteAt.xz+${AIRY/2}.,${AIRY}.)-${AIRY/2}.;transformed.xz=moteAt.xz+off;vNear=1.-smoothstep(${AIRY*.2},${AIRY*.49},length(off));`);q.fragmentShader="varying float vNear;\n"+q.fragmentShader.replace("#include <color_fragment>","diffuseColor.a*=vNear;")};scene.add(motes);
@@ -3509,11 +3518,11 @@ function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,
     const i=J.intro,u=i.t/i.dur,w=u<.62?1:1-Math.pow((u-.62)/.38,2)*(3-2*(u-.62)/.38),f=i.boss&&big?big.m.position:at,turn=(i.boss?.7:.55)*(1-u*1.3),r=i.boss?13-u*2.5:8-u*2;
     const mix=(a,b)=>a+(b-a)*w;tx=mix(tx,f.x);ty=mix(ty,i.boss?1.7:.7);tz=mix(tz,f.z);px=mix(px,f.x+Math.sin(turn)*r);py=mix(py,i.boss?4.8:4.4);pz=mix(pz,f.z+Math.cos(turn)*r);if(i.boss)J.lines=Math.max(J.lines,.45*w)}
    c.fov=fov;c.updateProjectionMatrix();c.position.set(px,py,pz);c.lookAt(tx,ty,tz);
-   lamp.position.set(at.x,2.1,at.z+.6);lamp.intensity=.78+Math.sin(now/130)*.06+J.flash;sun.position.set(at.x-4,11,at.z+5);sun.target.position.set(at.x,0,at.z);moteAt.value.set(tx-Math.sin(now/4000),0,tz)}
+   lamp.position.set(at.x,2.1,at.z+.6);lamp.intensity=(lobby?.5:.72)+Math.sin(now/130)*.06+J.flash;sun.position.set(at.x-4,11,at.z+5);sun.target.position.set(at.x,0,at.z);moteAt.value.set(tx-Math.sin(now/4000),0,tz)}
   motes.position.set(Math.sin(now/4000),Math.sin(now/2300)*.25,0);
   if(fallen)dropCam();
   seeOn.value=P&&!titled&&!win&&(camFree||(lobby&&lobby.place!=="home"))?1:0;if(P)youAt.value.set(P.m.position.x,.7+P.m.position.y,P.m.position.z);
-  const lens=view==="close"&&!titled&&!fallen?pcam:cam;liftWorld(dt,lens,[lamp,sun,sun.target,motes]);ren.render(scene,lens);dropWorld()});
+  const lens=view==="close"&&!titled&&!fallen?pcam:cam;liftWorld(dt,lens,[lamp,sun,sun.target,motes]);LOOK.time.value=dome.u.time.value=now/1000;dome.u.hor.value.copy(scene.fog.color);if(lobby)dome.u.low.value.copy(scene.fog.color);ren.render(scene,lens);dropWorld()});
  const st=$("stage");let ox=0,oy=0;const pad=$("pad"),knob=$("knob");
  st.addEventListener("pointerdown",e=>{if(titled||(!playing&&!lobby)||e.target.closest("#queue,#end,#vault,#maker,#bag,#bar,#build")||e.target.tagName==="BUTTON")return;
   if(build){tapAt=[e.pointerId,e.clientX,e.clientY,Date.now()];if(e.pointerType==="mouse"){buildTap(e);return}}
