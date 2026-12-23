@@ -1,13 +1,21 @@
-// Yakovia rooms: passes messages between the players in a room. It keeps no accounts and no saves.
+// Yakovia rooms: passes messages between the players in a room. It keeps no accounts and no saves,
+// only which names are taken, so no two players share one.
 // Every way in is a WebSocket:
 //   /host        makes a private room; its code comes back in the "in" message
 //   /room/ABCDE  joins that private room
 //   /world       joins the open world: the first copy of it that has space
+// and one plain request:
+//   POST /name   {name, own} takes a name for the character with that private key, letting go of its old one. An empty name only lets go
 import { DurableObject } from "cloudflare:workers";
 
 const PROTOCOL = 1, MAX_PLAYERS = 10, MAX_BYTES = 2000, MAX_PER_SECOND = 25, WORLDS = 20, EMPTY_FOR = 10 * 60 * 1000, SILENT_FOR = 20 * 1000;
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ"; // no I, L or O: easy to misread
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
+
+// names are the same if only capitals and spaces differ. "Adventurer" is what players without a name are called
+const tidy = v => [...(typeof v === "string" ? v.slice(0, 100).replace(/[\p{C}\p{Zl}\p{Zp}\p{M}]/gu, "").trim() : "")].slice(0, 14).join("");
+const nameKey = v => tidy(v).normalize("NFKC").toLowerCase().replace(/\s/g, "");
+const NOBODY = "adventurer", OWN = /^[a-f0-9]{32}$/, NAMES_PER_MINUTE = 40;
 
 const newCode = () => [...crypto.getRandomValues(new Uint32Array(5))].map(n => LETTERS[n % LETTERS.length]).join("");
 const reply = (body, status = 200) => Response.json(body, { status, headers: CORS });
@@ -17,6 +25,15 @@ export default {
     const path = new URL(request.url).pathname;
     if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
     if (path === "/") return reply({ name: "Yakovia rooms", protocol: PROTOCOL });
+    if (path === "/name") {
+      if (request.method !== "POST") return reply({ error: "post only" }, 405);
+      const text = await request.text();
+      let m = null;
+      if (text.length < 500) try { m = JSON.parse(text); } catch {}
+      if (!m || typeof m.name !== "string" || typeof m.own !== "string" || !OWN.test(m.own)) return reply({ error: "bad request" }, 400);
+      const ok = await env.NAMES.getByName("all").take(m.name, m.own, request.headers.get("CF-Connecting-IP") || "");
+      return ok === null ? reply({ error: "slow down" }, 429) : reply({ ok });
+    }
     const room = path.match(/^\/room\/([A-Z]{5})$/);
     if (!room && path !== "/host" && path !== "/world") return reply({ error: "not found" }, 404);
     if (request.headers.get("Upgrade") !== "websocket") return reply({ error: "websocket only" }, 426);
@@ -35,6 +52,44 @@ export default {
     }
   },
 };
+
+// one object holds every taken name, so two people asking at once can't both get it
+export class Names extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS names (key TEXT PRIMARY KEY, own TEXT NOT NULL UNIQUE)");
+    this.asked = new Map();
+    this.from = 0;
+  }
+
+  holder(key) {
+    const row = this.sql.exec("SELECT own FROM names WHERE key = ?", key).toArray()[0];
+    return row ? row.own : null;
+  }
+
+  // true if the name is now yours, false if it is someone else's, null if you ask too often. Addresses are only counted in memory for a minute
+  take(name, own, from) {
+    const now = Date.now();
+    if (now - this.from > 60000) { this.from = now; this.asked.clear(); }
+    const n = (this.asked.get(from) || 0) + 1;
+    this.asked.set(from, n);
+    if (n > NAMES_PER_MINUTE) return null;
+    const key = nameKey(name);
+    if (key === NOBODY) return false;
+    const holder = key ? this.holder(key) : null;
+    if (holder) return holder === own;
+    this.sql.exec("DELETE FROM names WHERE own = ?", own);
+    if (key) this.sql.exec("INSERT INTO names (key, own) VALUES (?, ?)", key, own);
+    return true;
+  }
+
+  // may someone with this private key be shown under this name?
+  allows(name, own) {
+    const holder = this.holder(nameKey(name));
+    return !holder || holder === own;
+  }
+}
 
 export class Room extends DurableObject {
   constructor(ctx, env) {
@@ -105,9 +160,17 @@ export class Room extends DurableObject {
     let m;
     try { m = JSON.parse(data); } catch { return; }
     if (!m || typeof m !== "object") return;
-    const me = ws.deserializeAttachment();
+    let me = ws.deserializeAttachment();
     if (m.t === "hi") {
       if (m.v !== PROTOCOL) return this.refuse(ws, "version");
+      if (!m.who || typeof m.who !== "object") m.who = {};
+      // a name that belongs to someone else is left out, and the game shows "Adventurer"
+      const name = tidy(m.who.n), own = typeof m.o === "string" && OWN.test(m.o) ? m.o : "";
+      let mine = true;
+      if (name && nameKey(name) !== NOBODY) try { mine = await this.env.NAMES.getByName("all").allows(name, own); } catch {}
+      if (ws.readyState !== 1) return;
+      me = ws.deserializeAttachment();
+      m.who.n = mine ? name : "";
       // the same game coming back after a drop takes over from its old connection. The key is never passed on
       const key = typeof m.k === "string" && m.k ? m.k.slice(0, 40) : null;
       if (!me && key) for (const w of this.others(ws)) if (w.deserializeAttachment().key === key) await this.left(w);
