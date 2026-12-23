@@ -1716,7 +1716,7 @@ function buildWorld(){const add=o=>(world.add(o),o),solids=[],R=seeded(424),hole
  for(const k of[-1,1]){for(let z=-32;z<13;z+=2.1)boulder(k*(20.2+R()*1.4),z+R(),1.5+R()*1.2,R);for(let z=-34;z<15;z+=3.6)boulder(k*(24+R()*3),z+R()*2,2.8+R()*2,R);
   for(let i=0;i<9;i++)boulder(k*(2.9+i*1.9+R()*.6),SOUTH+1+R()*1.1,.6+R()*.5,R);
   for(const[a,z,q]of[[17.6,1,.8],[17.8,-10.6,.8]]){boulder(k*a,z,q,R);solid(k*a,z,q*.7,q*.6)}
-  for(const[a,z,q]of[[17.4,6.6,1.15],[16.9,-10.2,1.1],[4.3,2.4,.8]]){if(a<5&&k<0)continue;deadTree(k*a,z,q,R);solid(k*a,z,.35,.35)}deadTree(k*15.4,-27.4,1.2,R);deadTree(k*21.5,-12,1.6,R);deadTree(k*6,-31.6,1.7,R);deadTree(k*14.5,-32,1.6,R)}
+  for(const[a,z,q]of[[17.4,6.6,1.15],[16.9,-10.2,1.1]]){deadTree(k*a,z,q,R);solid(k*a,z,.35,.35)}deadTree(k*15.4,-27.4,1.2,R);deadTree(k*21.5,-12,1.6,R);deadTree(k*6,-31.6,1.7,R);deadTree(k*14.5,-32,1.6,R)}
  for(let x=-22;x<=22;x+=2.7)boulder(x+R(),-32.4-R()*2,1.9+R()*1.7,R);for(let x=-30;x<=30;x+=5)boulder(x+R()*2,-39-R()*5,4+R()*3,R);
  // a cold stream down the west side
  const flow=add(new THREE.Mesh(new THREE.PlaneGeometry(1.5,17),new THREE.MeshBasicMaterial({color:0x4aa8f0,transparent:true,opacity:.62})));flow.rotation.set(-Math.PI/2,0,.1);flow.position.set(-17.9,.02,3.6);solids.push([-18.8,-17,-4.4,SOUTH]);
