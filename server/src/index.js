@@ -8,7 +8,7 @@
 //   POST /name   {name, own} takes a name for the character with that private key, letting go of its old one. An empty name only lets go
 import { DurableObject } from "cloudflare:workers";
 
-const PROTOCOL = 1, MAX_PLAYERS = 10, MAX_BYTES = 2000, MAX_PER_SECOND = 25, WORLDS = 20, EMPTY_FOR = 10 * 60 * 1000, SILENT_FOR = 20 * 1000;
+const PROTOCOL = 1, MAX_PLAYERS = 10, MAX_BYTES = 2000, MAX_PER_SECOND = 40, WORLDS = 20, EMPTY_FOR = 10 * 60 * 1000, SILENT_FOR = 20 * 1000;
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ"; // no I, L or O: easy to misread
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
 
@@ -181,7 +181,7 @@ export class Room extends DurableObject {
       if (!me) ws.send(JSON.stringify({ t: "in", id: who.id, code: this.ctx.id.name, all: this.others(ws).map(w => { const a = w.deserializeAttachment(); return { id: a.id, who: a.who }; }) }));
       this.tell(ws, { t: "hi", ...who });
     } else if (m.t === "p") ws.send('{"t":"p"}'); // lets the game notice a dead connection
-    else if (m.t === "s" && me) this.tell(ws, { t: "s", id: me.id, s: m.s });
+    else if (m.t === "s" && me) this.tell(ws, { t: "s", id: me.id, s: m.s, n: m.n }); // n: when it was sent, by that player's clock
   }
 
   async webSocketClose(ws) { await this.left(ws); }
