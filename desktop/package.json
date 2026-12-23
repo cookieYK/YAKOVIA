@@ -9,7 +9,7 @@
   "scripts": {
     "game": "node copy-game.js",
     "start": "npm run game && electron .",
-    "dist": "npm run game && electron-builder --win --x64 --publish never"
+    "dist": "npm run game && electron-builder --config electron-builder.config.js --win --x64 --publish never"
   },
   "dependencies": {
     "electron-updater": "6.8.11"
