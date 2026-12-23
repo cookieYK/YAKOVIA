@@ -419,7 +419,7 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
  el("ulater").onclick=()=>{if(step==="progress")YakoviaApp.cancelUpdate();step="";box.hidden=true};
  box.addEventListener("keydown",e=>{e.stopPropagation();if(e.code==="Escape")el("ulater").click()})})();
 </script>
-<script src="lib/three.min.js"></script><script src="lib/look.js"></script><script src="lib/areas.js"></script><script src="lib/lairs.js"></script><script src="lib/bosses.js"></script>
+<script src="lib/three.min.js"></script><script src="lib/look.js"></script><script src="lib/places.js"></script><script src="lib/areas.js"></script><script src="lib/lairs.js"></script><script src="lib/bosses.js"></script>
 <script>
 const mats=new Map(),mat=(key,make)=>{let m=mats.get(key);if(!m)mats.set(key,m=make());return m};
 const cube=(w,h,d,x,y,z,c,glow)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat((glow?"g":"l")+c,()=>glow?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c})));m.position.set(x,y,z);if(!glow)m.castShadow=m.receiveShadow=true;return m};
@@ -1703,7 +1703,7 @@ let aimMark=null;
 function makeAimMark(){const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:0x5ff5e0,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide});
  [.85,1.25,1.65].forEach((r,i)=>{const k=1.45-i*.25,shape=new THREE.Shape([[0,.17],[.15,-.05],[.08,-.05],[0,.06],[-.08,-.05],[-.15,-.05]].map(([x,y])=>new THREE.Vector2(x*k,y*k))),m=new THREE.Mesh(new THREE.ShapeGeometry(shape),mat);m.rotation.x=Math.PI/2;m.position.set(0,.05,r);g.add(m)});g.visible=false;return g}
 // chips, sparks and rings fly off and fade, in dungeons and outside alike
-function fxTick(dt){for(const e of fxs){if(e.delay>0){e.delay-=dt;continue}e.m.visible=true;if(e.grow){const k=1-e.life/e.max;e.m.scale.setScalar((.25+.75*(1-(1-k)*(1-k)))*(e.size||1));e.m.material.opacity=1-k}if(e.sweep){const k=Math.min(1,(1-e.life/e.max)*2.4);e.m.rotation.z=e.sweep[0]+(e.sweep[1]-e.sweep[0])*(1-(1-k)*(1-k));e.m.material.opacity=Math.min(1,e.life/e.max*1.7)}e.m.position.x+=e.vx*dt;e.m.position.z+=e.vz*dt;if((e.life-=dt)<0)world.remove(e.m)}fxs=fxs.filter(e=>e.life>0);}
+function fxTick(dt){for(const e of fxs){if(e.delay>0){e.delay-=dt;continue}e.m.visible=true;if(e.grow){const k=1-e.life/e.max;e.m.scale.setScalar((.25+.75*(1-(1-k)*(1-k)))*(e.size||1));e.m.material.opacity=1-k}if(e.sweep){const k=Math.min(1,(1-e.life/e.max)*2.4);e.m.rotation.z=e.sweep[0]+(e.sweep[1]-e.sweep[0])*(1-(1-k)*(1-k));e.m.material.opacity=Math.min(1,e.life/e.max*1.7)}e.m.position.x+=e.vx*dt;e.m.position.z+=e.vz*dt;if(e.vy){e.m.position.y+=e.vy*dt;e.m.scale.setScalar(e.size*Math.min(1,(e.max-e.life)*3,e.life*1.4))}if((e.life-=dt)<0)world.remove(e.m)}fxs=fxs.filter(e=>e.life>0);}
 // ---------- the staged bosses of the wilds ----------
 function lairTick(dt){if(!KIT&&!(cur&&cur.staged))return;if(!playing||!cur||!cur.staged||climb){KIT.leave();return}KIT.frame(dt)}
 function lairFell(f){cur.ending=true;for(const o of shots)world.remove(o.m);shots=[];for(const w of rings)world.remove(w.m);rings=[];lockT=null;say("");bossKit().fell(f)}
@@ -2282,14 +2282,14 @@ const FINDS={
  redberry:{name:"Redberry bush",verb:"Pick",item:"redberry",n:[2,3],back:120,chip:0xff4f6d},
  frostmint:{name:"Frostmint",verb:"Pick",item:"frostmint",n:[1,2],back:200,chip:0x8fe8ff}};
 const PLACES={"13,13":"circle","9,16":"arch","10,10":"camp","17,16":"camp","18,8":"arch","11,18":"camp","15,10":"tower","8,8":"obelisk","10,13":"bones","18,14":"grove","8,18":"cabin","13,18":"shrine","16,14":"wagon",
- "3,13":"tower","2,10":"camp","5,16":"grove","13,23":"obelisk","9,23":"wagon","16,24":"cabin","16,20":"bones","24,16":"arch","22,10":"shrine","9,4":"cabin","10,2":"arch","16,3":"grove","17,5":"camp","12,21":"camp","6,12":"circle","22,14":"tower"};
-const PLACE_NAME={circle:"Stone circle",arch:"Old arch",camp:"Camp",tower:"Broken watchtower",obelisk:"Star stone",bones:"The big bones",grove:"Mushroom grove",cabin:"Empty cabin",shrine:"Hill shrine",wagon:"Lost wagon"};
+ "3,13":"tower","2,10":"camp","5,16":"grove","13,23":"obelisk","9,23":"wagon","16,24":"cabin","16,20":"bones","24,16":"arch","22,10":"shrine","9,4":"cabin","10,2":"arch","16,3":"grove","17,5":"camp","12,21":"camp","6,12":"circle","22,14":"tower",...MORE_PLACES};
+const PLACE_NAME={circle:"Stone circle",arch:"Old arch",camp:"Camp",tower:"Broken watchtower",obelisk:"Star stone",bones:"The big bones",grove:"Mushroom grove",cabin:"Empty cabin",shrine:"Hill shrine",wagon:"Lost wagon",...MORE_NAMES};
 // ---- hills, hollows and water ----
 // Everything that moves works on flat ground; how high the ground is gets added when the picture is drawn (see liftWorld).
 // So a height here never changes a jump, a fight or what another player's game thinks
 const LN=240,LS=360,LC=LS/LN,WATER=-.5,slope_=(a,b,v)=>{const k=Math.max(0,Math.min(1,(v-a)/(b-a)));return k*k*(3-2*k)};
 // how high each place stands
-const PLACE_H={"15,10":2.7,"13,18":2.5,"8,8":3,"9,16":1.5,"18,8":2,"10,13":-.9,"18,14":-.7,"8,18":.8,"3,13":2.6,"13,23":2.8,"22,10":2.2,"16,24":1,"5,16":-.6,"10,2":1.6,"22,14":2.4};
+const PLACE_H={"15,10":2.7,"13,18":2.5,"8,8":3,"9,16":1.5,"18,8":2,"10,13":-.9,"18,14":-.7,"8,18":.8,"3,13":2.6,"13,23":2.8,"22,10":2.2,"16,24":1,"5,16":-.6,"10,2":1.6,"22,14":2.4,...MORE_H};
 // x, z, how wide the flat top is, height
 const RISES=[[42,52,5,2.4],[-26,-14,4,2.1],[24,16,4,1.7],[-56,20,3,2.2],[30,-52,4,1.6],[-14,-32,2,1.5],[52,-24,3,1.8],[-36,48,3,1.6],[10,28,3,1.2],[-52,-30,3,1.3],[-10,14,3,-.9],[14,-54,3,-.8],[46,8,2,.9],[-34,-50,3,-.8],
  [-82,-16,5,2.6],[-112,6,6,2.2],[-72,10,3,1.2],[-10,54,4,1.8],[52,62,5,2.2],[2,82,6,2.4],[46,98,6,2.6],[-38,110,5,2],[88,-12,5,-.8],[112,-34,6,2.8],[116,30,4,1.8],[-30,-78,4,1.8],[24,-86,5,2.2],[-52,-118,4,1.6],[-118,38,4,1.5]];
@@ -2355,7 +2355,7 @@ function drawFind(n,ox=0,oz=0){const R=seeded(n.seed),x=n.x-ox,z=n.z-oz;if(n.kin
 function drawFinds(q){empty(q.live);pourInto(q.live,()=>{for(const n of q.finds)if(!n.held){rise=landY(n.x,n.z);drawFind(n,q.x,q.z)}rise=0});
  // a stump can be stood on, broken rock is walked over
  const up=[];for(const n of q.finds)if(n.solid&&!n.held){if(n.up){n.solid[4]=undefined;up.push(n.solid)}else n.solid[4]=FINDS[n.kind].st==="wood"?.37*n.k:0}heights(q.live,up,q.x,q.z,true)}
-const CHESTS={tower:[7.6,6.6],obelisk:[7.4,5.2],bones:[5,5.2],grove:[5,5.4],cabin:[3.8,4.4],shrine:[5,6.9],wagon:[2.6,5.4],arch:[8.4,5.6],camp:[8.6,6.2]};
+const CHESTS={tower:[7.6,6.6],obelisk:[7.4,5.2],bones:[5,5.2],grove:[5,5.4],cabin:[3.8,4.4],shrine:[5,6.9],wagon:[2.6,5.4],arch:[8.4,5.6],camp:[8.6,6.2],...MORE_CHESTS};
 function oldChest(x,z,shut){bulk(1,.42,.62,x,.21,z,0x6b4128);for(const k of[-.36,.36])bulk(.1,.45,.66,x+k,.22,z,0xb5763b);bulk(1.04,.07,.66,x,.4,z,0xb5763b);if(shut){bulk(1,.2,.62,x,.53,z,0x7a4b30);bulk(.84,.1,.48,x,.67,z,0x8a5a33);for(const k of[-.36,.36])bulk(.1,.26,.66,x+k,.55,z,0xb5763b);lit(.16,.2,.08,x,.42,z+.33,0xffc857)}else{bulk(1,.62,.12,x,.68,z-.36,0x7a4b30,-.25);bulk(.86,.04,.48,x,.4,z,0x1c1224)}}
 // a mushroom as tall as a tree. Returns its size
 function toad(x,z,k,R){const h=1.5*k,lean=(R()-.5)*.14,c=R()<.5?[0x2f8f8a,0x46c0b0,0x9dffe8]:[0x7a3f9a,0xa45cc8,0xf0b8ff];bulk(.34*k,h,.34*k,x,h/2,z,0xd9d3e6,lean,R(),lean);bulk(.5*k,.2*k,.5*k,x,.1*k,z,0xb8b0cc,0,R(),0);bulk(1.5*k,.26*k,1.5*k,x,h,z,c[0],lean,.3,lean);bulk(1.25*k,.3*k,1.25*k,x,h+.24*k,z,c[1],lean,.9,lean);bulk(.75*k,.24*k,.75*k,x,h+.46*k,z,c[1],lean,.2,lean);for(let i=0;i<5;i++){const a=i*1.26+R();lit(.17*k,.06*k,.17*k,x+Math.cos(a)*.44*k,h+.41*k,z+Math.sin(a)*.44*k,c[2],0,a,0)}return k}
@@ -2369,13 +2369,13 @@ const MARKS={
  grove(R,solid){for(const[x,z,k]of[[2,2.4,1.9],[7.8,2.2,2.3],[8.4,6.8,1.5],[1.6,7.2,1.6],[5,1.4,1.2]]){toad(x,z,k,R);solid(x,z,.2*k,.2*k,Infinity)}for(let i=0;i<16;i++){const a=i/16*6.283,X=5+Math.cos(a)*2.6,Z=5+Math.sin(a)*2.4,h=.16+R()*.2;bulk(.08,h,.08,X,h/2,Z,0xd9d3e6);lit(.24,.09,.24,X,h+.03,Z,i%2?0x7dffe0:0xe0a0ff)}},
  cabin(R,solid){const W=[0x6b4632,0x7a5238,0x5a3a2a];for(let y=0;y<5;y++){const c=W[y%3];bulk(5,.36,.36,5,.2+y*.38,2.2,c);if(y<4)bulk(.36,.36,4,2.6,.2+y*.38,4.2,c);if(y<2)bulk(.36,.36,4,7.4,.2+y*.38,4.2,c);if(y<3)for(const s of[-1,1])bulk(1.5,.36,.36,5+s*1.75,.2+y*.38,6.2,c)}bulk(4.6,.06,3.8,5,.04,4.2,0x4a3228);bulk(3,.16,2.6,4.4,2.1,3,0x3a4a6a,.5,0,.1);bulk(1.4,.14,1.6,7.2,.4,2.9,0x3a4a6a,.3,.4,.5);bulk(.8,.4,.7,6.4,.25,3.2,0x4a4470);lit(.4,.1,.3,6.4,.46,3.2,0xff8a2f);solid(5,2.2,2.5,.2);solid(2.6,4.2,.2,2);solid(7.4,4.2,.2,2);for(const s of[-1,1])solid(5+s*1.75,6.2,.75,.2)},
  shrine(R,solid){for(const[w,y]of[[4.6,.12],[3.8,.36]])bulk(w,.24,w*.8,5,y,4.2,y<.2?0x4d4870:0x6f689a);solid(5,4.2,2.3,1.84,.24);solid(5,4.2,1.9,1.52,.48);for(const a of[-1,1])for(const b of[-1,1]){bulk(.36,2.4,.36,5+a*1.5,1.6,4.2+b*1.1,0x8a84b0);solid(5+a*1.5,4.2+b*1.1,.2,.2,Infinity)}bulk(4.2,.3,3.2,5,2.95,4.2,0x5a3fa8);bulk(3,.3,2.2,5,3.25,4.2,0x6d50c0);bulk(1.6,.3,1.1,5,3.55,4.2,0x8068d8);lit(.34,.5,.34,5,1.5,4.2,0x7ff5e0,.4,.6,.2);bulk(.8,.6,.6,5,.78,4.2,0x5d5784);solid(5,4.2,.42,.32,Infinity)},
- wagon(R,solid){bulk(2.8,.2,1.5,5.4,.72,4.6,0x7a5238,0,.3,.16);for(const s of[-1,1])bulk(2.8,.5,.12,5.4+s*.2,1.05,4.6+s*.72,0x6b4632,0,.3,.16);for(const[x,z]of[[4.5,5.7],[6.2,3.6],[6.7,5.1]])for(let i=0;i<6;i++){const a=i*1.047;bulk(.42,.12,.12,x+Math.cos(a)*.42,.5+Math.sin(a)*.42,z,0x3f2f2a,0,0,a+1.571)}bulk(.7,.6,.6,3.4,.3,3.2,0x9a6a3c,0,.5,0);bulk(.5,.5,.5,7.8,.25,6.2,0x9a6a3c,.3,.9,0);bulk(1.8,.08,.12,2.6,.2,4.6,0x6b4632,0,-.4,0);solid(5.4,4.6,1.5,.9);solid(3.4,3.2,.4,.35);solid(7.8,6.2,.3,.3)}};
+ wagon(R,solid){bulk(2.8,.2,1.5,5.4,.72,4.6,0x7a5238,0,.3,.16);for(const s of[-1,1])bulk(2.8,.5,.12,5.4+s*.2,1.05,4.6+s*.72,0x6b4632,0,.3,.16);for(const[x,z]of[[4.5,5.7],[6.2,3.6],[6.7,5.1]])for(let i=0;i<6;i++){const a=i*1.047;bulk(.42,.12,.12,x+Math.cos(a)*.42,.5+Math.sin(a)*.42,z,0x3f2f2a,0,0,a+1.571)}bulk(.7,.6,.6,3.4,.3,3.2,0x9a6a3c,0,.5,0);bulk(.5,.5,.5,7.8,.25,6.2,0x9a6a3c,.3,.9,0);bulk(1.8,.08,.12,2.6,.2,4.6,0x6b4632,0,-.4,0);solid(5.4,4.6,1.5,.9);solid(3.4,3.2,.4,.35);solid(7.8,6.2,.3,.3)},...SPOTS};
 // ---- laying out one square ----
 // trees and ore of a kind keep together, so a wood has one colour and you can see from afar where to go for what
 const groveOf=(x,z)=>1/(1+Math.exp(-1.5*(Math.sin(x*.071+z*.034+2.1)+Math.sin(z*.083-x*.027-1.2)+Math.sin((x+z)*.049+.7))));
 const mainRoad=(x,z)=>Math.abs(x)<2.6&&z<0||Math.abs(z)<2.6&&x>0,onRoad=(x,z)=>mainRoad(x,z)||trailAt(x,z)<1.5;
 function makeSquare(i,j){const x0=i*SQ-EDGE,z0=j*SQ-EDGE,R=seeded(Math.abs(Math.imul(i+54,73856093)^Math.imul(j+90,19349663))%2147483000+11);for(let k=0;k<4;k++)R();
- const q={i,j,x:x0,z:z0,g:new THREE.Group(),live:new THREE.Group(),finds:[],solids:[]},inside=i>=0&&j>=0&&i<SQS&&j<SQS,spot=PLACES[i+","+j],[zone,zin]=inside?zoneAt(x0+5,z0+5):[null,0],site=zone&&ZONES[zone].stop,clear=(x,z)=>site&&Math.abs(x-site.x)<17&&z-site.z<(zone==="mire"?9:20)&&z-site.z>-17;q.g.position.set(x0,0,z0);q.g.add(q.live);
+ const q={i,j,x:x0,z:z0,g:new THREE.Group(),live:new THREE.Group(),finds:[],solids:[]},inside=i>=0&&j>=0&&i<SQS&&j<SQS,spot=PLACES[i+","+j],[zone,zin]=inside?zoneAt(x0+5,z0+5):[null,0],site=zone&&ZONES[zone].stop,[edge,edgeK]=inside&&!zone?zoneNear(x0+5,z0+5):[null,0],clear=(x,z)=>site&&Math.abs(x-site.x)<17&&z-site.z<(zone==="mire"?9:20)&&z-site.z>-17;q.g.position.set(x0,0,z0);q.g.add(q.live);
  const solid=(x,z,w,d,h)=>{const s=[x0+x-w,x0+x+w,z0+z-d,z0+z+d,h];q.solids.push(s);return s};
  if(inside&&!spot){const wild=lieOf(x0+5,z0+5),deep=Math.max(.1,Math.min(1,.3+Math.hypot(x0+5,z0+5+40)/190)),mood=moodOf(x0+5,z0+5),want=zone?1.6+R()*2:mood>1.3?2+R()*2:wild>.6?6+R()*3:wild<-.6?4+R()*3:3+R()*2;
   for(let t=0;t<40&&q.finds.length<Math.floor(want);t++){const x=x0+1.15+R()*(SQ-2.3),z=z0+1.15+R()*(SQ-2.3);if(onRoad(x,z)||trailAt(x,z)<2.4||pondAt(x,z)[0]<1.6||clear(x,z)||zone&&landY(x,z)<-.6||Math.hypot(x,z+EDGE)<4.5||Math.hypot(x-EDGE,z)<4.5||q.finds.some(n=>Math.hypot(n.x-x,n.z-z)<2.4))continue;
@@ -2392,6 +2392,7 @@ function makeSquare(i,j){const x0=i*SQ-EDGE,z0=j*SQ-EDGE,R=seeded(Math.abs(Math.
   for(let n=0;n<(inside?28:6);n++){const x=R()*SQ,z=R()*SQ,mood=moodOf(x0+x,z0+z),shore=pondAt(x0+x,z0+z)[0];let k=R();const warm=lieOf(x0+x,z0+z)<-.6;if(onRoad(x0+x,z0+z)||clear(x0+x,z0+z)||inTown(x0+x,z0+z)||(spot&&Math.hypot(x-5,z-5)<4.4)||q.finds.some(f=>Math.hypot(f.x-x0-x,f.z-z0-z)<.8))continue;
    rise=landY(x0+x,z0+z);
    if(zone&&k<zin*1.4){DRESS[zone](R,x,z,x0+x,z0+z,(a,b,w,d,h)=>solid(a,b,w,d,h));continue}
+   if(edge&&!spot&&k<edgeK*.5&&shore>2&&x>1&&z>1&&x<9&&z<9){DRESS[edge](R,x,z,x0+x,z0+z,(a,b,w,d,h)=>solid(a,b,w,d,h));continue}
    if(shore<1.4){ // reeds and stones at the water's edge, lily pads further out
     if(shore<-1.4){if(k<.4){rise=WATER;bulk(.5,.03,.5,x,.03,z,0x4a9a5c,0,k*9,0);bulk(.3,.03,.3,x+.42,.03,z+.2,0x3f8a55,0,k*5,0);if(k<.14){bulk(.2,.1,.2,x,.1,z,0xffb0dc,0,k*20,0);lit(.08,.08,.08,x,.17,z,0xfff0a8)}}}
     else if(shore>-.7&&k<.55)for(let t=0;t<6;t++){const h=.7+R()*.6,X=x+(R()-.5)*.7,Z=z+(R()-.5)*.5;bulk(.05,h,.05,X,h/2-.1,Z,[0x5a8a5c,0x6f9a5a][t%2],(R()-.5)*.2,0,(R()-.5)*.2);if(t%3===0)bulk(.09,.24,.09,X,h-.08,Z,0x7a4a2e)}else if(shore>-.7&&k<.75)boulder(x,z,.18+R()*.22,R);continue}
@@ -2403,7 +2404,7 @@ function makeSquare(i,j){const x0=i*SQ-EDGE,z0=j*SQ-EDGE,R=seeded(Math.abs(Math.
    else if(k<.97){for(const[a,b,h]of[[0,0,.26],[.2,.12,.17],[-.16,.14,.14]]){bulk(.08,h,.08,x+a,h/2,z+b,0xe8dcc4);bulk(.24,.1,.24,x+a,h+.03,z+b,0xb0486a);bulk(.06,.03,.06,x+a+.05,h+.09,z+b,0xffe9e0)}}
    else if(!spot&&!q.finds.some(f=>Math.hypot(f.x-x0-x,f.z-z0-z)<1.9)&&x>1.2&&x<SQ-1.2){const a=R()*.6-.3;bulk(1.7,.34,.34,x,.17,z,0x4f3a34,0,a,0);bulk(.06,.27,.27,x+Math.cos(a)*.85,.18,z-Math.sin(a)*.85,0xb89468,0,a,0);bulk(.7,.05,.3,x-.2,.35,z,0x4a8a5c,0,a,0);solid(x,z,.75,.25)}}
   // the old road from the gate, its kerbs half gone
-  rise=0;if(inside)trailStones(x0,z0,R);const mid=SQS>>1,kerbs=(near,put)=>{for(let t=.5;t<SQ;t+=.95)for(const s of[-1,1])if(R()<.62&&near(t))put(t,s,.24+R()*.12)};
+  rise=0;if(inside)trailStones(x0,z0,R,solid);const mid=SQS>>1,kerbs=(near,put)=>{for(let t=.5;t<SQ;t+=.95)for(const s of[-1,1])if(R()<.62&&near(t))put(t,s,.24+R()*.12)};
   if(i===mid&&j<=mid&&j>=0)kerbs(t=>j<mid,(t,s,h)=>bulk(.3,h,.86,5+s*1.5,.12,t,0x6a6490,0,(R()-.5)*.14,0));if(j===mid&&i>=mid&&i<SQS)kerbs(t=>i>mid,(t,s,h)=>bulk(.86,h,.3,t,.12,5+s*1.5,0x6a6490,0,(R()-.5)*.14,0));
   rise=landY(x0+5,z0+5);if(spot==="circle"){for(let n=0;n<9;n++){const a=n/9*6.283+.35,X=5+Math.cos(a)*3.9,Z=5+Math.sin(a)*3.9;if(Math.abs(X-5)<1.6&&Z<5)continue;const h=n%3===1?.8:1.8+R()*.6;bulk(.72,h,.5,X,h/2,Z,[0x5d5784,0x6f689a][n%2],(R()-.5)*.12,-a,(R()-.5)*.12);bulk(.8,.2,.58,X,h+.04,Z,0x8a84b0,(R()-.5)*.12,-a,0);if(h>1)lit(.16,.36,.06,X-Math.cos(a)*.37,h*.6,Z-Math.sin(a)*.37,0x7ff5e0,0,-a+1.571,0);solid(X,Z,.4,.4)}
    bulk(1.3,.3,1.3,5,.15,5,0x5d5784,0,.4,0);bulk(.95,.3,.95,5,.42,5,0x7a74a0,0,.1,0);lit(.34,.7,.34,5,1.05,5,0x7ff5e0,.2,.5,.15);lit(.2,.9,.2,5,1.07,5,0xd8fffa,.2,.5,.15);solid(5,5,.62,.62)}
@@ -2435,14 +2436,14 @@ function buildWild(){layLand();heap=new Map();fx.spin=[];
  for(const g of wildTiles()){const m=new THREE.Mesh(g,wildGround);m.receiveShadow=true;m.position.y=-.02;world.add(m)}
  if(!waterMat){const k=128,cv=document.createElement("canvas");cv.width=cv.height=k;const q=cv.getContext("2d"),R=seeded(5);q.fillStyle="#4a94d2";q.fillRect(0,0,k,k);for(let i=0;i<34;i++){q.fillStyle=`rgba(210,240,255,${.12+R()*.3})`;q.fillRect(R()*k|0,R()*k|0,6+R()*20|0,2)}const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.NearestFilter;waterMat=new THREE.MeshLambertMaterial({map:t,color:0x9cc0ea,emissive:0x0c2c58,transparent:true,opacity:.7,depthWrite:false})}
  for(const[x,z,w]of PONDS){const q=new THREE.CircleGeometry(w+1.6,26);q.rotateX(-Math.PI/2);const u=q.attributes.uv,v=q.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,v.getX(i)/4,v.getZ(i)/4);const o=new THREE.Mesh(q,waterMat);o.position.set(x,WATER,z);world.add(o)}
- {const q=new THREE.CircleGeometry(36,48);q.rotateX(-Math.PI/2);const u=q.attributes.uv,v=q.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,v.getX(i)/5,v.getZ(i)/5);if(!mireMat){mireMat=waterMat.clone();mireMat.color.setHex(0x7ea84a);mireMat.emissive.setHex(0x1c3a14);mireMat.opacity=.78}const o=new THREE.Mesh(q,mireMat);o.position.set(ZONES.mire.x,WATER,ZONES.mire.z);world.add(o)}
+ {const q=new THREE.CircleGeometry(36,48);q.rotateX(-Math.PI/2);const u=q.attributes.uv,v=q.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,v.getX(i)/5,v.getZ(i)/5);if(!mireMat){mireMat=waterMat.clone();mireMat.color.setHex(0x66803e);mireMat.emissive.setHex(0x10301e);mireMat.opacity=.8}const o=new THREE.Mesh(q,mireMat);o.position.set(ZONES.mire.x,WATER,ZONES.mire.z);world.add(o)}
  ground(-1.35,1.35,-EDGE,-3,"slab",.012);ground(3,EDGE,-1.35,1.35,"slab",.012);plaza(0,0,4.6,.016);
  // a gate for each town. The east one is the same gate turned a quarter
  const gate=(X,Z,side,hue)=>{const b=(w,h,d,x,y,z,c,rz=0)=>side?bulk(d,h,w,X-z,y,Z+x,c,rz,0,0):bulk(w,h,d,X+x,y,Z+z,c,0,0,rz),g=(w,h,d,x,y,c)=>world.add(side?cube(d,h,w,X,y,Z+x,c,1):cube(w,h,d,X+x,y,Z,c,1));
   for(const k of[-1,1]){b(1.05,.4,1.05,k*2.05,.2,0,0x4d4870);for(let i=0;i<5;i++)b(.8-i*.02,.5,.8-i*.02,k*2.05,.62+i*.5,0,[0x5d5784,0x6f689a][i%2]);b(1.06,.22,1.06,k*2.05,3.05,0,0x8a84b0);g(.3,.4,.3,k*2.05,3.38,hue);b(.44,.1,.44,k*2.05,3.63,0,0x2b2539)}
   b(5.1,.42,.6,0,2.75,0,0x565080);b(4.4,.16,.7,0,3.02,0,0x7a74a0);b(.62,.62,.3,0,2.75,.25,hue,.785);b(.34,.34,.34,0,2.75,.28,0x2b2050,.785)};gate(0,WGATE.z,false,0xffc857);gate(EGATE.x,0,true,0xc77dff);pour();
  const l=new THREE.PointLight(0xffc98a,1.2,9);l.position.set(0,2.4,WGATE.z+1);world.add(l);fx.glow=l;const l2=new THREE.PointLight(0xd9b0ff,1.2,9);l2.position.set(EGATE.x-1,2.4,0);world.add(l2);
- const sites=[...Object.keys(ZONES).map(buildSite),...POSTS.map(buildPost)];for(const q of sites)world.add(q.g);
+ const sites=[...Object.keys(ZONES).map(buildSite),...POSTS.map(buildPost)];for(const q of sites)world.add(q.g);{const m=millSails();world.add(m);fx.spin.push({m,axis:"z",v:-.45})}
  return{sites,solids:[],bounds:[-EDGE,EDGE,-EDGE,EDGE],lanes:[[-1.6,1.6,-EDGE-2,-EDGE+2],[EDGE-2,EDGE+2,-1.6,1.6]]}}
 function squareGap(i,j,p){const x=i*SQ-EDGE,z=j*SQ-EDGE,dz=Math.max(z-p.z,0,p.z-z-SQ),south=z>p.z;return south&&dz>(lobby.wild?20:9*Math.max(1,zcur))&&!camFree?999:Math.hypot(Math.max(x-p.x,0,p.x-x-SQ),dz)}
 // build what has come into range, nearest first and one square a frame, and drop what is well out of it
@@ -2579,8 +2580,8 @@ function openMap(){endGather();for(const k in keys)keys[k]=false;const p=P.m.pos
 function closeMap(){$("bigmap").hidden=true}
 // ---- small animals ----
 // hares keep to themselves, and bolt when you come close
-function hare(){const g=new THREE.Group(),c=[0xb8a08a,0xd8d0c8,0x8a7a90][rand(3)];part(g,.2,.18,.32,0,.17,0,c);part(g,.16,.16,.17,0,.31,.17,c);for(const x of[-.045,.045])part(g,.05,.2,.05,x,.47,.13,c);part(g,.1,.1,.08,0,.2,-.19,0xfff6ea);for(const x of[-.082,.082])part(g,.01,.04,.04,x,.34,.2,0x1a1430,false);return g}
-function hareTick(dt){const w=lobby.wild,p=P.m.position,L=w.hares||(w.hares=[]);if(L.length<4&&(w.hareT=(w.hareT||0)-dt)<0){w.hareT=1.2;const a=Math.random()*6.28,d=13+Math.random()*6,x=p.x+Math.sin(a)*d,z=p.z+Math.cos(a)*d;if(Math.max(Math.abs(x),Math.abs(z))<EDGE-3&&!onRoad(x,z)&&pondAt(x,z)[0]>1.5&&!blocked(x,z,.3)){const m=hare();m.position.set(x,0,z);m.rotation.y=Math.random()*6;world.add(m);L.push({m,t:0,wait:Math.random()*2,hop:0})}}
+function hare(x,z){const zone=zoneAt(x,z)[0];if(zone&&zone!=="peak")return critter(zone);const g=new THREE.Group(),c=zone?0xf2f7ff:[0xb8a08a,0xd8d0c8,0x8a7a90][rand(3)];part(g,.2,.18,.32,0,.17,0,c);part(g,.16,.16,.17,0,.31,.17,c);for(const x of[-.045,.045])part(g,.05,.2,.05,x,.47,.13,c);part(g,.1,.1,.08,0,.2,-.19,0xfff6ea);for(const x of[-.082,.082])part(g,.01,.04,.04,x,.34,.2,0x1a1430,false);return g}
+function hareTick(dt){const w=lobby.wild,p=P.m.position,L=w.hares||(w.hares=[]);if(L.length<4&&(w.hareT=(w.hareT||0)-dt)<0){w.hareT=1.2;const a=Math.random()*6.28,d=13+Math.random()*6,x=p.x+Math.sin(a)*d,z=p.z+Math.cos(a)*d;if(Math.max(Math.abs(x),Math.abs(z))<EDGE-3&&!onRoad(x,z)&&pondAt(x,z)[0]>1.5&&!blocked(x,z,.3)){const m=hare(x,z);m.position.set(x,0,z);m.rotation.y=Math.random()*6;world.add(m);L.push({m,t:0,wait:Math.random()*2,hop:0})}}
  for(const h of L){const q=h.m.position,dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz),scared=d<3.6;if(d>27||h.stuck>12){world.remove(h.m);h.gone=true;continue}
   if(h.hop>0){h.hop-=dt;const k=Math.max(0,h.hop)/h.long,v=h.fast?6:2.2,x=q.x,z=q.z;const nx=x+Math.sin(h.m.rotation.y)*v*dt,nz=z+Math.cos(h.m.rotation.y)*v*dt;if(pondAt(nx,nz)[0]>.9&&!blocked(nx,nz,.18)){q.x=nx;q.z=nz;h.stuck=0}else{h.m.rotation.y+=1.1;h.stuck=(h.stuck||0)+1;h.hop=0}q.y=Math.sin(k*Math.PI)*(h.fast?.34:.18);h.m.rotation.x=(k-.5)*-.5}
   else{q.y=0;h.m.rotation.x=0;if((h.wait-=scared?dt*9:dt)<0){h.fast=scared;h.long=h.hop=scared?.26:.3;h.wait=scared?.02:Math.random()<.6?.12:1+Math.random()*3;h.m.rotation.y=scared?Math.atan2(dx,dz)+(Math.random()-.5)*.7:h.m.rotation.y+(Math.random()-.5)*1.5}}}
@@ -2597,7 +2598,7 @@ function wildTick(dt){const w=lobby.wild,p=P.m.position;if(!trip&&!fallen)zoneTi
  use=task?task.fish==="bite"?{text:"Reel in!",go:reel}:{text:"Stop",go:endGather}:cast?{text:"Fish",go:()=>startFish(cast)}:!best?null:!best.up?{off:true,text:clockText(Math.max(1,left))}:!canGather(best)?{off:true,text:SKILL[d.st]+" "+d.lv}:{text:d.verb,go:()=>gatherAt(best)};
  const b=$("use");b.hidden=!use;if(use){if(b.textContent!==use.text)b.textContent=use.text;b.disabled=!!use.off}b.classList.toggle("bite",!!task&&task.fish==="bite");
  // the name of whatever is in reach
- hareTick(dt);mapTick(dt);
+ hareTick(dt);skyTick(dt);puffTick(dt);mapTick(dt);
  const t=task?task.node||null:best,tag=w.tag;if(t!==w.named||t&&t.up!==w.namedUp){w.named=t;w.namedUp=t&&t.up;tag.hidden=!t;if(t){const f=FINDS[t.kind],ok=canGather(t);tag.firstChild.textContent=f.name;tag.lastChild.textContent=f.st?SKILL[f.st]+" "+f.lv:t.kind==="cache"?t.up?"Shut tight":"Empty for now":"Wild herb";tag.className=ok?"":"shut";tag.at.set(t.x,t.up?Math.min(2.3,t.h*t.k+.3):.8,t.z)}}tag.off=!t}
 
 // ---------- your homestead: one whole estate per player, opened up piece by piece with your Crafting level ----------
