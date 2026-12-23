@@ -6,7 +6,10 @@
 //   /world       joins the open world: the first copy of it that has space
 // and one plain request:
 //   POST /name   {name, own} takes a name for the character with that private key, letting go of its old one. An empty name only lets go
+//   POST /count  adds to the counts on the private stats page, which is at /stats (see stats.js)
 import { DurableObject } from "cloudflare:workers";
+import { stats } from "./stats.js";
+export { Stats } from "./stats.js";
 
 const PROTOCOL = 1, MAX_PLAYERS = 10, MAX_BYTES = 2000, MAX_PER_SECOND = 40, WORLDS = 20, EMPTY_FOR = 10 * 60 * 1000, SILENT_FOR = 20 * 1000;
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ"; // no I, L or O: easy to misread
@@ -34,6 +37,15 @@ export default {
       const ok = await env.NAMES.getByName("all").take(m.name, m.own, request.headers.get("CF-Connecting-IP") || "");
       return ok === null ? reply({ error: "slow down" }, 429) : reply({ ok });
     }
+    if (path === "/count") {
+      if (request.method !== "POST") return reply({ error: "post only" }, 405);
+      const text = await request.text();
+      let m = null;
+      if (text.length < 500) try { m = JSON.parse(text); } catch {}
+      const ok = await env.STATS.getByName("all").count(m, request.headers.get("CF-Connecting-IP") || "");
+      return ok === null ? reply({ error: "slow down" }, 429) : ok ? reply({ ok }) : reply({ error: "bad request" }, 400);
+    }
+    if (path === "/stats" || path.startsWith("/stats/")) return stats(request, env, path);
     const room = path.match(/^\/room\/([A-Z]{5})$/);
     if (!room && path !== "/host" && path !== "/world") return reply({ error: "not found" }, 404);
     if (request.headers.get("Upgrade") !== "websocket") return reply({ error: "websocket only" }, 426);
@@ -180,6 +192,7 @@ export class Room extends DurableObject {
       ws.serializeAttachment({ ...who, key: me ? me.key : key });
       if (!me) ws.send(JSON.stringify({ t: "in", id: who.id, code: this.ctx.id.name, all: this.others(ws).map(w => { const a = w.deserializeAttachment(); return { id: a.id, who: a.who }; }) }));
       this.tell(ws, { t: "hi", ...who });
+      if (!me) this.report();
     } else if (m.t === "p") ws.send('{"t":"p"}'); // lets the game notice a dead connection
     else if (m.t === "s" && me) this.tell(ws, { t: "s", id: me.id, s: m.s, n: m.n }); // n: when it was sent, by that player's clock
   }
@@ -194,7 +207,13 @@ export class Room extends DurableObject {
       this.tell(ws, { t: "bye", id: me.id });
     }
     try { ws.close(); } catch {}
+    if (me) this.report();
     if (!this.others(ws).length) await this.ctx.storage.setAlarm(Date.now() + EMPTY_FOR);
+  }
+
+  // tells the stats page how many are here. Never in the way of the game: if it fails, nothing happens
+  report() {
+    this.ctx.waitUntil((async () => { try { await this.env.STATS.getByName("all").room(this.ctx.id.name, this.others(null).length); } catch {} })());
   }
 
   // an empty room is cleared after ten minutes, so a dropped connection can come back
