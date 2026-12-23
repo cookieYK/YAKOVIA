@@ -428,7 +428,7 @@ function sculpt(to,rings,x,y,z,c,line=true){const m=part(to,.1,.1,.1,x,y,z,c,fal
 let kite=null;function kiteGeo(){if(kite)return kite;const mk=(k,d)=>{const s=new THREE.Shape(),w=.2*k,t=.2*k,b=-.29*k;s.moveTo(-w,t*.86);s.quadraticCurveTo(0,t*1.16,w,t*.86);s.bezierCurveTo(w*1.04,-.02,w*.72,-.18*k,0,b);s.bezierCurveTo(-w*.72,-.18*k,-w*1.04,-.02,-w,t*.86);const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:.014,bevelSize:.012,bevelSegments:2,curveSegments:8});geos.set("kite"+k,g);return g};return kite={rim:mk(1,.02),face:mk(.84,.03),line:mk(1.045,.02)}}
 // plate armor: chunky chamfered plates in two tones. Bronze and iron share the smithing, each with its own helm and trim.
 const PLATE={bronze:{A:0xb58c5c,K:0x5e4018,L:0xd9b07a,plume:0x6a2fd0},iron:{A:0x98a4bf,K:0x414b66,L:0xd0d9ea,plume:null}};
-function plateArmor(o,body,head,arms,legs,glow){
+function plateArmor(o,body,head,arms,legs,glow){const E=o.E||0;
  const plate=(to,w,h,d,x,y,z,c,r=.05,line=true)=>part(to,w,h,d,x,y,z,c,line,r);
  for(const set of["bronze","iron"]){const{A,K,L,plume}=PLATE[set],iron=set==="iron",dark=0x15111c;
   // every piece follows the same rule: one plate of the main metal, one thin dark edge
@@ -437,7 +437,7 @@ function plateArmor(o,body,head,arms,legs,glow){
    sculpt(body,[[.205,.512,.377],[.232,.51,.375]],0,0,0,K,false);sculpt(body,[[.56,.35,.3],[.585,.33,.28]],0,0,0,K,false);
    if(iron)plate(body,.035,.2,.02,0,.43,.187,K,.008,false);
    arms.forEach((a,i)=>{const k=i?1:-1;
-    sculpt(a,[[-.205,.13,.162],[-.15,.142,.176],[-.06,.14,.17]],k*.006,0,0,A);sculpt(a,[[-.212,.14,.172],[-.19,.141,.173]],k*.006,0,0,K,false);
+    sculpt(a,[[-.205-E,.13,.162],[-.15-E,.142,.176],[-.06,.14,.17]],k*.006,0,0,A);sculpt(a,[[-.212-E,.14,.172],[-.19-E,.141,.173]],k*.006,0,0,K,false);
     sculpt(a,[[-.095,.262,.315],[-.05,.282,.34],[.015,.274,.33],[.07,.215,.262],[.105,.11,.14]],k*.075,0,0,A);sculpt(a,[[-.106,.272,.326],[-.082,.276,.332]],k*.075,0,0,K,false)})}
   if(o.apants===set){
    sculpt(body,[[.13,.4,.29],[.19,.45,.325],[.25,.44,.32]],0,0,0,A);
@@ -453,7 +453,7 @@ function plateArmor(o,body,head,arms,legs,glow){
    const q2=new THREE.Color(q).multiplyScalar(1.45).getHex();
    F(.13,.07,.15,.63,-.05,iron?L:K);F(.13,.17,.17,.71,-.09,q,-.3);F(.165,.18,.2,.82,-.13,q2,-.05);F(.145,.13,.2,.915,-.065,q2,.5);F(.13,.2,.13,.72,-.21,q,.35);F(.11,.17,.11,.6,-.29,q,.5)}}
  // a full matching set carries a kite shield alongside a sword
- const s=PLATE[o.achest];if(s&&["ahat","apants","aboots"].every(k=>o[k]===o.achest)&&baseOf(o.weapon)==="sword"&&!o.skull){const g=joint(arms[0],-.235,-.19,.07);g.rotation.y=-Math.PI/2+.62;g.scale.setScalar(.98);
+ const s=PLATE[o.achest];if(s&&["ahat","apants","aboots"].every(k=>o[k]===o.achest)&&baseOf(o.weapon)==="sword"&&!o.skull){const g=joint(arms[0],-.235,-.19-E,.07);g.rotation.y=-Math.PI/2+.62;g.scale.setScalar(.98);
   const kg=kiteGeo(),add=(geo,c,z,m)=>{const q=part(g,.1,.1,.1,0,0,z,c,false);q.geometry=geo;if(m)q.material=ink;return q};add(kg.line,s.K,-.008,1);add(kg.rim,s.K,0);add(kg.face,s.A,.012);plate(g,.028,.36,.016,0,-.02,.062,s.K,.007,false);plate(g,.3,.028,.016,0,.05,.062,s.K,.007,false)}}
 // the same shapes laid out on their own, for icons and drops
 function gearModel(set,slot){const g=new THREE.Group(),o={hair:0x2a1e58,glow:0x5ff5e0,["a"+slot]:set},body=joint(g,0,0,0),head=joint(g,0,.56,.01),arms=[-1,1].map(k=>joint(g,k*.27,.53,0)),legs=[-.11,.11].map(x=>joint(g,x,.22,0));
@@ -471,11 +471,11 @@ function strip(line,w0,w1,steps=14){const c=new THREE.CatmullRomCurve3(line.map(
 const roundRect=(w,h,r,cy=0,n=5)=>{const p=[];for(const[sx,sy,a]of[[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]])for(let i=0;i<=n;i++){const t=(a+i/n)*Math.PI/2;p.push([+(sx*(w/2-r)+Math.cos(t)*r).toFixed(4),+(cy+sy*(h/2-r)+Math.sin(t)*r).toFixed(4)])}return p};
 // ---------- the ranger's leathers: one oiled hide, dark stitched edges, and a deep hood ----------
 const HIDE={A:0x94643a,K:0x47301f,thread:0xe0c090};
-function leatherGear(o,body,head,arms,legs,glow){const{A,K,thread:S}=HIDE;
+function leatherGear(o,body,head,arms,legs,glow){const E=o.E||0,{A,K,thread:S}=HIDE;
  if(o.achest==="leather"){
   sculpt(body,[[.175,.51,.38],[.24,.475,.35],[.325,.435,.32],[.41,.462,.335],[.485,.49,.355],[.54,.45,.33],[.575,.32,.27]],0,0,0,A);sculpt(body,[[.166,.522,.392],[.192,.52,.39]],0,0,0,K,false);sculpt(body,[[.312,.449,.334],[.348,.449,.334]],0,0,0,K,false);sculpt(body,[[.562,.34,.29],[.586,.32,.27]],0,0,0,K,false);
   for(const y of[.41,.455,.5])for(const k of[-1,1])part(body,.05,.011,.012,k*.014,y,.176,S,false).rotation.z=k*.55;
-  arms.forEach((a,i)=>{const k=i?1:-1;sculpt(a,[[-.205,.13,.16],[-.1,.138,.17],[-.03,.14,.17]],k*.004,0,0,A);sculpt(a,[[-.21,.142,.172],[-.187,.142,.172]],k*.004,0,0,K,false);sculpt(a,[[-.125,.14,.172],[-.108,.141,.173]],k*.004,0,0,K,false);
+  arms.forEach((a,i)=>{const k=i?1:-1;sculpt(a,[[-.205-E,.13,.16],[-.1-E/2,.138,.17],[-.03,.14,.17]],k*.004,0,0,A);sculpt(a,[[-.21-E,.142,.172],[-.187-E,.142,.172]],k*.004,0,0,K,false);sculpt(a,[[-.125-E/2,.14,.172],[-.108-E/2,.141,.173]],k*.004,0,0,K,false);
    sculpt(a,[[-.062,.196,.24],[-.01,.202,.25],[.045,.165,.205],[.074,.08,.1]],k*.03,0,0,A);sculpt(a,[[-.07,.205,.249],[-.05,.207,.252]],k*.03,0,0,K,false)});
   const q=joint(body,.1,.46,-.225);q.rotation.z=-.45;sculpt(q,[[-.18,.1,.09],[-.1,.125,.11],[.14,.145,.125]],0,0,0,A);sculpt(q,[[.12,.156,.136],[.15,.156,.136]],0,0,0,K,false);for(const x of[-.04,0,.04]){part(q,.018,.14,.018,x,.21,0,S,false);part(q,.04,.07,.012,x,.29,0,glow,false)}}
  if(o.apants==="leather"){sculpt(body,[[.13,.4,.29],[.19,.445,.32],[.25,.435,.315]],0,0,0,A);sculpt(body,[[.228,.452,.332],[.258,.45,.33]],0,0,0,K,false);
@@ -555,26 +555,28 @@ function settleArms(u){if(!u.posed)return;u.posed=false;u.arms.forEach((a,i)=>{a
 function levelWeapon(u){settleArms(u);const a=u.arms[1],w=u.weapon;a.rotation.y=0;a.position.y=.53;a.position.z=0;
  if(w&&!(u.out>0)){stow(u);return}
  // a staff is planted a little out and forward, leaning away so the orb clears the head and hat
- if(u.kind==="staff"&&w){if(!u.act){a.rotation.x=-.5;a.rotation.z=.2}w.position.set(.045,-.19,.09);w.quaternion.copy(a.quaternion).invert().multiply(STAFF_TILT());return}
+ if(u.kind==="staff"&&w){if(!u.act){a.rotation.x=-.5;a.rotation.z=.2}w.position.set(.045,-.19-u.E,.09);w.quaternion.copy(a.quaternion).invert().multiply(STAFF_TILT());return}
  if(w)hold(u,a.rotation.x<-1.2)}
 // up and outward, so the overhead camera sees the whole blade instead of looking down its point
 function swordRest(q){const z=new THREE.Vector3(.68,.72,-.12).normalize(),y=new THREE.Vector3(0,.5,.87);y.addScaledVector(z,-y.dot(z)).normalize();return q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z),y,z))}
 function hold(u,aim){const a=u.arms[1],w=u.weapon;
- const rest=(q,ease)=>{if(!u.act){a.rotation.x=-.5;a.rotation.z=.2}w.position.set(.045,-.19,.09);const to=a.quaternion.clone().invert().multiply(q);if(ease&&u.held)w.quaternion.slerp(to,.4);else w.quaternion.copy(to);u.held=true};
+ const rest=(q,ease)=>{if(!u.act){a.rotation.x=-.5;a.rotation.z=.2}w.position.set(.045,-.19-u.E,.09);const to=a.quaternion.clone().invert().multiply(q);if(ease&&u.held)w.quaternion.slerp(to,.4);else w.quaternion.copy(to);u.held=true};
  if(u.kind==="sword")rest(SWORD_UP(),true);
  else if(u.kind==="bow"){w.userData.arrow.visible=aim;w.userData.pull(0);
-  if(aim){w.position.set(-.06,-.34,.0);w.rotation.set(-a.rotation.x,0,-1.3)}else rest(BOW_SIDE())} // drawn nearly flat so the camera sees the whole curve
+  if(aim){w.position.set(-.06,-.34-u.E,.0);w.rotation.set(-a.rotation.x,0,-1.3)}else rest(BOW_SIDE())} // drawn nearly flat so the camera sees the whole curve
  else if(u.kind==="crossbow"){ // carried nose down and turned out, shouldered forward to fire
-  if(aim){w.position.set(-.07,-.21,.07);w.rotation.set(-a.rotation.x,0,0)}else{w.position.set(.09,-.2,.1);w.rotation.set(.65-a.rotation.x*.5,.55,0)}}
- else{w.position.set(.01,-.19,.07);w.rotation.set(-a.rotation.x,0,0)}}
+  if(aim){w.position.set(-.07,-.21-u.E,.07);w.rotation.set(-a.rotation.x,0,0)}else{w.position.set(.09,-.2-u.E,.1);w.rotation.set(.65-a.rotation.x*.5,.55,0)}}
+ else{w.position.set(.01,-.19-u.E,.07);w.rotation.set(-a.rotation.x,0,0)}}
 const WORN={bronze:1,iron:1,leather:1,wizard:1};
-function makeHuman(o){const g=new THREE.Group(),shade=(c,k)=>new THREE.Color(c).multiplyScalar(k).getHex(),{skin,hair,shirt,pants,shoe,glow}=o,hat=o.ahat&&o.ahat!=="none",style=hat?"short":o.style;
+// how much longer the forearm is than a robe's, whose wide sleeve already reaches the hand. Big folk with stretched arms opt out
+const FOREARM=.06;
+function makeHuman(o){const E=o.E=o.stubby||o.achest==="wizard"?0:FOREARM,g=new THREE.Group(),shade=(c,k)=>new THREE.Color(c).multiplyScalar(k).getHex(),{skin,hair,shirt,pants,shoe,glow}=o,hat=o.ahat&&o.ahat!=="none",style=hat?"short":o.style;
  const legs=[-.11,.11].map(x=>{const j=joint(g,x,.22,0);j.rotation.order="YXZ";WORN[o.apants]?part(j,.14,.17,.16,0,-.08,0,pants):part(j,.17,.17,.2,0,-.08,0,pants);if(!o.aboots||o.aboots==="none"){part(j,.18,.08,.24,0,-.185,.02,shoe);part(j,.182,.02,.242,0,-.214,.02,0xf4f1ea,false)}return j});
  const body=joint(g,0,0,0);WORN[o.achest]?part(body,.34,.3,.2,0,.385,0,shirt):part(body,.42,.33,.28,0,.385,0,shirt);
  if(WORN[o.achest]||WORN[o.apants])part(body,.36,.06,.24,0,.24,0,shade(pants,.7),false);else{part(body,.425,.055,.285,0,.245,0,shade(pants,.7),false);part(body,.07,.045,.012,0,.245,.145,0xffc857,false)}
  part(body,.16,.05,.012,0,.53,.142,skin,false);part(body,.022,.2,.012,0,.4,.142,shade(shirt,.7),false);
  if(!WORN[o.achest]){part(body,.11,.08,.012,-.11,.36,.142,shade(shirt,.82),false);part(body,.11,.08,.012,.11,.36,.142,shade(shirt,.82),false);}
- const arms=[-1,1].map(k=>{const j=joint(g,k*.27,.53,0);part(j,.11,.14,.16,0,-.06,0,shirt);part(j,.1,.11,.14,0,-.185,0,skin);return j});
+ const arms=[-1,1].map(k=>{const j=joint(g,k*.27,.53,0);part(j,.11,.14+E,.16,0,-.06-E/2,0,shirt);part(j,.1,.11,.14,0,-.185-E,0,skin);return j});
  const head=joint(g,0,.56,.01);
  PLATE[o.ahat]?part(head,.4,.38,.34,0,.22,0,skin):part(head,.5,.42,.4,0,.22,0,skin);
  const eyes=[-.12,.12].map(x=>{const j=joint(head,x,.2,.205);part(j,.08,.1,.014,0,0,0,0x17121f,false);j.add(cube(.05,.062,.012,0,-.008,.008,o.eye||glow,1),cube(.022,.026,.012,.016,.024,.012,0xffffff,1));return j});
@@ -594,12 +596,12 @@ function makeHuman(o){const g=new THREE.Group(),shade=(c,k)=>new THREE.Color(c).
  if(o.acc==="cape"){const c=shade(glow,.42);const f=joint(body,0,.53,-.2);part(f,.46,.44,.035,0,-.22,-.01,c);part(f,.465,.035,.045,0,-.42,-.01,glow,false);f.stiff=1;flaps.push(f)}
  if(o.acc==="crown"){part(head,.42,.07,.36,0,.535,0,0xffc857);for(const x of[-.17,0,.17])part(head,.07,.11,.07,x,.615,.14,0xffc857),part(head,.07,.11,.07,x,.615,-.14,0xffc857);part(head,.05,.05,.02,0,.535,.186,glow,false)}
  if(o.acc==="horns")for(const k of[-1,1]){part(head,.11,.13,.11,k*.22,.54,.02,0x3a2a3c).rotation.z=-k*.45;part(head,.07,.14,.07,k*.3,.66,.02,0xe9d2a8).rotation.z=-k*.2}
- plateArmor(o,body,head,arms,legs,glow);leatherGear(o,body,head,arms,legs,glow);wizardGear(o,body,head,arms,legs,glow);if(PLATE[o.ahat])eyes.forEach(e=>e.position.z=.312);
- const weapon=makeWeapon(o.weapon,glow);let grip=null;const motes=[];if(weapon){arms[1].add(weapon);for(let i=0;i<Math.floor((o.rank||0)/3)*2;i++){const c=o.weapon==="sword3"?0xc77dff:SPELLS[o.weapon].hue,q=gem3(c,.026,.026,.05);weapon.add(q);motes.push(q)}const arm=baseOf(o.weapon);if(arm==="sword")weapon.scale.setScalar(1.22);if(arm!=="crossbow")grip=part(arms[1],.1,.055,.045,.035,-.19,arm==="bow"?.14:.125,skin)}
+ plateArmor(o,body,head,arms,legs,glow);leatherGear(o,body,head,arms,legs,glow);wizardGear(o,body,head,arms,legs,glow);if(PLATE[o.ahat])eyes.forEach(e=>{e.position.z=.312;e.position.y=.224;e.children[0].visible=false});
+ const weapon=makeWeapon(o.weapon,glow);let grip=null;const motes=[];if(weapon){weapon.position.y-=E;arms[1].add(weapon);for(let i=0;i<Math.floor((o.rank||0)/3)*2;i++){const c=o.weapon==="sword3"?0xc77dff:SPELLS[o.weapon].hue,q=gem3(c,.026,.026,.05);weapon.add(q);motes.push(q)}const arm=baseOf(o.weapon);if(arm==="sword")weapon.scale.setScalar(1.22);if(arm!=="crossbow")grip=part(arms[1],.1,.055,.045,.035,-.19-E,arm==="bow"?.14:.125,skin)}
  const rig=new THREE.Group();[...g.children].forEach(c=>rig.add(c));g.add(rig);
  if(weapon){if(grip)grip.visible=false;stow({weapon,kind:baseOf(o.weapon),body,grip})}
  const shade_=contact();g.add(shade_);
- g.userData={shade:shade_,weapon,grip,brows,mouth,flaps,out:0,kind:baseOf(o.weapon),armId:o.weapon,motes,rig,legs,arms,head,body,eyes,tail,wisp,t:Math.random()*5};return g}
+ g.userData={E,shade:shade_,weapon,grip,brows,mouth,flaps,out:0,kind:baseOf(o.weapon),armId:o.weapon,motes,rig,legs,arms,head,body,eyes,tail,wisp,t:Math.random()*5};return g}
 const EMOTES={hop:.9,wave:1.8,wiggle:1.8,dance:3.2,spin:1};
 const emote=(a,name)=>{const u=a.userData;u.act=name;u.at=0};
 // Poses are targets; joints ease toward them so nothing snaps.
@@ -860,7 +862,7 @@ function cryptDecor(r,add){const R=seeded((r.x*53+r.y*97+4001)%2147483646+1),box
  for(let i=0;i<5;i++){const x=(R()*2-1)*4.6,z=(R()*2-1)*4.6;if(Math.abs(x)<1.4||Math.abs(z)<1.4||inStairs(r,x,z))continue;const b=box(.26,.05,.06,x,.03,z,0xd9d0bd);b.rotation.y=R()*3;box(.07,.07,.07,x+Math.cos(b.rotation.y)*.13,.04,z-Math.sin(b.rotation.y)*.13,0xd9d0bd)}}
 // skeletons and their Warden
 function skeleton(o){const bone=0xe8e2d2,m=makeHuman({skin:bone,hair:bone,shirt:0x2b2540,pants:0x2b2540,shoe:bone,style:"none",glow:0xc77dff,eye:0xc77dff,skull:true,...o}),u=m.userData;for(const b of u.brows)b.visible=false;for(const x of[-.12,.12])part(u.head,.15,.16,.012,x,.2,.2,0x1b1430,false);part(u.head,.05,.05,.02,0,.12,.215,0x1b1430,false);for(const x of[-.09,-.03,.03,.09])part(u.head,.035,.05,.014,x,.045,.204,0x1b1430,false);u.mouth.visible=false;for(const y of[.32,.39,.46]){part(u.body,.32,.03,.014,0,y,.146,bone,false)}part(u.body,.04,.22,.018,0,.39,.148,bone,false);for(const l of u.legs)part(l,.08,.13,.02,0,-.08,.1,bone,false);u.mouth.scale.x=1.6;return m}
-function warden(){const m=makeHuman({skin:0x1b1430,hair:0x1b1430,shirt:0x3a2f5c,pants:0x241c3e,shoe:0x4c5670,style:"hood",glow:0xc77dff,eye:0xe9b8ff,acc:"horns",weapon:"sword3"}),u=m.userData,I=0x8d99b3,D=0x4c5670;
+function warden(){const m=makeHuman({stubby:1,skin:0x1b1430,hair:0x1b1430,shirt:0x3a2f5c,pants:0x241c3e,shoe:0x4c5670,style:"hood",glow:0xc77dff,eye:0xe9b8ff,acc:"horns",weapon:"sword3"}),u=m.userData,I=0x8d99b3,D=0x4c5670;
  u.head.scale.setScalar(1.25);u.arms.forEach((a,i)=>{const k=i?1:-1;part(a,.24,.11,.27,k*.03,.03,0,I);part(a,.07,.14,.07,k*.08,.13,0,D);part(a,.13,.1,.17,0,-.17,0,D);a.scale.set(1.8,1.7,1.7)});
  part(u.body,.5,.09,.36,0,.52,0,D);part(u.body,.12,.12,.03,0,.42,.16,0xe9b8ff,false);part(u.body,.2,.2,.02,0,.42,.15,D);part(u.body,.46,.05,.32,0,.25,0,I);for(const k of[-1,1])part(u.body,.03,.2,.02,k*.14,.4,.15,I,false);
  u.eyes.forEach(e=>e.scale.x=1.35);u.mouth.visible=false;return m}
@@ -912,7 +914,7 @@ function shoot(x,z,dx,dz,mine,dmg,kind,id){let m;if(!mine&&told("b",x,z,dx,dz,ki
 function spark(x,z,c,r){for(let i=0;i<10;i++){const a=i/10*Math.PI*2,m=cube(.11,.14,.14,x,.45,z,c,1);world.add(m);fxs.push({m,vx:Math.sin(a)*r*4,vz:Math.cos(a)*r*4,life:.25})}}
 function strike(f,dmg,kx,kz,style,mine){if(ghost)return;const e=style?edge(style,f.style):1;dmg*=e;if(f.type==="boss"&&f.stun>0)dmg*=1.5;share("h",cur.i,f.id,dmg,kx,kz);if(mine&&f.hp>0)gainXp(style,Math.min(dmg,f.hp)*4);f.hp-=dmg;f.flash=.14;popNumber(f.m.position,Math.round(dmg*10),e>1||dmg>=4.5,e>1?"strong":e<1?"weak":"");const k=f.type==="boss"?.02:.14;move(f.m,kx*k,kz*k,f.r)}
 // ---------- bosses: every attack is announced on the floor first, then leaves an opening ----------
-function fella(scale,skin=0x7fa86c,shirt=0x5a2e48){const m=makeHuman({skin,hair:0x231c2c,shirt,pants:0x2b2638,shoe:0x17121f,style:"mohawk",glow:0xffc857}),u=m.userData;u.head.scale.setScalar(1.3);u.arms.forEach(a=>a.scale.set(1.9,1.65,1.8));u.wisp.visible=false;m.scale.setScalar(scale);return m}
+function fella(scale,skin=0x7fa86c,shirt=0x5a2e48){const m=makeHuman({stubby:1,skin,hair:0x231c2c,shirt,pants:0x2b2638,shoe:0x17121f,style:"mohawk",glow:0xffc857}),u=m.userData;u.head.scale.setScalar(1.3);u.arms.forEach(a=>a.scale.set(1.9,1.65,1.8));u.wisp.visible=false;m.scale.setScalar(scale);return m}
 // rings that roll out across the floor: jump over them or roll through
 let rings=[];const INSIDE=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,z])=>new THREE.Plane(new THREE.Vector3(x,0,z),5.5)); // floor effects stop at the walls
 function ringOut(x,z,v=5.2,col=0xffb35a){if(told("r",x,z,v,col))return;const g=new THREE.Group(),glow=(a,b,o)=>new THREE.Mesh(new THREE.RingGeometry(a,b,64),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,clippingPlanes:INSIDE}));
@@ -1183,8 +1185,8 @@ function swordPose(u,move,k){const[yaw,pitch,reach,twist,lean,lift]=sample(SWING
  r.rotation.set(lean,tw,0);r.position.y=Math.max(0,lift);const sq=lift<0?1+lift*.8:1;r.scale.set(1+(1-sq)*.5,sq,1+(1-sq)*.5);
  // the hand travels a circle around the chest and the blade leads it
  handV.set(Math.sin(y*.7)*reach+.07,.42+Math.sin(p)*reach*.9,Math.cos(y*.7)*reach+.03);
- dirV.set(.27,.53,0);dirV.subVectors(handV,dirV).normalize();arm.quaternion.setFromUnitVectors(DOWN,dirV);arm.position.copy(handV).addScaledVector(dirV,-.19);
- if(w){w.position.set(0,-.19,0);bladeQ.setFromEuler(eul.set(-p,y,0,"YXZ"));w.quaternion.copy(arm.quaternion).invert().multiply(bladeQ)}
+ dirV.set(.27,.53,0);dirV.subVectors(handV,dirV).normalize();arm.quaternion.setFromUnitVectors(DOWN,dirV);arm.position.copy(handV).addScaledVector(dirV,-.19-u.E);
+ if(w){w.position.set(0,-.19-u.E,0);bladeQ.setFromEuler(eul.set(-p,y,0,"YXZ"));w.quaternion.copy(arm.quaternion).invert().multiply(bladeQ)}
  u.arms[0].rotation.set(-.5-lift*1.2+Math.max(0,lean)*1.4+tw*1.2,0,-.35-Math.abs(tw)*.95);u.head.rotation.set(-lean*.5,-tw*.75,0);
  const stance=Math.min(1,Math.abs(tw)*1.2+Math.abs(lean)*1.5);u.legs[0].rotation.x=lift>.2?-.9:-.55*stance;u.legs[1].rotation.x=lift>.2?-.4:.5*stance;embody(u,move,k)}
 // the trail is drawn from where the blade really is, sampled between frames so fast swings stay smooth
@@ -1237,7 +1239,7 @@ function bowPose(u,move,k){const w=u.weapon,[pull,bow]=u.arms,rig=u.rig;if(!w)re
  if(loosed){const kick=Math.exp(-after*5);grip.copy(nockAt).addScaledVector(dir,mix(.5,.2,rest)).add(new THREE.Vector3(0,kick*.03,kick*.03))}
  const tip=loosed?.32*Math.sin(Math.min(1,after*2.2)*Math.PI)*(1-rest):0; // the bow rocks forward in the hand after the shot
  const aimQ=face.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-raise+tip,0,roll)));
- const reach=(a,from,to)=>{const d=to.clone().sub(from),n=d.length()||.01,long=Math.max(.85,Math.min(2,n/.2));d.divideScalar(n);a.quaternion.setFromUnitVectors(ARM_DOWN,d);a.position.copy(to).addScaledVector(d,-long*.2);a.scale.set(1,long,1)};
+ const reach=(a,from,to)=>{const d=to.clone().sub(from),n=d.length()||.01,long=Math.max(.85,Math.min(2,n/(.2+u.E)));d.divideScalar(n);a.quaternion.setFromUnitVectors(ARM_DOWN,d);a.position.copy(to).addScaledVector(d,-long*(.2+u.E));a.scale.set(1,long,1)};
  const hand=into(grip.clone());reach(bow,new THREE.Vector3(.27,.53,0),hand);
  if(w.parent!==bow.parent)bow.parent.add(w);w.position.copy(hand);w.quaternion.copy(aimQ);w.scale.y=1-.07*draw;
  const hum=loosed?Math.exp(-after*9)*Math.sin(after*70)*.25:0;w.userData.pull(draw*2.35+hum);w.userData.arrow.visible=!loosed||rest>.55;
@@ -2065,10 +2067,10 @@ function gatherAt(n){const w=lobby.wild,d=FINDS[n.kind],u=P.m.userData,p=P.m.pos
  if(n.left===undefined)n.left=d.n[0]+rand(d.n[1]-d.n[0]+1);P.roll=0;P.m.rotation.y=Math.atan2(n.x-p.x,n.z-p.z);u.act=null;u.out=0;
  // the thing you are working on comes out of its square so that it can shake and fall
  n.held=true;drawFinds(n.q);const g=new THREE.Group();g.position.set(n.x,0,n.z);const inner=new THREE.Group();inner.position.set(-SQ/2,0,-SQ/2);g.add(inner);pourInto(inner,()=>drawFind(n,n.x-SQ/2,n.z-SQ/2));world.add(g);
- let tool=null;if(d.st){tool=makeTool(d.st);u.arms[1].add(tool)}task={wild:true,t:0,node:n,g,tool,hit:0,dry:0,shake:0};thud(300,.08,.15)}
+ let tool=null;if(d.st){tool=makeTool(d.st,u.E);u.arms[1].add(tool)}task={wild:true,t:0,node:n,g,tool,hit:0,dry:0,shake:0};thud(300,.08,.15)}
 const restHands=u=>{u.rig.rotation.set(0,0,0);u.arms.forEach((a,i)=>{a.position.set(i?.27:-.27,.53,0);a.rotation.set(-.4,0,i?.1:-.1)})};
 function endGather(){const k=task;if(!k||!k.wild)return;task=null;const n=k.node,u=P.m.userData;if(k.tool&&k.tool.parent)k.tool.parent.remove(k.tool);restHands(u);n.held=false;if(k.g){world.remove(k.g);empty(k.g.children[0])}if(lobby&&lobby.wild&&lobby.wild.squares.get(n.q.i+","+n.q.j)===n.q)drawFinds(n.q)}
-function makeTool(st){const t=new THREE.Group(),b=(w,h,d,x,y,z,c,l)=>part(t,w,h,d,x,y,z,c,l);t.position.set(.01,-.2,.05);t.rotation.x=.45;b(.06,.06,.86,0,0,.3,0x8a5a33);b(.075,.075,.14,0,0,-.04,0x3a2a22);
+function makeTool(st,E=0){const t=new THREE.Group(),b=(w,h,d,x,y,z,c,l)=>part(t,w,h,d,x,y,z,c,l);t.position.set(.01,-.2-E,.05);t.rotation.x=.45;b(.06,.06,.86,0,0,.3,0x8a5a33);b(.075,.075,.14,0,0,-.04,0x3a2a22);
  if(st==="wood"){b(.075,.14,.17,0,0,.64,0x59627a);b(.05,.24,.2,0,-.17,.64,0xaab4c8);b(.03,.07,.26,0,-.31,.64,0xe6eeff,false);b(.07,.08,.12,0,.1,.64,0x59627a)}
  else{b(.09,.16,.14,0,0,.66,0x59627a);b(.065,.3,.09,0,-.2,.63,0xaab4c8).rotation.x=.22;b(.065,.3,.09,0,.2,.63,0xaab4c8).rotation.x=-.22;b(.04,.1,.05,0,-.38,.585,0xe6eeff,false);b(.04,.1,.05,0,.38,.585,0xe6eeff,false)}t.scale.setScalar(1.15);return t}
 // chips share one box, so an hour of chopping costs no memory
@@ -2079,9 +2081,9 @@ const BEAT=.62;
 const CHOP=[key(0,[74,26,.36,0,.06,0]),key(.42,[116,56,.31,42,-.08,0],"s"),key(.54,[122,62,.3,47,-.11,0],"l"),key(.74,[50,20,.45,-15,.16,-.05],"i"),key(.86,[51,20,.45,-13,.15,-.04],"l"),key(1,[74,26,.36,0,.06,0],"s")];
 function chopPose(u,tool,s){const[yaw,pitch,reach,twist,lean,lift]=sample(CHOP,s),D=Math.PI/180,y=yaw*D,p=pitch*D,tw=twist*D,arm=u.arms[1],off=u.arms[0],r=u.rig;
  r.rotation.set(lean,tw,0);r.position.y=lift;
- handV.set(Math.sin(y*.7)*reach+.05,.42+Math.sin(p)*reach*.9,Math.cos(y*.7)*reach+.03);dirV.set(.27,.53,0);dirV.subVectors(handV,dirV).normalize();arm.quaternion.setFromUnitVectors(DOWN,dirV);arm.position.copy(handV).addScaledVector(dirV,-.19);
+ handV.set(Math.sin(y*.7)*reach+.05,.42+Math.sin(p)*reach*.9,Math.cos(y*.7)*reach+.03);dirV.set(.27,.53,0);dirV.subVectors(handV,dirV).normalize();arm.quaternion.setFromUnitVectors(DOWN,dirV);arm.position.copy(handV).addScaledVector(dirV,-.19-u.E);
  // rolled so that the edge, not the flat, leads the cut
- tool.position.set(0,-.19,0);bladeQ.setFromEuler(eul.set(-p,y,-1.3,"YXZ"));tool.quaternion.copy(arm.quaternion).invert().multiply(bladeQ);
+ tool.position.set(0,-.19-u.E,0);bladeQ.setFromEuler(eul.set(-p,y,-1.3,"YXZ"));tool.quaternion.copy(arm.quaternion).invert().multiply(bladeQ);
  // the other hand reaches across for the end of the handle
  dirV.set(-.24,.5,.02);handV.sub(dirV).normalize();off.quaternion.setFromUnitVectors(DOWN,handV);off.position.set(-.24,.5,.02).addScaledVector(handV,.05);
  u.head.rotation.set(-lean*.4,-tw*.8,0);u.legs[0].rotation.x=-.34;u.legs[1].rotation.x=.34}
@@ -2491,7 +2493,7 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
- ["0.3.1","Play dungeons together. Go in with friends and you share the same rooms, enemies and boss. Everyone gets their own loot.","The dungeon waits for your friends before it starts, and they get a message to join. You can also start alone.","Other players move more smoothly, with less delay.","A second town, Gravemoor. Walk into towns with no loading, and go inside buildings.","Jump over or onto low things such as stumps, rocks and fences.","Climb the ladder at the start of a dungeon to leave. You don't keep what you found on that run.","When you fall in a dungeon you drop into the wilds with your gear.","Your character faces where the camera looks, and walking looks better.","Choose keyboard and mouse, touch or controller in Settings.","Each player name can only be used by one player."],
+ ["0.3.1","Play dungeons together. Go in with friends and you share the same rooms, enemies and boss. Everyone gets their own loot.","The dungeon waits for your friends before it starts, and they get a message to join. You can also start alone.","Other players move more smoothly, with less delay.","A second town, Gravemoor. Walk into towns with no loading, and go inside buildings.","Jump over or onto low things such as stumps, rocks and fences.","Climb the ladder at the start of a dungeon to leave. You don't keep what you found on that run.","When you fall in a dungeon you drop into the wilds with your gear.","Your character faces where the camera looks, and walking looks better.","Choose keyboard and mouse, touch or controller in Settings.","Each player name can only be used by one player.","Longer arms, and eyes that sit higher in the bronze and iron helmets."],
  ["0.3.0","Play online. Meet other players in the open world, or host a private world and share its 5-letter code with friends. Solo still works without internet.","The retreat is now a town, twice the size, with a shop, vault, workshop, tavern and houses.","The dungeons moved into a castle at the north end of town. Each has its own tower.","The wilds are twice the size.","New characters fall from the sky into the wilds, then get a quick guide to the controls.","Change any key or controller button in Settings, under Controls.","Camera control in Settings: keep it locked, or turn it with the right stick or the right side of the screen.","New skills page. Every skill now stops at level 40.","New axe swing, and punches run their full combo even when they miss.","Fixed: wood chips and dust froze in the air outside dungeons."],
  ["0.2.6","New area: the wilds. Take the south road out of the retreat.","New skills: Woodcutting and Mining. Tap a tree or rock, or press the button beside it. They grow back.","New finds: amber and crystal, which the merchant buys.","Added View distance to Settings. Lower it if the wilds run slowly.","The book's tabs are now down its right side.","Touch buttons hide while you use a controller.","Yakovia now has a Windows version."],
  ["0.2.4","Added these patch notes to the title screen.","Fixed the touch controls flashing up while the game loads."],
@@ -2809,7 +2811,7 @@ function showPeer(q,ox,oz,dt,tags,c,W,H){
   const on=b===a&&(a.act===1||a.act===2)&&now>a.at?Math.min(.13,(now-a.at)/1000):0;let X=a.x+(b.x-a.x)*k+q.vx*on,Z=a.z+(b.z-a.z)*k+q.vz*on;if(q.on&&!on&&q.px!==undefined){q.ex=q.px-X;q.ez=q.pz-Z}q.on=on;const fade=Math.exp(-dt*13);q.ex*=fade;q.ez*=fade;X+=q.ex;Z+=q.ez;q.px=X;q.pz=Z;
   m.visible=true;m.position.set(X-ox,a.y+(b.y-a.y)*k,Z-oz);m.rotation.y=a.r+turn*k;const y=m.position.y,act=(k>0?b:a).act;
   const still=Math.abs(b.y-a.y)<.004;if(act===6||still){if(u.air)u.land=.2;u.air=false}else if(y>.03){u.air=true;u.rise=dt?Math.max(-1,Math.min(1,(y-oldY)/dt/HOP)):0}else if(u.air){u.air=false;u.land=.2}u.shade.position.y=still&&act!==6?.012:.012-y;u.shade.scale.setScalar(still?1:1-Math.min(.5,Math.max(0,y)*.5));
-  if(act!==q.act){if(q.act>2)restHands(u);if(q.tool){u.arms[1].remove(q.tool);q.tool=null}q.t=0;q.act=act;if(act===2)q.roll=ROLL;if(act===3||act===4){q.tool=makeTool(act===3?"wood":"mine");u.arms[1].add(q.tool)}}
+  if(act!==q.act){if(q.act>2)restHands(u);if(q.tool){u.arms[1].remove(q.tool);q.tool=null}q.t=0;q.act=act;if(act===2)q.roll=ROLL;if(act===3||act===4){q.tool=makeTool(act===3?"wood":"mine",u.E);u.arms[1].add(q.tool)}}
   animate(m,dt,act===1,act===6,"walk");q.t+=dt;if(q.swing>0&&act!==2){q.swing-=dt;const kind=u.kind||"fists";pose(m,kind,q.swing);liven(m,kind,q.swing,dt,act===1,u.go||0)}if(q.fake&&q.fake.spin>0){q.fake.spin-=dt;m.rotation.y+=q.fake.spin*24}
   if(q.roll>0){q.roll-=dt;if(q.roll>0)rollPose(m,1-q.roll/ROLL);else{const r=u.rig;r.rotation.set(0,0,0);r.position.set(0,0,0);r.scale.set(1,1,1)}}else if(act===3)chopPose(u,q.tool,(q.t%BEAT)/BEAT);else if(act===4)minePose(u,(q.t%BEAT)/BEAT);else if(act===5)pickPose(u,q.t);
   const v=m.position.clone();v.y+=1.58;v.project(c);const x=(v.x+1)/2*W,h=(1-v.y)/2*H;q.tag.hidden=!tags||v.z>1||x<-60||x>W+60||h<20||h>H+40;q.tag.style.left=x+"px";q.tag.style.top=h+"px"}
