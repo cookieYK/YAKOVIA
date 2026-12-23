@@ -1,11 +1,13 @@
 // Yakovia rooms: passes messages between the players in a room. It keeps no accounts and no saves,
-// only which names are taken, so no two players share one.
+// only which names are taken, so no two players share one, and who is friends with whom.
 // Every way in is a WebSocket:
 //   /host        makes a private room; its code comes back in the "in" message
 //   /room/ABCDE  joins that private room
 //   /world       joins the open world: the first copy of it that has space
-// and one plain request:
+//   /world/3     joins that copy of it, to be with a friend who is there
+// and a few plain requests:
 //   POST /name   {name, own} takes a name for the character with that private key, letting go of its old one. An empty name only lets go
+//   POST /friends {own, name, at, act, to} says where that character is and gives back their friends and requests (see Names)
 //   POST /count  adds to the counts on the private stats page, which is at /stats (see stats.js)
 import { DurableObject } from "cloudflare:workers";
 import { stats } from "./stats.js";
@@ -18,6 +20,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
 // names are the same if only capitals and spaces differ. "Adventurer" is what players without a name are called
 const tidy = v => [...(typeof v === "string" ? v.slice(0, 100).replace(/[\p{C}\p{Zl}\p{Zp}\p{M}]/gu, "").trim() : "")].slice(0, 14).join("");
 const nameKey = v => tidy(v).normalize("NFKC").toLowerCase().replace(/\s/g, "");
+const PLACE = /^([A-Z]{5}|world-[1-9]\d?|solo)$/, AWAY_AFTER = 80 * 1000, MOST_FRIENDS = 50, ASKS_PER_MINUTE = 20, LOOKS_PER_MINUTE = 240;
 const NOBODY = "adventurer", OWN = /^[a-f0-9]{32}$/, NAMES_PER_MINUTE = 40;
 
 const newCode = () => [...crypto.getRandomValues(new Uint32Array(5))].map(n => LETTERS[n % LETTERS.length]).join("");
@@ -37,6 +40,15 @@ export default {
       const ok = await env.NAMES.getByName("all").take(m.name, m.own, request.headers.get("CF-Connecting-IP") || "");
       return ok === null ? reply({ error: "slow down" }, 429) : reply({ ok });
     }
+    if (path === "/friends") {
+      if (request.method !== "POST") return reply({ error: "post only" }, 405);
+      const text = await request.text();
+      let m = null;
+      if (text.length < 500) try { m = JSON.parse(text); } catch {}
+      if (!m || typeof m.own !== "string" || !OWN.test(m.own)) return reply({ error: "bad request" }, 400);
+      const got = await env.NAMES.getByName("all").friends({ own: m.own, name: m.name, at: m.at, act: m.act, to: m.to }, request.headers.get("CF-Connecting-IP") || "");
+      return got === null ? reply({ error: "slow down" }, 429) : reply(got);
+    }
     if (path === "/count") {
       if (request.method !== "POST") return reply({ error: "post only" }, 405);
       const text = await request.text();
@@ -46,10 +58,16 @@ export default {
       return ok === null ? reply({ error: "slow down" }, 429) : ok ? reply({ ok }) : reply({ error: "bad request" }, 400);
     }
     if (path === "/stats" || path.startsWith("/stats/")) return stats(request, env, path);
-    const room = path.match(/^\/room\/([A-Z]{5})$/);
-    if (!room && path !== "/host" && path !== "/world") return reply({ error: "not found" }, 404);
+    const room = path.match(/^\/room\/([A-Z]{5})$/), copy = path.match(/^\/world\/([1-9]\d?)$/);
+    if (copy && +copy[1] > WORLDS) return reply({ error: "not found" }, 404);
+    if (!room && !copy && path !== "/host" && path !== "/world") return reply({ error: "not found" }, 404);
     if (request.headers.get("Upgrade") !== "websocket") return reply({ error: "websocket only" }, 426);
     if (room) return env.ROOMS.getByName(room[1]).fetch(request);
+    if (copy) {
+      const stub = env.ROOMS.getByName("world-" + copy[1]);
+      await stub.open();
+      return stub.fetch(request);
+    }
     if (path === "/host") {
       for (let i = 0; i < 5; i++) {
         const stub = env.ROOMS.getByName(newCode());
@@ -71,6 +89,12 @@ export class Names extends DurableObject {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS names (key TEXT PRIMARY KEY, own TEXT NOT NULL UNIQUE)");
+    // shown: a name with its capitals. friends: a asked b; state 0 waiting, 1 friends, 2 turned down (a is not told), 3 the same, and a has let it go
+    this.sql.exec("CREATE TABLE IF NOT EXISTS shown (own TEXT PRIMARY KEY, name TEXT NOT NULL)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS friends (a TEXT NOT NULL, b TEXT NOT NULL, state INTEGER NOT NULL, PRIMARY KEY (a, b))");
+    this.sql.exec("CREATE INDEX IF NOT EXISTS friends_b ON friends (b)");
+    this.places = new Map(); // where everyone is right now. Only ever kept in memory
+    this.looked = new Map();
     this.asked = new Map();
     this.from = 0;
   }
@@ -83,7 +107,7 @@ export class Names extends DurableObject {
   // true if the name is now yours, false if it is someone else's, null if you ask too often. Addresses are only counted in memory for a minute
   take(name, own, from) {
     const now = Date.now();
-    if (now - this.from > 60000) { this.from = now; this.asked.clear(); }
+    this.minute(now);
     const n = (this.asked.get(from) || 0) + 1;
     this.asked.set(from, n);
     if (n > NAMES_PER_MINUTE) return null;
@@ -92,8 +116,89 @@ export class Names extends DurableObject {
     const holder = key ? this.holder(key) : null;
     if (holder) return holder === own;
     this.sql.exec("DELETE FROM names WHERE own = ?", own);
+    if (!key) {
+      // the character is gone, and so are its friendships
+      this.sql.exec("DELETE FROM friends WHERE a = ? OR b = ?", own, own);
+      this.sql.exec("DELETE FROM shown WHERE own = ?", own);
+      this.places.delete(own);
+    }
     if (key) this.sql.exec("INSERT INTO names (key, own) VALUES (?, ?)", key, own);
     return true;
+  }
+
+  minute(now) {
+    if (now - this.from > 60000) { this.from = now; this.asked.clear(); this.looked.clear(); }
+  }
+
+  nameOf(own) {
+    const row = this.sql.exec("SELECT COALESCE((SELECT name FROM shown WHERE own = ?1), (SELECT key FROM names WHERE own = ?1)) AS name", own).toArray()[0];
+    return row && row.name || "";
+  }
+
+  // Everything about friends in one call. Private keys never leave here: players are known to each other by name only.
+  // Both have to agree, because a friend can see where you are and come into your private world
+  friends({ own, name, at, act, to }, from) {
+    const now = Date.now(), sql = this.sql;
+    this.minute(now);
+    const n = (this.looked.get(from) || 0) + 1;
+    this.looked.set(from, n);
+    if (n > LOOKS_PER_MINUTE) return null;
+    const mine = sql.exec("SELECT key FROM names WHERE own = ?", own).toArray()[0];
+    if (!mine) return { need: "name", friends: [], asks: [], sent: [] };
+    // keep the capitals as the player wrote them
+    const neat = tidy(name);
+    if (neat && nameKey(neat) === mine.key && this.nameOf(own) !== neat) sql.exec("INSERT INTO shown (own, name) VALUES (?1, ?2) ON CONFLICT (own) DO UPDATE SET name = ?2", own, neat);
+    if (at === "") this.places.delete(own);
+    else if (typeof at === "string" && PLACE.test(at)) this.places.set(own, { at, seen: now });
+    let msg = "";
+    if (typeof act === "string" && typeof to === "string") {
+      const a = (this.asked.get(from) || 0) + 1;
+      this.asked.set(from, a);
+      if (a > ASKS_PER_MINUTE) return null;
+      msg = this.act(act, own, to);
+    }
+    const friends = [], asks = [], sent = [];
+    for (const r of sql.exec("SELECT a, b, state FROM friends WHERE a = ?1 OR b = ?1", own)) {
+      const other = r.a === own ? r.b : r.a, who = this.nameOf(other);
+      if (!who) continue;
+      if (r.state === 1) {
+        const p = this.places.get(other), on = !!p && now - p.seen < AWAY_AFTER;
+        friends.push({ name: who, on, at: on ? p.at : "" });
+      } else if (r.a === own) { if (r.state < 3) sent.push(who); }
+      else if (r.state === 0) asks.push(who);
+    }
+    return { msg, friends, asks, sent };
+  }
+
+  act(act, own, to) {
+    const sql = this.sql, key = nameKey(to), other = key ? this.holder(key) : null;
+    if (!other) return "nobody";
+    if (other === own) return "you";
+    const get = (a, b) => { const r = sql.exec("SELECT state FROM friends WHERE a = ? AND b = ?", a, b).toArray()[0]; return r ? r.state : null; };
+    const put = (a, b, state) => sql.exec("INSERT INTO friends (a, b, state) VALUES (?1, ?2, ?3) ON CONFLICT (a, b) DO UPDATE SET state = ?3", a, b, state);
+    const cut = (a, b) => sql.exec("DELETE FROM friends WHERE a = ? AND b = ?", a, b);
+    const many = who => sql.exec("SELECT COUNT(*) AS n FROM friends WHERE (a = ?1 AND state < 3) OR (b = ?1 AND state < 2)", who).one().n >= MOST_FRIENDS;
+    const out = get(own, other), back = get(other, own);
+    if (act === "add" || act === "yes") {
+      if (out === 1 || back === 1) return "already";
+      // they asked first, so this is a yes. Asking someone you once turned down also is
+      if (back !== null && (act === "yes" || back !== 3)) { cut(own, other); put(other, own, 1); return "friends"; }
+      if (act === "yes") return "nobody";
+      if (out === 0 || out === 2) return "asked";
+      if (many(own)) return "full";
+      if (many(other)) return "theirs full";
+      cut(other, own);
+      put(own, other, out === 3 ? 2 : 0);
+      return "asked";
+    }
+    if (act === "no" && back === 0) { put(other, own, 2); return "no"; }
+    if (act === "drop") {
+      if (out === 1 || back === 1) { cut(own, other); cut(other, own); }
+      else if (out === 0) cut(own, other);
+      else if (out === 2) put(own, other, 3);
+      return "dropped";
+    }
+    return "";
   }
 
   // may someone with this private key be shown under this name?
