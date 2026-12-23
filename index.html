@@ -428,7 +428,7 @@ function sculpt(to,rings,x,y,z,c,line=true){const m=part(to,.1,.1,.1,x,y,z,c,fal
 let kite=null;function kiteGeo(){if(kite)return kite;const mk=(k,d)=>{const s=new THREE.Shape(),w=.2*k,t=.2*k,b=-.29*k;s.moveTo(-w,t*.86);s.quadraticCurveTo(0,t*1.16,w,t*.86);s.bezierCurveTo(w*1.04,-.02,w*.72,-.18*k,0,b);s.bezierCurveTo(-w*.72,-.18*k,-w*1.04,-.02,-w,t*.86);const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:.014,bevelSize:.012,bevelSegments:2,curveSegments:8});geos.set("kite"+k,g);return g};return kite={rim:mk(1,.02),face:mk(.84,.03),line:mk(1.045,.02)}}
 // plate armor: chunky chamfered plates in two tones. Bronze and iron share the smithing, each with its own helm and trim.
 const PLATE={bronze:{A:0xb58c5c,K:0x5e4018,L:0xd9b07a,plume:0x6a2fd0},iron:{A:0x98a4bf,K:0x414b66,L:0xd0d9ea,plume:null}};
-const V=.075; // how far the visor sits up toward the forehead
+const V=.115; // how far the visor sits up toward the forehead
 function plateArmor(o,body,head,arms,legs,glow){const E=o.E||0;
  const plate=(to,w,h,d,x,y,z,c,r=.05,line=true)=>part(to,w,h,d,x,y,z,c,line,r);
  for(const set of["bronze","iron"]){const{A,K,L,plume}=PLATE[set],iron=set==="iron",dark=0x15111c;
