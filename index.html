@@ -622,11 +622,11 @@ const WORN={bronze:1,iron:1,leather:1,wizard:1};
 const FOREARM=.06;
 function makeHuman(o){const E=o.E=o.stubby||o.achest==="wizard"?0:FOREARM,g=new THREE.Group(),shade=(c,k)=>new THREE.Color(c).multiplyScalar(k).getHex(),{skin,hair,shirt,pants,shoe,glow}=o,hat=o.ahat&&o.ahat!=="none",style=hat?"short":o.style;
  const legs=[-.11,.11].map(x=>{const j=joint(g,x,.22,0);j.rotation.order="YXZ";WORN[o.apants]?part(j,.14,.17,.16,0,-.08,0,pants):part(j,.17,.17,.2,0,-.08,0,pants);if(!o.aboots||o.aboots==="none"){part(j,.18,.08,.24,0,-.185,.02,shoe);part(j,.182,.02,.242,0,-.214,.02,0xf4f1ea,false)}return j});
- const body=joint(g,0,0,0);WORN[o.achest]?part(body,.34,.3,.2,0,.385,0,shirt):part(body,.42,.33,.28,0,.385,0,shirt);
- if(WORN[o.achest]||WORN[o.apants])part(body,.36,.06,.24,0,.24,0,shade(pants,.7),false);else{part(body,.425,.055,.285,0,.245,0,shade(pants,.7),false);part(body,.07,.045,.012,0,.245,.145,0xffc857,false)}
+ const body=joint(g,0,0,0);WORN[o.achest]?part(body,.34,.29,.2,0,.385,0,shirt):part(body,.43,.33,.28,0,.385,0,shirt);
+ if(WORN[o.achest]||WORN[o.apants])part(body,.36,.06,.24,0,.24,0,shade(pants,.7),false);else{part(body,.436,.055,.285,0,.245,0,shade(pants,.7),false);part(body,.07,.045,.012,0,.245,.145,0xffc857,false)}
  part(body,.16,.05,.012,0,.53,.142,skin,false);part(body,.022,.2,.012,0,.4,.142,shade(shirt,.7),false);
  if(!WORN[o.achest]){part(body,.11,.08,.012,-.11,.36,.142,shade(shirt,.82),false);part(body,.11,.08,.012,.11,.36,.142,shade(shirt,.82),false);}
- const arms=[-1,1].map(k=>{const j=joint(g,k*.27,.53,0);part(j,.11,.14+E,.16,0,-.06-E/2,0,shirt);part(j,.1,.11,.14,0,-.185-E,0,skin);return j});
+ const arms=[-1,1].map(k=>{const j=joint(g,k*.27,.53,0);part(j,.11,.14+E,.16,0,-.06-E/2,0,shirt);part(j,.104,.11,.14,0,-.185-E,0,skin);return j});
  const head=joint(g,0,.56,.01);
  PLATE[o.ahat]?part(head,.4,.38,.34,0,.22,0,skin):part(head,.5,.42,.4,0,.22,0,skin);
  const eyes=[-.12,.12].map(x=>{const j=joint(head,x,.2,.205);part(j,.08,.1,.014,0,0,0,0x17121f,false);j.add(cube(.05,.062,.012,0,-.008,.008,o.eye||glow,1),cube(.022,.026,.012,.016,.024,.012,0xffffff,1));return j});
@@ -635,7 +635,7 @@ function makeHuman(o){const E=o.E=o.stubby||o.achest==="wizard"?0:FOREARM,g=new 
  const mouth=part(head,.09,.022,.012,0,.08,.205,0x8c4a48,false),flaps=[];
  if(!PLATE[o.ahat]&&o.ahat!=="leather"){for(const k of[-1,1]){part(head,.05,.1,.08,k*.27,.19,0,skin);part(head,.05,.2,.34,k*.255,.33,-.05,hair,false)}if(o.ahat!=="wizard")part(head,.54,.1,.44,0,.45,-.005,hair);part(head,.52,.3,.07,0,.28,-.21,hair)}
  if(style==="mohawk")for(let i=0;i<4;i++)part(head,.11,[.13,.17,.16,.11][i],.11,0,.55,.13-i*.11,hair);
- if(style==="curly")for(const x of[-.19,0,.19])for(const z of[-.14,.08])part(head,.18,.13,.18,x,.52,z,hair);
+ if(style==="curly")for(const x of[-.19,0,.19])for(const z of[-.14,.08])part(head,.172,.13,.18,x,.52,z,hair);
  if(style==="long"){const f=joint(head,0,.2,-.2);part(f,.54,.3,.09,0,-.14,-.01,hair);f.stiff=.55;flaps.push(f);for(const k of[-1,1])part(head,.07,.34,.14,k*.265,.14,-.08,hair)}
  if(style==="bun")part(head,.2,.16,.2,0,.57,-.08,hair);
  if(style==="hood"){const c=shade(shirt,.85);part(head,.58,.09,.48,0,.49,-.01,c);part(head,.56,.46,.09,0,.24,-.22,c);for(const k of[-1,1])part(head,.07,.44,.42,k*.28,.24,-.02,c);part(head,.22,.1,.2,0,.56,-.14,c)}
@@ -861,7 +861,7 @@ function ground(x0,x1,z0,z1,kind,y=0){const g=new THREE.PlaneGeometry(x1-x0,z1-z
 function masonry(ax,az,bx,bz,height,seed){const R=seeded(seed+7),len=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/len,uz=(bz-az)/len,rows=Math.max(1,Math.round(height/.48)),h=height/rows;
  for(let row=0;row<rows;row++){let t=0;while(t<len-.05){const top=row===rows-1;let w=Math.min(len-t,.55+R()*.75);if(len-t-w<.3)w=len-t;
    if(!(top&&rows>1&&R()<.28)){const c=theme.stone[R()*4|0],j=R()*.08;(heap?bulk:block)(Math.abs(ux)*(w-.05)+Math.abs(uz)*(.46+j),h-.04,Math.abs(uz)*(w-.05)+Math.abs(ux)*(.46+j),ax+ux*(t+w/2),h*row+h/2,az+uz*(t+w/2),c);
-    if(top&&R()<.3)(heap?bulk:block)(Math.abs(ux)*(w-.1)+Math.abs(uz)*.5,.035,Math.abs(uz)*(w-.1)+Math.abs(ux)*.5,ax+ux*(t+w/2),h*(row+1)-.015,az+uz*(t+w/2),theme.moss)}
+    if(top&&R()<.3)(heap?bulk:block)(Math.abs(ux)*(w-.1)+Math.abs(uz)*.56,.035,Math.abs(uz)*(w-.1)+Math.abs(ux)*.56,ax+ux*(t+w/2),h*(row+1)-.015,az+uz*(t+w/2),theme.moss)}
    t+=w}}}
 // walls around a room, leaving a gap where there is a door
 function walls(o,ox,oz,tall){for(let d=0;d<4;d++){const[dx,dz]=DIRS[d],h=tall?[1.9,.7,.34,.7][d]:.34,door=o.doors[d],spans=door?[[-5.8,-1.6],[1.6,5.8]]:[[-5.8,5.8]];
@@ -873,7 +873,7 @@ const block=(w,h,d,x,y,z,c)=>{const key=[w,h,d,c].join();if(!tile.has(key)){cons
 let lair=null;
 // the way out: a ladder by the entrance, up to the light. Climbing it ends the run and gives back what you came in with
 function ladder(r,add){const x=ladderAt(r)*3.95,hue=0xffd98a,box=(w,h,d,px,py,pz,c,g)=>add(cube(w,h,d,px,py,pz,c,g));for(const k of[-1,1])box(.13,3.3,.13,x+k*.42,1.62,-5.2,0x8a5a33);for(let i=0;i<8;i++)box(.84,.09,.12,x,.3+i*.4,-5.16,i%2?0xb07a48:0x9a6a3c);
- box(1.5,.2,.7,x,3.3,-5.3,0x5b5470);box(1.1,.08,.5,x,3.2,-5.2,hue,1);const beam=add(new THREE.Mesh(new THREE.CylinderGeometry(.34,.75,3.1,10,1,true),mat("beam",()=>new THREE.MeshBasicMaterial({color:hue,transparent:true,opacity:.13,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}))));beam.position.set(x,1.6,-5);
+ box(1.5,.2,.7,x,3.3,-5.3,0x5b5470);box(1.1,.08,.52,x,3.2,-5.2,hue,1);const beam=add(new THREE.Mesh(new THREE.CylinderGeometry(.34,.75,3.1,10,1,true),mat("beam",()=>new THREE.MeshBasicMaterial({color:hue,transparent:true,opacity:.13,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}))));beam.position.set(x,1.6,-5);
  for(const k of[-1,1])box(.2,.2,.2,x+k*.8,.1,-4.9,theme.stone[2]);r.solids.push([x-.55,x+.55,-5.7,-5.05,Infinity])}
 let runFrom=null,atLadder=false;
 function ladderTick(){const L=ladderAt(cur);if(!L)return;const p=P.m.position,on=(q)=>Math.abs(p.x-L*3.95)<.75+q&&p.z<-4.1+q;if(!on(.35))atLadder=false;else if(!atLadder&&on(0)&&!climb&&!win){atLadder=true;askOut()}}
@@ -1935,7 +1935,7 @@ function mergeFx(){const l=lobby.lands;fx={flames:[],mist:[],lights:[],spin:[],g
 function setAir(k){const z=lobby.wild&&lobby.wild.zone,A=z?ZONES[z].air:AIR[lobby.place]||AIR.home;dome.u.stars.value=1;for(const[i,c]of[[0,hemi.color],[1,hemi.groundColor],[3,moon.color]])c.lerp(airC.setHex(A[i]),k);hemi.intensity+=(A[2]-hemi.intensity)*k;moon.intensity+=(A[4]-moon.intensity)*k;scene.fog.color.lerp(airC.setHex(A[5]),k);dome.u.top.value.lerp(airC.setHex(A[6]),k);dome.u.glow.value.lerp(airC.setHex(A[7]).multiplyScalar(.5),k);LOOK.rimC.value.lerp(airC.setHex(A[8]),k)}
 const airC=new THREE.Color();
 // make a place the origin: where each land is drawn, and what you can walk on, bump into and talk to
-function settle(k){const L=lobby,l=L.lands[k],T=TOWNS[k];L.place=k;for(const n in L.lands)L.lands[n].g.position.set(OFF[n][0]-OFF[k][0],0,OFF[n][1]-OFF[k][1]);
+function settle(k){const L=lobby,l=L.lands[k],T=TOWNS[k];L.place=k;landOff.value.set(...OFF[k]);for(const n in L.lands)L.lands[n].g.position.set(OFF[n][0]-OFF[k][0],0,OFF[n][1]-OFF[k][1]);
  L.bounds=l.bounds;L.lanes=l.lanes;L.seats=l.seats;L.others=l.others;L.solids=L.base=l.solids;L.wild=T?null:l.data;if(T)$("wmap").hidden=true;l.data&&(l.data.here=null);if(T){town=k;dest=T.stop.k}
  clearTimeout(hintT);$("hint").textContent=T?T.hint:"";if(T)hintT=setTimeout(()=>{if(lobby&&lobby.place===k)$("hint").textContent=""},7000);const t=L.lands.wild.data.tag;if(t)t.hidden=t.off=true}
 function crossTo(k){const L=lobby,dx=OFF[L.place][0]-OFF[k][0],dz=OFF[L.place][1]-OFF[k][1];endGather();use=null;$("use").hidden=true;
@@ -1961,7 +1961,19 @@ const PLAZAS={arrive:[0,1.6,3.6],garden:[-12.5,3.9,2.4],hearth:[12.5,4,2.6],vaul
 const WALKS=paths(PLAZAS,[["arrive","cross",2.5],["cross","court",2.5],["arrive","garden",1.7],["arrive","hearth",1.7],[[0,-2.8,1.2],"vault",1.5],[[0,-2.8,1.2],"arms",1.5],["cross","crystal",1.7],["cross","home",1.7],["court","west",1.7],["court","east",1.7]]);
 let heap=null,rise=0;const bulkM=new THREE.Object3D(); // rise: how high the ground is under what is being built
 function bulk(w,h,d,x,y,z,c,rx=0,ry=0,rz=0){bulkM.position.set(x,y+rise,z);bulkM.rotation.set(rx,ry,rz);bulkM.scale.set(w,h,d);bulkM.updateMatrix();if(!heap.has(c))heap.set(c,[]);heap.get(c).push(bulkM.matrix.clone())}
-function pour(){const g=new THREE.BoxGeometry(1,1,1);for(const[c,list]of heap){const lit=typeof c==="string",m=new THREE.InstancedMesh(g,lit?mat("h"+c,()=>seeThrough(new THREE.MeshBasicMaterial({color:+c}))):mat("b"+c,()=>seeThrough(new THREE.MeshLambertMaterial({color:c}))),list.length);list.forEach((q,i)=>m.setMatrixAt(i,q));m.castShadow=m.receiveShadow=!lit;m.frustumCulled=false;world.add(m)}const l=[];for(const[c,list]of heap)if(typeof c==="string")for(const q of list)shine(l,q,+c,scene.background===null);if(l.length)world.add(LOOK.glows(l));heap=null}
+// Two boxes with a side in the very same place flicker, because neither is in front. Everything built from boxes passes through here:
+// where different colours share a plane, the smaller side is moved out by a hair. list: [matrix, colour]
+const HAIR=.005;
+function apart(list){const faces=[],map=new Map();list.forEach(([m,c],id)=>{const e=m.elements,L=[0,1,2].map(a=>Math.hypot(e[a*4],e[a*4+1],e[a*4+2]));for(let a=0;a<3;a++){const u=(a+1)%3,v=(a+2)%3,s=L[a]||1;for(const k of[1,-1]){const x=e[a*4]/s*k,y=e[a*4+1]/s*k,z=e[a*4+2]/s*k;if(y>-.5)faces.push({e,L,id,c,a,u,v,k,x,y,z,d:x*e[12]+y*e[13]+z*e[14]+s/2,area:L[u]*L[v]})}}});
+ faces.sort((p,q)=>q.area-p.area||p.id-q.id);const seen=[];
+ // do two sides in one plane cover any of the same ground?
+ const meet=(p,q)=>{const X=q.e[12]-p.e[12],Y=q.e[13]-p.e[13],Z=q.e[14]-p.e[14];for(const[f,o]of[[p,q],[q,p]])for(const a of[f.u,f.v]){const l=f.L[a]||1,x=f.e[a*4]/l,y=f.e[a*4+1]/l,z=f.e[a*4+2]/l,on=b=>Math.abs(x*o.e[b*4]+y*o.e[b*4+1]+z*o.e[b*4+2])/2;if(Math.abs(X*x+Y*y+Z*z)>l/2+on(o.u)+on(o.v)-.004)return false}return true};
+ for(const f of faces){const n=(Math.round(f.x*40)+41)*6889+(Math.round(f.y*40)+41)*83+Math.round(f.z*40)+41,cell=d=>n*131072+(Math.round(d/.04)+65536);let d=f.d,near=null;
+  for(let i=-1;i<2;i++)for(const q of map.get(cell(d)+i)||[])if(q.c!==f.c&&q.id!==f.id&&Math.abs(q.d-d)<.03&&q.x*f.x+q.y*f.y+q.z*f.z>.9998&&meet(f,q))(near=near||[]).push(q.d);
+  if(near){near.sort((a,b)=>a-b);for(const o of near)if(Math.abs(o-d)<HAIR-1e-5)d=o+HAIR}
+  if(d!==f.d){f.push=d-f.d;f.d=d;seen.push(f)}const key=cell(d);if(!map.has(key))map.set(key,[]);map.get(key).push(f)}
+ for(const f of seen){const e=f.e,w=Math.hypot(e[f.a*4],e[f.a*4+1],e[f.a*4+2]),g=(w+f.push)/w;for(let i=0;i<3;i++)e[f.a*4+i]*=g;e[12]+=f.x*f.push/2;e[13]+=f.y*f.push/2;e[14]+=f.z*f.push/2}}
+function pour(){apart([...heap].flatMap(([c,l])=>l.map(q=>[q,c])));const g=new THREE.BoxGeometry(1,1,1);for(const[c,list]of heap){const lit=typeof c==="string",m=new THREE.InstancedMesh(g,lit?mat("h"+c,()=>seeThrough(new THREE.MeshBasicMaterial({color:+c}))):mat("b"+c,()=>seeThrough(new THREE.MeshLambertMaterial({color:c}))),list.length);list.forEach((q,i)=>m.setMatrixAt(i,q));m.castShadow=m.receiveShadow=!lit;m.frustumCulled=false;world.add(m)}const l=[];for(const[c,list]of heap)if(typeof c==="string")for(const q of list)shine(l,q,+c,scene.background===null);if(l.length)world.add(LOOK.glows(l));heap=null}
 // lit boxes the size of a lamp shine: a soft ball of light, and a pool of it on the floor if they hang low enough
 const shineV=new THREE.Vector3();
 function shine(l,q,c,pool){shineV.setFromMatrixScale(q);const{x,y,z}=shineV,a=Math.min(x,y,z),b=Math.max(x,y,z);if(a<.1||b<.22||b>.62)return;const e=q.elements,h=e[13],s=.5+b*2;l.push([e[12],h,e[14],c,s,pool&&h>.3&&h<3.4?0:-50,.55+b])}
@@ -1984,7 +1996,7 @@ const EMBLEM={ruins:[".........","...ggg...","..gwgggg.",".ggggggg.",".gkkgkkg."
 const INKS={g:"#7dff6a",G:"#3fae4a",w:"#ffffff",k:"#140f24",v:"#d9b0ff",V:"#8a5ae0",r:"#ff4a3a",o:"#ff9a3a",y:"#ffe27a",s:"#8a84a8"};
 function banner(k,x,y,z,size,edge,back){const c=document.createElement("canvas");c.width=c.height=13;const g=c.getContext("2d");g.fillStyle=edge;g.fillRect(0,0,13,13);g.fillStyle="#17112b";g.fillRect(1,1,11,11);
  EMBLEM[k].forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=="."){g.fillStyle=INKS[ch];g.fillRect(i+2,j+2,1,1)}}));
- const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshBasicMaterial({map:t,color:k==="none"?0x9a90b8:0xffffff}));m.position.set(x,y,z);if(back)m.rotation.y=Math.PI;world.add(m);
+ const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshBasicMaterial({map:t,color:k==="none"?0x9a90b8:0xffffff}));m.position.set(x,y,z+(back?-.008:.008));if(back)m.rotation.y=Math.PI;world.add(m);
  const o=back?-1:1;bulk(size+.24,.1,.12,x,y+size/2+.05,z+o*.02,0x3a2a22);bulk(size,size,.03,x,y,z-o*.025,0x2b2145)}
 // a pointed stone arch with a walled-up back
 function arch(x,z,a,tall,[dark,mid,light],R){const w=a+.38;
@@ -2120,7 +2132,7 @@ function buildBone(){const solids=[],R=seeded(907),{stop,portal:gate,seats}=TOWN
  // the ground is one sheet with the stair and the mere cut out of it; the banks slope down into the water
  const ring=k=>Array.from({length:56},(_,i)=>{const a=i/56*6.2832,r=mereEdge(a)+k;return[MERE.x+Math.cos(a)*r*MERE.wide,MERE.z+Math.sin(a)*r]}),V2=([x,z])=>new THREE.Vector2(x,-z),land=new THREE.Shape([[BORDER.bone,30],[50,30],[50,-60],[BORDER.bone,-60]].map(V2)),[h0,h1,h2,h3]=holeOf(stop);
  land.holes.push(new THREE.Path([[h0,h2],[h1,h2],[h1,h3],[h0,h3]].map(V2)),new THREE.Path(ring(0).map(V2)));
- const sheet=(g,m,y=0)=>{const o=new THREE.Mesh(g,m);o.position.y=y;o.receiveShadow=true;world.add(o);return o},moor=new THREE.ShapeGeometry(land),uv=moor.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/9,uv.getY(i)/9);moor.rotateX(-Math.PI/2);sheet(moor,flagstones("moor"));
+ const sheet=(g,m,y=0)=>{const o=new THREE.Mesh(g,m);o.position.y=y;o.receiveShadow=true;world.add(o);return o},moor=new THREE.ShapeGeometry(land),uv=moor.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/9,uv.getY(i)/9);moor.rotateX(-Math.PI/2);sheet(moor,blendLand("moor",LANDS.moor));
  {const A=ring(0),B=ring(-1.3),pos=[],u=[],put=(q,y)=>{pos.push(q[0],y,q[1]);u.push(q[0]/9,-q[1]/9)};for(let i=0;i<56;i++){const j=(i+1)%56;for(const[q,y]of[[A[i],0],[B[j],-.4],[B[i],-.4],[A[i],0],[A[j],0],[B[j],-.4],[B[i],-.4],[B[j],-.4],[[MERE.x,MERE.z],-.4]])put(q,y)}
   // whichever way round the triangles came out, face them up
   for(let i=0;i<pos.length;i+=9){const[a,,b,c,,d,e,,f]=pos.slice(i,i+9);if((d-b)*(e-a)-(c-a)*(f-b)<0)for(let k=0;k<3;k++){[pos[i+3+k],pos[i+6+k]]=[pos[i+6+k],pos[i+3+k]];if(k<2)[u[i/3*2+2+k],u[i/3*2+4+k]]=[u[i/3*2+4+k],u[i/3*2+2+k]]}}
@@ -2187,7 +2199,7 @@ function buildWorld(){const add=o=>(world.add(o),o),solids=[],R=seeded(424),stop
  const solid=(x,z,w,d,h)=>solids.push([x-w,x+w,z-d,z+d,h]);
  // ground with the stair pits cut out of every layer
  const cover=paving(holes);
- cover(-52,52,-70,BORDER.hub,"grass",0);cover(-16.6,16.6,-30,CASTLE,"slab",.004);
+ blendLand("grass",LANDS.grass);cover(-52,52,-70,BORDER.hub,"land:grass",0);cover(-16.6,16.6,-30,CASTLE,"slab",.004);
  // walkways first, plazas laid over their ends
  walkways(WALKS,R,solid,(n,x,z)=>n===0&&Math.abs(z+2.8)<1.15||n===1&&z<CASTLE+1.6);
  cover(-1.35,1.35,4.2,BORDER.hub,"slab",.007);
@@ -2351,7 +2363,7 @@ function seeThrough(m){m.onBeforeCompile=s=>{s.uniforms.youAt=youAt;s.uniforms.s
  s.fragmentShader="uniform float seeOn;varying vec3 vHere,vYou;\n"+s.fragmentShader.replace("void main() {","void main() {\nif(seeOn>.5&&vHere.z>vYou.z+.55){float off=length(vHere.xy-vYou.xy*(vHere.z/vYou.z));vec2 q=mod(floor(gl_FragCoord.xy),2.);if(off<1.25&&q.x!=q.y)discard;if(off<.95&&q.x>.5)discard;}")};return m}
 function pourInto(g,make){if(!sqBox){sqBox=new THREE.BoxGeometry(1,1,1);sqBox.boundingSphere=new THREE.Sphere(new THREE.Vector3(SQ/2,2,SQ/2),SQ*1.2);wildMat=seeThrough(new THREE.MeshLambertMaterial({color:0xffffff}));wildLit=seeThrough(new THREE.MeshBasicMaterial({color:0xffffff}))}
  const a=[],b=[],was=heap,c=new THREE.Color();heap=intoList(a);glowHeap=intoList(b);make();heap=was;
- for(const[l,m]of[[a,wildMat],[b,wildLit]]){if(!l.length)continue;const o=new THREE.InstancedMesh(sqBox,m,l.length);l.forEach(([q,k],i)=>{o.setMatrixAt(i,q);o.setColorAt(i,c.setHex(k))});if(m===wildMat)o.castShadow=o.receiveShadow=true;g.add(o)}const l=[];for(const[q,k]of b)shine(l,q,k);if(l.length)g.add(LOOK.glows(l))}
+ apart([...a,...b.map(([q,k])=>[q,"g"+k])]);for(const[l,m]of[[a,wildMat],[b,wildLit]]){if(!l.length)continue;const o=new THREE.InstancedMesh(sqBox,m,l.length);l.forEach(([q,k],i)=>{o.setMatrixAt(i,q);o.setColorAt(i,c.setHex(k))});if(m===wildMat)o.castShadow=o.receiveShadow=true;g.add(o)}const l=[];for(const[q,k]of b)shine(l,q,k);if(l.length)g.add(LOOK.glows(l))}
 const empty=g=>{for(const o of[...g.children]){g.remove(o);if(o.isInstancedMesh)o.dispose()}};
 // ---- what grows and lies out there ----
 function trunk(x,z,k,h,w,c,R){const lean=(R()-.5)*.12;bulk(w*k,h*.55*k,w*k,x,h*.25*k,z,c[0],lean,R(),lean);bulk(w*.8*k,h*.6*k,w*.8*k,x+lean*k,h*.72*k,z,c[1],-lean,R(),lean);
@@ -2443,6 +2455,20 @@ function makeSquare(i,j){const x0=i*SQ-EDGE,z0=j*SQ-EDGE,R=seeded(Math.abs(Math.
  drawFinds(q);heights(q.g,q.solids,x0,z0,true);return q}
 // ---- the land as a whole ----
 // the ground, in tiles, so that only what the camera sees is drawn. Kept, because it is the same every time
+// where the wilds run up to a town the two kinds of grass grow into each other. Both sides of the line mix the same two colours by how far they are from it, in uneven tongues and patches
+let landTint=null;const landOff={value:new THREE.Vector2()};
+function blendLand(kind,rect,wild){const key=(wild?"wild:":"land:")+kind;if(stones.has(key))return stones.get(key);wildTiles();const m=flagstones(wild?"meadow":kind).clone(),town=flagstones(kind).map,meadow=flagstones("meadow").map;if(wild)m.vertexColors=true;
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{landOff,townMap:{value:town},meadowMap:{value:meadow},landTint:{value:landTint}});
+  s.vertexShader="uniform vec2 landOff;varying vec2 vLand;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvLand=(modelMatrix*vec4(position,1.)).xz+landOff;");
+  s.fragmentShader=`uniform sampler2D townMap,meadowMap,landTint;varying vec2 vLand;
+float lh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float ln(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lh(i),lh(i+vec2(1.,0.)),f.x),mix(lh(i+vec2(0.,1.)),lh(i+vec2(1.,1.)),f.x),f.y);}
+`+s.fragmentShader.replace("#include <map_fragment>","").replace("#include <color_fragment>",`vec2 lq=max(vec2(${rect[0].toFixed(1)},${rect[2].toFixed(1)})-vLand,vLand-vec2(${rect[1].toFixed(1)},${rect[3].toFixed(1)}));float ld=length(max(lq,0.))+min(max(lq.x,lq.y),0.);
+vec3 tc=texture2D(townMap,vec2(vLand.x,-vLand.y)/9.).rgb,mc=texture2D(meadowMap,vLand/9.).rgb,lt=texture2D(landTint,(vLand+${(LS/2).toFixed(1)})/${LC.toFixed(4)}/${LN+1}.+${(.5/(LN+1)).toFixed(6)}).rgb;
+float lk=smoothstep(-6.5,6.5,ld+(ln(vLand*.33)-.5)*7.+(ln(vLand*1.3)-.5)*3.+(mc.g-tc.g)*6.);
+diffuseColor.rgb*=mix(tc,mc*${wild?"vColor":"lt*lt*4."},lk);`)};
+ m.customProgramCacheKey=()=>key;stones.set(key,m);return m}
+const LANDS={grass:[-52,52,-205,-EDGE],moor:[EDGE,205,-60,30]};
 let tiles_=null;const LT=6;function wildTiles(){if(tiles_)return tiles_;layLand();const W=LN+1,col=new Float32Array(W*W*3),nor=new Float32Array(W*W*3),hgt=new Float32Array(landH),a=new THREE.Color(),low=new THREE.Color(1.35,1.02,1.5),high=new THREE.Color(.88,1.12,1.02),mid=new THREE.Color(1.18,1.25,1.05),dirt=new THREE.Color(...DIRT),zc=new THREE.Color(),H=(i,j)=>landH[Math.max(0,Math.min(LN,j))*W+Math.max(0,Math.min(LN,i))];
  for(let j=0;j<W;j++)for(let i=0;i<W;i++){const o=j*W+i,x=i*LC-LS/2,z=j*LC-LS/2,h=landH[o],v=lieOf(x,z),mood=moodOf(x,z),shore=pondAt(x,z)[0];a.copy(mid).lerp(v>0?high:low,Math.min(1,Math.abs(v)/1.5));
   // lighter on the tops, darker in the hollows, pinker in the meadows, sandy by the water
@@ -2455,12 +2481,14 @@ let tiles_=null;const LT=6;function wildTiles(){if(tiles_)return tiles_;layLand(
   if(Math.abs(x)<48&&z<-EDGE-3||x>EDGE+3&&z>-50&&z<26)hgt[o]=-5}
  const Q=LN/LT,ix=[];for(let j=0;j<Q;j++)for(let i=0;i<Q;i++){const p=j*(Q+1)+i;ix.push(p,p+Q+1,p+1,p+Q+1,p+Q+2,p+1)}tiles_=[];
  for(let tj=0;tj<LT;tj++)for(let ti=0;ti<LT;ti++){const n=(Q+1)*(Q+1),pos=new Float32Array(n*3),c=new Float32Array(n*3),nn=new Float32Array(n*3),uv=new Float32Array(n*2);let p=0;for(let j=tj*Q;j<=(tj+1)*Q;j++)for(let i=ti*Q;i<=(ti+1)*Q;i++,p++){const o=j*W+i,x=i*LC-LS/2,z=j*LC-LS/2;pos.set([x,hgt[o],z],p*3);uv.set([x/9,z/9],p*2);for(let q=0;q<3;q++){c[p*3+q]=col[o*3+q];nn[p*3+q]=nor[o*3+q]}}
-  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));g.setAttribute("normal",new THREE.BufferAttribute(nn,3));g.setAttribute("uv",new THREE.BufferAttribute(uv,2));g.setAttribute("color",new THREE.BufferAttribute(c,3));g.setIndex(ix);g.computeBoundingSphere();tiles_.push(g)}
+  const g=new THREE.BufferGeometry();g.nearTown=Object.values(LANDS).some(([x0,x1,z0,z1])=>pos[0]<x1+14&&pos[n*3-3]>x0-14&&pos[2]<z1+14&&pos[n*3-1]>z0-14);g.setAttribute("position",new THREE.BufferAttribute(pos,3));g.setAttribute("normal",new THREE.BufferAttribute(nn,3));g.setAttribute("uv",new THREE.BufferAttribute(uv,2));g.setAttribute("color",new THREE.BufferAttribute(c,3));g.setIndex(ix);g.computeBoundingSphere();tiles_.push(g)}
+ // the same colours as a picture, so that the towns can paint their own ground with them where the two meet
+ const px=new Uint8Array(W*W*4);for(let i=0;i<W*W;i++){for(let q=0;q<3;q++)px[i*4+q]=Math.min(255,Math.sqrt(col[i*3+q]/4)*255);px[i*4+3]=255}landTint=new THREE.DataTexture(px,W,W,THREE.RGBAFormat);landTint.magFilter=landTint.minFilter=THREE.LinearFilter;landTint.needsUpdate=true;
  return tiles_}
 let wildGround=null,waterMat=null,mireMat=null;const meadowC=new THREE.Color(1.5,1.35,1.15),fungusC=new THREE.Color(.8,1,1.45),sandC=new THREE.Color(2.3,1.75,1.5);
 function buildWild(){layLand();heap=new Map();fx.spin=[];
  if(!wildGround){wildGround=flagstones("meadow").clone();wildGround.vertexColors=true}
- for(const g of wildTiles()){const m=new THREE.Mesh(g,wildGround);m.receiveShadow=true;m.position.y=-.02;world.add(m)}
+ for(const g of wildTiles()){const m=new THREE.Mesh(g,g.nearTown?g.boundingSphere.center.x>60?blendLand("moor",LANDS.moor,true):blendLand("grass",LANDS.grass,true):wildGround);m.receiveShadow=true;m.position.y=-.02;world.add(m)}
  if(!waterMat){const k=128,cv=document.createElement("canvas");cv.width=cv.height=k;const q=cv.getContext("2d"),R=seeded(5);q.fillStyle="#4a94d2";q.fillRect(0,0,k,k);for(let i=0;i<34;i++){q.fillStyle=`rgba(210,240,255,${.12+R()*.3})`;q.fillRect(R()*k|0,R()*k|0,6+R()*20|0,2)}const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.NearestFilter;waterMat=new THREE.MeshLambertMaterial({map:t,color:0x9cc0ea,emissive:0x0c2c58,transparent:true,opacity:.7,depthWrite:false})}
  for(const[x,z,w]of PONDS){const q=new THREE.CircleGeometry(w+1.6,26);q.rotateX(-Math.PI/2);const u=q.attributes.uv,v=q.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,v.getX(i)/4,v.getZ(i)/4);const o=new THREE.Mesh(q,waterMat);o.position.set(x,WATER,z);world.add(o)}
  {const q=new THREE.CircleGeometry(36,48);q.rotateX(-Math.PI/2);const u=q.attributes.uv,v=q.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,v.getX(i)/5,v.getZ(i)/5);if(!mireMat){mireMat=waterMat.clone();mireMat.color.setHex(0x66803e);mireMat.emissive.setHex(0x10301e);mireMat.opacity=.8}const o=new THREE.Mesh(q,mireMat);o.position.set(ZONES.mire.x,WATER,ZONES.mire.z);world.add(o)}
@@ -2719,7 +2747,7 @@ function shapeOf(k,it,b){const p=it&&it.link||[0,0,0,0],T=0xb5763b;
  else if(k==="blossom"){b(.3,1.2,.3,0,.6,0,0x5a3a2a);b(1.3,.6,1.3,0,1.5,0,0xd884c0);b(.95,.5,.95,.08,1.98,0,0xf0a4d4);b(.5,.32,.5,0,2.36,0,0xffc4e8);for(const[x,z]of[[-.4,.4],[.35,.3],[.1,-.42]])b(.12,.03,.12,x,.04,z,0xf0a4d4)}}
 // draw boxes in one batch per colour
 function boxBatch(){const map=new Map(),o=new THREE.Object3D(),at=new THREE.Vector3();return{put(X,Z,r){const c=Math.cos(r*Math.PI/2),s=Math.sin(r*Math.PI/2);return(w,h,d,x,y,z,col,glow,ry=0)=>{o.position.set(X+x*c+z*s,y,Z-x*s+z*c);o.rotation.set(0,r*Math.PI/2+ry,0);o.scale.set(w,h,d);o.updateMatrix();const k=(glow?"g":"l")+col;if(!map.has(k))map.set(k,[]);map.get(k).push(o.matrix.clone())}},
- pour(to){const g=new THREE.BoxGeometry(1,1,1);for(const[k,list]of map){const c=+k.slice(1),m=new THREE.InstancedMesh(g,mat(k,()=>k[0]==="g"?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c})),list.length);list.forEach((q,i)=>m.setMatrixAt(i,q));if(k[0]==="l")m.castShadow=m.receiveShadow=true;m.frustumCulled=false;to.add(m)}}}}
+ pour(to){apart([...map].flatMap(([c,l])=>l.map(q=>[q,c])));const g=new THREE.BoxGeometry(1,1,1);for(const[k,list]of map){const c=+k.slice(1),m=new THREE.InstancedMesh(g,mat(k,()=>k[0]==="g"?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c})),list.length);list.forEach((q,i)=>m.setMatrixAt(i,q));if(k[0]==="l")m.castShadow=m.receiveShadow=true;m.frustumCulled=false;to.add(m)}}}}
 function pieceModel(k){const g=new THREE.Group();shapeOf(k,k==="crop"?{s:"redberry",stage:3,x:0,y:0}:null,(w,h,d,x,y,z,c,glow,ry=0)=>{const m=cube(w,h,d,x,y,z,c,glow);m.rotation.y=ry;g.add(m)});return g}
 // ---- where things are ----
 const spanOf=(k,r)=>{const p=PIECES[k];return r%2?[p.d,p.w]:[p.w,p.d]},midOf=(k,x,y,r)=>{const[w,d]=spanOf(k,r);return[GX+x+w/2,GZ+y+d/2]};
@@ -2852,7 +2880,7 @@ function brazier(x,z,hue){block(.16,1,.16,x,.5,z,0x3a3f52);block(.42,.16,.42,x,1
 function grandStair(g,hue=0x5ff5e0,deepC=0x1f6f73,dust=0x8ffff0){const add=o=>(g.add(o),o);
  for(let k=0;k<4;k++)add(cube(3,.2,1,0,-.1-.45*(k+1),-3-k,[0x5b5470,0x494361,0x383350,0x28243c][k]));
  add(cube(3,.1,1.2,0,-2.3,-6,hue,1));for(const x of[-1.55,1.55])add(cube(.1,2.2,4,x,-1.2,-4.5,0x211d30));add(cube(3,2.2,.1,0,-1.2,-6.55,deepC));
- for(const x of[-1.75,1.75]){add(cube(.5,.3,4.2,x,.15,-4.5,0x6a6280));}
+ for(const x of[-1.75,1.75])add(cube(.52,.31,4.2,x,.155,-4.5,0x6a6280));
  const glow=add(new THREE.PointLight(hue,1.5,9));glow.position.set(0,.6,-4.8);fx.glow=glow;
  for(let i=0;i<34;i++){const m=add(new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.16),new THREE.MeshBasicMaterial({color:dust,transparent:true,opacity:.3})));m.position.set(Math.random()*3-1.5,Math.random()*3-1.8,-6+Math.random()*3.2);fx.mist.push(m)}}
 // name plates floating over the places you can visit
