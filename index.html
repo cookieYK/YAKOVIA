@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:calc(env(safe-area-inset-top,0px)/var(--z,1));padding-bottom:calc(env(safe-area-inset-bottom,0px)/var(--z,1))}html{scroll-padding-top:calc(env(safe-area-inset-top,0px)/var(--z,1))}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Lodge dungeon</title>
+<title>Yakovia</title>
 <meta name="claude:search" content="A playable voxel dungeon crawler called Yakovia, like Enter the Gungeon with a homestead. Pick one of four characters, find weapons with their own spells, upgrade them, and fight slimes, zombies and big bosses through random rooms over several floors. Bosses can drop a pet or a rare weapon. At home you build on a grid, grow crops, brew potions, smelt iron and clear new land as your Crafting level rises. Outside: a dusk retreat with a vault, crafting bench, merchant and dungeon gates. Anime-style interface, a spellbook menu, music; touch, keyboard or controller.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="lib/fonts.css">
@@ -8,7 +8,7 @@
 :root{color-scheme:dark;--bg:#14111d;--panel:#221d31;--line:#443b5e;--fg:#f1eefc;--mute:#a49cc0;--gold:#ffc857;--teal:#5ff5e0;--hp:#ff5d7a}
 html,body{height:100%}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font:600 14px var(--head);overflow:hidden}
 #stage{position:relative;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block}
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(16,10,44,.4) 100%)}
@@ -21,12 +21,12 @@ canvas{display:block}
 #msg{position:absolute;top:120px;left:16px;right:16px;text-align:center;font-weight:600;text-shadow:0 2px 4px #000;pointer-events:none}
 #pad{position:absolute;width:110px;height:110px;border-radius:50%;border:2px solid var(--line);background:rgba(34,29,49,.5);left:24px;bottom:28px;pointer-events:none}
 #knob{position:absolute;width:48px;height:48px;border-radius:50%;background:var(--mute);left:29px;top:29px}
-button{font:700 15px Inter,system-ui,sans-serif;color:var(--fg);background:var(--panel);border:2px solid var(--line);cursor:pointer;touch-action:none}
+button{font:600 15px var(--head);color:var(--fg);background:var(--panel);border:2px solid var(--line);cursor:pointer;touch-action:none}
 #fire{position:absolute;right:24px;bottom:32px;width:92px;height:92px;border-radius:50%;background:#7a2b48;border-color:var(--hp)}
 #roll{position:absolute;right:126px;bottom:24px;width:66px;height:66px;border-radius:50%}
 #queue{position:absolute;top:10px;left:max(16px,calc(env(safe-area-inset-left,0px)/var(--z,1)));right:max(16px,calc(env(safe-area-inset-right,0px)/var(--z,1)));max-width:380px;margin:0 auto;background:rgba(34,29,49,.92);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
 #queue h1{margin:0 0 2px;font-size:18px;color:var(--teal)}#queue p{margin:0 0 10px;font-size:12px;color:var(--mute)}
-#modes{display:flex;gap:8px}#modes button{flex:1;border-radius:10px;padding:10px 4px}#modes small{display:block;font:400 11px Inter,system-ui,sans-serif;color:var(--mute)}
+#modes{display:flex;gap:8px}#modes button{flex:1;border-radius:10px;padding:10px 4px}#modes small{display:block;font:600 11px var(--head);color:var(--mute)}
 #party{font-size:13px;margin-top:8px;min-height:1.3em}
 #view{position:absolute;right:24px;bottom:142px;border-radius:12px;padding:10px 14px;font-size:13px}
 #fade{position:absolute;inset:0;background:#05040a;opacity:0;pointer-events:none}
@@ -115,6 +115,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 #tracker b{display:block;font:italic 800 13px var(--head);text-transform:uppercase;color:var(--c)}#tracker span{display:block;height:6px;margin:2px 0;background:#2a2444}#tracker i{display:block;height:100%;background:var(--c);transition:width .25s}#tracker small{display:block;font:600 9px var(--head);color:var(--mute)}
 #xpdrops{position:absolute;right:18px;top:214px;width:150px;height:0;pointer-events:none}
 .xpd{position:absolute;right:0;top:0;white-space:nowrap;font:italic 800 17px var(--head);color:#fff;text-shadow:2px 2px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink);animation:xpd 1.1s ease-out forwards}
+.xpd.more{animation-name:xpdmore}@keyframes xpdmore{0%{scale:1.18}15%{scale:1}70%{translate:0 0;opacity:1}100%{translate:0 -52px;opacity:0}}
 .xpd i{display:inline-block;width:10px;height:10px;margin-right:7px;transform:rotate(45deg);background:var(--c);border:2px solid var(--ink)}
 @keyframes xpd{0%{translate:0 24px;opacity:0}15%{translate:0 0;opacity:1}70%{opacity:1}100%{translate:0 -52px;opacity:0}}
 #combo{top:248px}
@@ -277,7 +278,7 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
 #tags{display:none;position:absolute;inset:0;pointer-events:none;overflow:hidden}.lobbying #tags{display:block}
 #tags div{position:absolute;translate:-50% -100%;text-align:center;white-space:nowrap;padding:1px 8px 2px;background:rgba(11,16,32,.85);border:2px solid var(--teal);box-shadow:3px 3px 0 var(--ink);font:italic 800 14px var(--head)}#tags small{display:block;font:800 10px var(--head);color:var(--teal);text-transform:uppercase}#tags [hidden]{display:none}
 #net{display:none;position:absolute;top:10px;left:max(14px,calc(env(safe-area-inset-left,0px)/var(--z,1)));padding:5px 11px;font-size:13px;background:#6a3bb0;color:#fff6dc;border-color:#170b30;box-shadow:2px 2px 0 var(--ink)}#net::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;background:#8dff7a}#net.off::before{background:#ff9db0}.lobbying #net:not([hidden]){display:block}.lobbying.building #net{display:none}
-#net:not([hidden])~#hint{top:52px}.crewed:not(.lobbying) #tags{display:block}#invite{position:absolute;top:max(98px,20%);left:0;right:0;margin:0 auto;width:max-content;z-index:3;display:flex;align-items:center;gap:10px;max-width:min(calc(94vw/var(--z,1)),560px);padding:8px 12px;background:var(--ink);border:3px solid var(--teal);box-shadow:5px 5px 0 rgba(0,0,0,.4);font:800 15px var(--head);color:var(--paper)}#invite[hidden]{display:none}#invite span{flex:1}#invite button{padding:7px 13px;font-size:14px;white-space:nowrap}
+#net:not([hidden])~#hint{top:52px}.crewed:not(.lobbying) #tags{display:block}#invite{position:absolute;top:max(98px,20%);left:0;right:0;margin:0 auto;width:max-content;z-index:2!important;display:flex;align-items:center;gap:10px;max-width:min(calc(94vw/var(--z,1)),560px);padding:8px 12px;background:var(--ink);border:3px solid var(--teal);box-shadow:5px 5px 0 rgba(0,0,0,.4);font:800 15px var(--head);color:var(--paper)}#invite[hidden]{display:none}#invite span{flex:1}#invite button{padding:7px 13px;font-size:14px;white-space:nowrap}
 #fadd{display:flex;gap:8px;margin:8px 0}#fname{flex:1;min-width:0;box-sizing:border-box;padding:8px 10px;font:800 16px var(--head);color:var(--fg);background:#fffaf0;border:2px solid #7a5528;border-radius:3px}#fgo{padding:8px 18px;font-size:15px;background:#ffc857;color:#2c1558}#pgfriends p{margin:4px 0;font-size:14px}#fmsg{color:#a3271c;font-weight:800}#fmsg.fine{color:#2c6e3f}#fmsg:empty,#fnameme[hidden]{display:none}#fnameme{padding:8px 18px;font-size:15px;background:#ffc857;color:#2c1558}
 #flist>div,#fasks>div{display:flex;align-items:center;gap:8px;min-height:44px;padding:5px 0;border-bottom:1px solid rgba(90,60,30,.25);font:800 16px var(--head)}#flist span,#fasks span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#flist small,#fasks small{display:block;font:600 12px var(--head);opacity:.8}#flist i{flex:none;width:11px;height:11px;border:2px solid #2a1a10;border-radius:50%;background:#a99a80}#flist i.on{background:#3fae4a}#flist button,#fasks button{padding:7px 12px;font-size:13px;box-shadow:2px 2px 0 var(--ink)}#flist .go,#fasks .go{background:#ffc857;color:#2c1558}
 #book.new::after,#tabs button.new::after{content:"";position:absolute;top:2px;right:2px;width:15px;height:15px;border-radius:50%;background:#ff4a6a;border:3px solid #fff6dc}#tabs button{position:relative}@media(orientation:landscape) and (max-height:430px){#tabs{gap:3px;top:44px;bottom:6px}#tabs button{gap:0;padding:1px 0;font-size:11px;border-width:2px}#tabs img{width:20px;height:20px}}#tpals{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}#tpals button{padding:9px 16px;font-size:16px}
@@ -333,6 +334,24 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
 @media(max-height:480px){#tmain{padding-top:calc(4vh/var(--z,1));gap:8px}#logo{font-size:min(calc(19vw/var(--z,1)),calc(30vh/var(--z,1)))}#tmain button{padding:7px}#tmain #topt{margin-bottom:14px}}
 #wmap{position:absolute;top:10px;right:max(12px,calc(env(safe-area-inset-right,0px)/var(--z,1)));width:120px;height:120px;padding:0;overflow:hidden;background:#1b2440;border:3px solid var(--paper);border-radius:4px;box-shadow:4px 4px 0 var(--ink);transform:none}#wmap canvas{display:block;width:100%;height:100%;pointer-events:none}.building #wmap,#stage.won #wmap{display:none}@media(max-height:430px){#wmap{width:108px;height:108px}.lobbying:not(.dungeon) #wmap:not([hidden])~#book{margin-top:-24px}}
 #bigmap>div{width:min(calc(94vw/var(--z,1)),780px);max-width:none}@media(max-height:480px){#bigmap .cfoot{margin-top:6px}#bigmap .cfoot button{padding:7px 16px}#mlist li{padding:2px 0!important;font-size:13px}}#skills .sg button:last-child:nth-child(odd){grid-column:span 2}#mbody{display:flex;gap:16px;align-items:flex-start}#mbody canvas{flex:none;width:min(calc(calc(100vh/var(--z,1)) - 150px),58%);aspect-ratio:1;border:3px solid #3b2614;border-radius:4px}#mlist{flex:1;min-width:0;margin:0;padding:0;list-style:none;font:700 14px/1.25 var(--head)}#mlist li{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid rgba(90,60,30,.25)}#mlist i{flex:none;width:12px;height:12px;border:2px solid #2a1a10;transform:rotate(45deg)}#mlist span{flex:1}#mlist small{font:600 12px var(--head);opacity:.75}#mnote{align-self:center;font:600 13px var(--head)}@media(max-width:600px){#mbody{flex-direction:column}#mbody canvas{width:100%}}
+/* ---- polish: panels that keep their frame while the text inside scrolls, results you can read at a glance, counters that fit a phone on its side ---- */
+#queue p{color:#c9bfe6}
+#notes,.card,#crew{overflow:hidden}#ncard,.card>div{display:flex;flex-direction:column;max-height:100%}#nlist,#hlist,#blist{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#6a3bb0 transparent}#ncard h1,.card h1{flex:none}.card .cfoot,#btabs,#bmsg{flex:none}#nlist,#blist{padding-right:8px;margin-right:-8px}#nlist h2:first-child{margin-top:0}#nclose{position:absolute;float:none;top:-20px;right:-16px;margin:0;z-index:1}
+#mbody{min-height:0;overflow-y:auto}
+#ucard h1{font-size:23px;white-space:nowrap}
+#end p{color:#cfc5ea;font:600 14px/1.4 var(--head)}#end p:empty{display:none}
+#eloot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:620px}#eloot:empty{display:none}#eloot div{display:flex;align-items:center;gap:5px;padding:2px 12px 2px 5px;background:#1b1435;border:2px solid #4b3a86;border-radius:4px;font:italic 800 18px var(--head);color:var(--paper);animation:pop .35s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(.35s + var(--i)*.09s)}#eloot img{width:32px;height:32px}#eloot small{font:600 12px var(--head);color:#b9aee0}#eloot .fine{border-color:#ffc857;background:#3a2a14;color:#ffe08a}
+@keyframes pop{0%{scale:.4;opacity:0}100%{scale:1;opacity:1}}
+#xp i{transition:width .9s cubic-bezier(.2,.8,.3,1) .7s}#xp b em{margin-left:7px;padding:0 7px;font:800 12px var(--head);background:#ffc857;color:#170b30;border-radius:3px}
+#tag{transition:opacity .25s}
+/* in a fight, XP counts up beside the skill bar so nothing covers the damage numbers */
+#stage:not(.lobbying) #xpdrops{left:max(152px,calc(env(safe-area-inset-left,0px)/var(--z,1) + 136px));right:auto;top:50px;width:auto;margin:0}#stage:not(.lobbying) .xpd{transform:none;left:0;right:auto;width:max-content;font-size:15px;animation-name:xpdside}#stage:not(.lobbying) .xpd.more{animation-name:xpdsidemore}@keyframes xpdside{0%{translate:-14px 0;opacity:0}15%{translate:0 0;opacity:1}75%{opacity:1}100%{opacity:0}}@keyframes xpdsidemore{0%{scale:1.22}18%{scale:1}75%{opacity:1}100%{opacity:0}}
+@media(max-aspect-ratio:1/1){#stage:not(.lobbying) #xpdrops{top:222px}}
+#end #xp>div{width:auto;min-width:190px}#end #xp b{white-space:nowrap}#eloot .fine{padding-left:11px}#hbind[hidden]~#hclose{margin-left:auto}@media(max-aspect-ratio:1/1){#mbody #mlist{width:100%;flex:none}}
+.short #vault h1{font-size:20px;margin-bottom:4px}.short #vault{top:8px;max-height:calc(100% - 16px)}.short .store .awning{height:16px;margin-bottom:7px;grid-column:1/-1}
+.short .wide .store,.short .store{display:block}.short .store.shop{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px}.short .store.shop .shopfloor,.short .store.shop .none{grid-column:1/-1}.short .store.shop .till,.short .store.shop .cats{margin-bottom:8px}.short .store.shop .cats{justify-content:flex-end}.short .store.shop .says{display:none}
+.short #have{display:flex;align-items:center;gap:10px;margin-bottom:7px}.short #have b{white-space:nowrap}.short #have span{flex:1}.short #have small{white-space:nowrap}.short #have p:not(.made){display:none}.short #have p.made{margin:0}
+.short .wide .shopfloor{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.short .wide .window{grid-template-columns:104px minmax(0,1fr)}.short .glass{min-height:130px;border-bottom:0;border-right:4px solid #3b2614}.short .glass canvas{width:104px!important;height:104px!important}.short .info{padding:7px 9px;gap:5px}.short .cats button{padding:4px 9px}
 /* one size for everything on screen: --ui for the buttons and bars of play, --pz for pages and pop-ups. sizeUi() picks both */
 .hud,#wmap,#boss,#msg,#pad,#roll,#jump,#fire,#use,#buildb,#build,#invite,#bar,#tracker,#xpdrops,#combo,#chain,#lock,#spell,#book,#hint,#net,#toast,#cut{--z:var(--ui,1);zoom:var(--ui,1)}
 #queue,#vault,#bag,#end,#title,.card,#crew,#notes,#update{--z:var(--pz,1);zoom:var(--pz,1)}
@@ -395,7 +414,7 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
 <div id="tmode" hidden><h1></h1><div id="tways"><button id="wworld">Play online<small>Meet other players in the open world</small></button><button id="wfriend">Play with friends<small>A private world with its own code</small></button><button id="wsolo">Play solo<small>No internet needed</small></button></div>
 <div id="tfriend" hidden><div id="tpals" hidden></div><button id="whost">Host a world</button><p>Or enter a friend's code</p><div id="boxes" role="status"></div><div id="letters"></div></div><p id="twait" role="status"></p><div id="tmfoot"><button id="wback">Back</button><button id="wjoin" hidden>Join</button></div></div></div>
 <div id="fade"></div>
-<div id="end" hidden><h1></h1><p></p><div id="xp"></div><button id="again" hidden><span></span><small></small><small class="hard"></small></button><button id="go">Back to the lobby</button></div>
+<div id="end" hidden><h1></h1><p></p><div id="eloot"></div><div id="xp"></div><button id="again" hidden><span></span><small></small><small class="hard"></small></button><button id="go">Back to the lobby</button></div>
 </div>
 <div id="bigmap" class="card" role="dialog" aria-modal="true" aria-labelledby="mhead" hidden><div><h1 id="mhead">The wilds</h1><div id="mbody"><canvas width="960" height="960" aria-label="Map of the wilds"></canvas><ul id="mlist"></ul></div><div class="cfoot"><span id="mnote"></span><button id="mclose">Close</button></div></div></div>
 <div id="howto" class="card" role="dialog" aria-modal="true" aria-labelledby="hhead" hidden><div><h1 id="hhead">How to play</h1><div id="hlist"></div><div class="cfoot"><button id="hbind">Change controls</button><button id="hclose">Got it</button></div></div></div>
@@ -1505,16 +1524,19 @@ function drawSkills(){const hex=k=>"#"+TINT[k].toString(16).padStart(6,"0"),L=[[
  box.children[1].textContent="Total level: "+total()}
 const skillBar=st=>{const l=levelOf(xp[st]);return{l,pct:toNext(xp[st])}};
 const hex=st=>"#"+TINT[st].toString(16).padStart(6,"0");
-let dropSum={},dropWait=0;
+let dropSum={},dropWait=0;const dropOn={};
 function gainXp(st,amount){const n=Math.min(Math.max(1,Math.round(amount)),need(CAP)-xp[st]),before=levelOf(xp[st]);if(n<=0)return;xp[st]+=n;if(playing)haul.xp[st]+=n;try{localStorage.setItem("dgxp",JSON.stringify(xp))}catch(e){}
  if(levelOf(xp[st])>before){toast(SKILL[st]+" "+levelOf(xp[st]),"Level up!",hex(st));SFX.play("level");if(playing)hud()}
  // hits that land together show as one drop
  dropSum[st]=(dropSum[st]||0)+n;if(!dropWait)dropWait=setTimeout(showDrops,70)}
-function showDrops(){dropWait=0;const sum=dropSum;dropSum={};for(const st in sum){const e=document.createElement("div");e.className="xpd";e.style.setProperty("--c",hex(st));e.append(document.createElement("i"),"+"+sum[st]+" "+SKILL[st]);$("xpdrops").append(e);setTimeout(()=>e.remove(),1100);
+function showDrops(){dropWait=0;const sum=dropSum;dropSum={};for(const st in sum){const old=dropOn[st],on=old&&old.e.isConnected&&performance.now()-old.at<750,n=sum[st]+(on?old.n:0),e=document.createElement("div");if(old){old.e.remove();clearTimeout(old.t)}e.className="xpd"+(on?" more":"");e.style.setProperty("--c",hex(st));e.style.marginTop=Object.keys(dropOn).filter(k=>k!==st&&dropOn[k].e.isConnected).length*28+"px";e.append(document.createElement("i"),"+"+n+" "+SKILL[st]);$("xpdrops").append(e);dropOn[st]={e,n,at:performance.now(),t:setTimeout(()=>e.remove(),1100)};
   const{l,pct}=skillBar(st),t=$("tracker");t.hidden=false;t.style.setProperty("--c",hex(st));t.querySelector("b").textContent=SKILL[st]+" "+l;t.querySelector("i").style.width=pct+"%";t.querySelector("small").textContent=l>=CAP?"Max level":xp[st]+" / "+need(l+1)+" XP";clearTimeout(showDrops.t);showDrops.t=setTimeout(()=>t.hidden=true,3200)}}
-// end of a run: what each skill picked up
+// end of a run: what you carried out, as pictures
+function lootRow(won){const el=$("eloot"),ic=itemIcons();el.innerHTML="";let i=0;const chip=(img,t,sub,fine)=>{const d=document.createElement("div");if(fine)d.className="fine";d.style.setProperty("--i",i++);if(img){const g=new Image();g.src=img;g.alt="";d.append(g)}d.append(t);if(sub){const s=document.createElement("small");s.textContent=sub;d.append(s)}el.append(d)};
+ if(haul.rare&&won)chip("",haul.rare,"Rare drop",true);for(const g of new Set(haul.gear||[]))chip("",g,"Found",true);if(won)for(const[k,n]of[["coin","coins"],["gel","gel"],["cloth","cloth"],["iron","iron ore"],["core",haul.core>1?"boss cores":"boss core"]])if(haul[k]>0)chip(ic[k],"+"+haul[k],n)}
+// what each skill picked up. The bars fill from where they were
 function award(){const el=$("xp");el.innerHTML="";let any=false;for(const st in haul.xp){const got=haul.xp[st];if(!got)continue;any=true;const{l,pct}=skillBar(st),row=document.createElement("div");row.innerHTML="<b></b><span><i></i></span><small></small>";
-  row.querySelector("b").textContent="+"+got+" "+SKILL[st]+" XP";const bar=row.querySelector("i");bar.style.width=pct+"%";bar.style.background=hex(st);row.querySelector("small").textContent=SKILL[st]+" level "+l+". "+(l>=CAP?"Max level":need(l+1)-xp[st]+" XP to go");el.append(row)}
+  row.querySelector("b").textContent="+"+got+" "+SKILL[st]+" XP";const bar=row.querySelector("i"),was=xp[st]-got,wasL=levelOf(was),a=need(l),z=need(Math.min(CAP,l+1));bar.style.width=(wasL<l||z<=a?0:Math.max(0,(was-a)/(z-a)*100))+"%";requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width=pct+"%"}));bar.style.background=hex(st);if(l>wasL){const m=document.createElement("em");m.textContent="Level up";row.querySelector("b").append(m)}row.querySelector("small").textContent=SKILL[st]+" level "+l+". "+(l>=CAP?"Max level":need(l+1)-xp[st]+" XP to go");el.append(row)}
  if(!any)el.textContent="No damage dealt, so no XP this run."}
 // the boss is down: turn to the camera and dance before the results fade in
 function victory(){ground_();for(const w of rings)world.remove(w.m);rings=[];for(const o of shots)world.remove(o.m);shots=[];firing=false;for(const k in keys)keys[k]=false;win={t:0};shake=0;P.inv=0;P.roll=0;P.swing=0;P.m.visible=true;
@@ -1527,8 +1549,8 @@ function winTick(dt){win.t+=dt;for(const m of[P.m,...(pet?[pet.m]:[]),...allies.
 function finish(won){tally(won?"clear":"death");if(!won)SFX.play("fell");playing=false;crewed=!!run;leaveRun();const best=topTier(dest),opened=won&&tierOn>=best&&best<MAXTIER;if(opened){stat.tier={...stat.tier,[dest]:best+1};tierPick[dest]=best+1;try{localStorage.setItem("dgstat",JSON.stringify(stat))}catch(e){}}$("again").hidden=!won;if(won)offerMore();$("bag").hidden=$("queue").hidden=true;died=!won;$("go").textContent=won?ZONES[dest]?"Back outside":"Back to town":"Drop back in";award();$("tracker").hidden=true;$("xpdrops").textContent="";if(won){for(const k of["coin","gel","cloth","iron","core"])bank[k]=(bank[k]||0)+haul[k];lastHaul={...haul}}
  try{localStorage.setItem("dgbank",JSON.stringify(bank))}catch(e){}
  $("end").hidden=false;J.intro=null;$("cut").hidden=true;$("combo").hidden=true;$("end").querySelector("h1").textContent=won?tierOn>1?"Difficulty "+tierOn+" cleared":"You cleared the dungeon":"You fell";
- $("end").querySelector("p").textContent=won?"Banked in your vault: "+haul.coin+" coins, "+haul.gel+" slime gel, "+haul.cloth+" cloth, "+(haul.iron?haul.iron+" iron ore, ":"")+haul.core+" boss core."+(haul.rare?" Rare drop: "+haul.rare+"!":"")+(haul.gear&&haul.gear.length?" Found: "+haul.gear.join(", ")+".":"")+" Craft more at the bench on your homestead.":"The materials from this run are lost, but you keep your gear."+(haul.gear?" You keep what you found: "+haul.gear.join(", ")+".":" Try again.");
- if(opened){const e=$("end").querySelector("p");e.textContent="Difficulty "+topTier(dest)+" is open. "+e.textContent}
+ $("end").querySelector("p").textContent=won?"Your loot is safe in your vault.":"You lost the materials from this run, but you keep your gear"+(haul.gear&&haul.gear.length?" and what you found.":".");lootRow(won);
+ if(opened){const e=$("end").querySelector("p");e.textContent+=" Difficulty "+topTier(dest)+" is open."}
  const fresh=Object.keys(UNLOCK).filter(k=>unlocked(k)&&!had.has(k));if(fresh.length)$("end").querySelector("p").textContent+=" New in Character: "+fresh.map(k=>UNLOCK_NAME[k]).join(", ")+".";
  $("bank").textContent=bankText();$("boss").hidden=true;firing=false}
 // hand the last scene's shapes back to the graphics chip before dropping it
@@ -2570,7 +2592,7 @@ function openMap(){endGather();for(const k in keys)keys[k]=false;const p=P.m.pos
  for(const q in PLACES){const[x,y]=at(...placeXZ(q)),on=seenPlaces.has(q);if(taken.some(t=>x>t[0]-9&&x<t[1]+9&&y>t[2]-9&&y<t[3]+9))continue;mark(g,x,y,11,"#ffc857",on);if(on)name(PLACE_NAME[PLACES[q]],x,y+30,"#ffe9b0",21)}
  for(const q of othersOut()){const[x,y]=at(q.px,q.pz);g.beginPath();g.arc(x,y,11,0,7);g.fillStyle="#5ff5e0";g.strokeStyle="#0b1020";g.lineWidth=5;g.stroke();g.fill();name(q.name,x,y-28,"#bffcf2",22)}
  meMark(g,...at(p.x,p.z),26,Math.PI-P.m.rotation.y);
- const far=(x,z)=>Math.round(Math.hypot(x-p.x,z-p.z)),L=[...TOWNMARK.map(([n,x,z,c])=>[n,far(x,z),c]),...Object.values(ZONES).map(Z=>[Z.name,far(Z.stop.x,Z.stop.z),Z.hue]),...Object.keys(PLACES).filter(q=>seenPlaces.has(q)).map(q=>[PLACE_NAME[PLACES[q]],far(...placeXZ(q)),"#ffc857"]).sort((a,b)=>a[1]-b[1]).slice(0,4)],el=$("mlist");el.textContent="";for(const[n,d,c]of L){const li=document.createElement("li"),i=document.createElement("i"),t=document.createElement("span"),b=document.createElement("small");i.style.background=c;t.textContent=n;b.textContent=d+" steps";li.append(i,t,b);el.append(li)}
+ const far=(x,z)=>Math.round(Math.hypot(x-p.x,z-p.z)),L=[...[...TOWNMARK.map(([n,x,z,c])=>[n,far(x,z),c]),...Object.values(ZONES).map(Z=>[Z.name,far(Z.stop.x,Z.stop.z),Z.hue])].sort((a,b)=>a[1]-b[1]),...Object.keys(PLACES).filter(q=>seenPlaces.has(q)).map(q=>[PLACE_NAME[PLACES[q]],far(...placeXZ(q)),"#ffc857"]).sort((a,b)=>a[1]-b[1]).slice(0,4)],el=$("mlist");el.textContent="";for(const[n,d,c]of L){const li=document.createElement("li"),i=document.createElement("i"),t=document.createElement("span"),b=document.createElement("small");i.style.background=c;t.textContent=n;b.textContent=d+" steps";li.append(i,t,b);el.append(li)}
  $("mnote").textContent=[...seenPlaces].filter(q=>PLACES[q]).length+" of "+Object.keys(PLACES).length+" places found";$("bigmap").hidden=false;$("wmap").hidden=true;SFX.play("page")}
 function closeMap(){$("bigmap").hidden=true}
 // ---- small animals ----
@@ -2969,6 +2991,13 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
+ ["0.3.10",
+ "Tidied up all over: one lettering style everywhere, and pop-ups that always fit the screen.",
+ "The victory screen shows what you brought home as pictures, says when you leveled up, and fills your XP bars.",
+ "In a fight, XP counts up beside your skill bar, so you can see your damage.",
+ "On a phone held sideways, the shop and the crafting bench fit far more on screen.",
+ "Your name tag steps aside while you walk, and invites from friends no longer hide behind shop signs.",
+ "The map lists the nearest places first."],
  ["0.3.9","Come home in style: when you finish or leave a dungeon, or take the portal back to a town, you float down in a beam of light. Tap or press a button to skip it.","Friends see you beam in too, once they have this update.","Softer, quieter footsteps. They no longer ring like a broken piano, and neither does metal armor."],
  ["0.3.8","All new sounds. Your footsteps change with the ground: stone, grass, dirt, gravel, planks, mud, snow and water. Metal armor clinks as you walk.","Every weapon has its own swing or shot, and hits sound like what you hit: slimes, bones, armor or something much bigger.","Coins, gel, iron, cloth, potions, hearts and gear each have their own pickup sound.","The big bosses have new voices and heavier steps.","New sounds for chopping, mining, fishing, crafting, doors, chests, the shop, your book and leveling up.","Dungeons echo, and each area has its own sounds in the background, like frogs in the swamp and wind on the peak.","Music and sound effects now have volume steps in Settings: Full, 70%, 40% or Off."],
  ["0.3.7","New lighting and colors everywhere: a real sky over each area, lamps that glow, a soft light around you and your enemies, and colors that stand out without hurting your eyes.","The four big bosses move with more weight. They bend, lean and flinch, their tails and wings trail behind them, and they keep busy between attacks.","17 new places to find in the wilds, each with a chest: a windmill, pumpkin farms, an old mine, a hot spring, a frog idol, traders, a giant oak and more.","New roads join the swamp, the mountain, the castle and the cave in one big ring. Lamps along the road glow in the color of the area they lead to, and there are more signposts.","Each area now has its own small creatures and spills over a little into the land around it. Watch for birds overhead and smoke over the camps.","To play together, make sure your friends update too."],
@@ -3148,7 +3177,7 @@ function lobbyTick(dt){
   else if((o.wait-=dt)<0){o.wait=3+Math.random()*5;if(Math.random()<.5)emote(o.m,["wave","dance","wiggle","hop"][rand(4)]);else o.to=[o.home[0]+Math.random()*2.4-1.2,o.home[1]+Math.random()*2.4-1.2]}
   animate(o.m,dt,w,false,"walk")})}
 // your name and total level float over your head in the lobby
-function nameTag(){const e=$("tag"),show=$("bag").hidden&&$("maker").hidden&&$("vault").hidden&&!build&&!(task&&task.wild)&&P.m.position.y>-.2;e.hidden=!show;if(!show)return;const v=P.m.position.clone();v.y+=1.58+hereY(v.x,v.z);v.project(activeCam());const st=$("stage");
+function nameTag(){const e=$("tag"),show=$("bag").hidden&&$("maker").hidden&&$("vault").hidden&&!build&&!(task&&task.wild)&&P.m.position.y>-.2;e.hidden=!show;if(!show)return;const now=performance.now();if(P.walk||P.roll>0||P.air||!P.still)P.still=now;e.style.opacity=now-P.still>450?1:0;const v=P.m.position.clone();v.y+=1.58+hereY(v.x,v.z);v.project(activeCam());const st=$("stage");
  e.style.left=(v.x+1)/2*st.clientWidth+"px";e.style.top=(1-v.y)/2*st.clientHeight+"px";e.firstChild.textContent=userName();e.lastChild.textContent="Total level "+total()}
 function ambience(dt){clock+=dt;if(!lobby)return;fx.glow.intensity=1.4+Math.sin(clock*2)*.4;
  fx.flames.forEach((f,i)=>{f.scale.y=1+Math.sin(clock*11+i*2)*.18+Math.sin(clock*23+i)*.1;f.rotation.y=f.isGroup?Math.sin(clock*3+i)*.35:clock*2+i;if(f.isGroup)f.rotation.z=Math.sin(clock*5+i*1.7)*.07});fx.lights.forEach((l,i)=>l.intensity=.9+Math.sin(clock*13+i*3)*.15);
