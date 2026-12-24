@@ -156,7 +156,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 #hint{position:absolute;top:14px;left:max(16px,calc(env(safe-area-inset-left,0px)/var(--z,1)));max-width:52%;pointer-events:none;font:italic 800 13px var(--head);text-transform:uppercase;text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink)}
 button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);outline-offset:2px;box-shadow:0 0 14px var(--gold)}
 #bag{z-index:4!important;touch-action:pan-y}#bag button{touch-action:pan-y}
-#bworn{grid-template-columns:repeat(5,minmax(0,52px));justify-content:center}#bbar{grid-template-columns:repeat(4,minmax(0,52px));justify-content:center}
+#bworn{grid-template-columns:repeat(6,minmax(0,52px));justify-content:center}#bbar{grid-template-columns:repeat(4,minmax(0,52px));justify-content:center}
 #bpick{min-height:92px;margin-top:6px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center}#bpick p{margin:0;font:600 12px var(--head)}#bpick p small{display:block;color:var(--mute)}
 #bpick div{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;align-items:center}#bpick button{font-size:12px;padding:5px 11px;box-shadow:2px 2px 0 var(--ink)}#bpick span{font:italic 800 11px var(--head);color:var(--gold);text-transform:uppercase}
 /* action bar */
@@ -456,7 +456,7 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
  el("ulater").onclick=()=>{if(step==="progress")(window.YakoviaApp||YakoviaWeb).cancelUpdate();step="";box.hidden=true};
  box.addEventListener("keydown",e=>{e.stopPropagation();if(e.code==="Escape")el("ulater").click()})})();
 </script>
-<script src="lib/three.min.js"></script><script src="lib/sound.js"></script><script src="lib/juice.js"></script><script src="lib/look.js"></script><script src="lib/lava.js"></script><script src="lib/places.js"></script><script src="lib/areas.js"></script><script src="lib/digs.js"></script><script src="lib/lairs.js"></script><script src="lib/bank.js"></script><script src="lib/bosses.js"></script>
+<script src="lib/three.min.js"></script><script src="lib/sound.js"></script><script src="lib/juice.js"></script><script src="lib/look.js"></script><script src="lib/lava.js"></script><script src="lib/places.js"></script><script src="lib/areas.js"></script><script src="lib/digs.js"></script><script src="lib/lairs.js"></script><script src="lib/capes.js"></script><script src="lib/bank.js"></script><script src="lib/bosses.js"></script>
 <script>
 const mats=new Map(),mat=(key,make)=>{let m=mats.get(key);if(!m)mats.set(key,m=make());return m};
 const cube=(w,h,d,x,y,z,c,glow)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat((glow?"g":"l")+c,()=>glow?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c})));m.position.set(x,y,z);if(!glow)m.castShadow=m.receiveShadow=true;return m};
@@ -525,7 +525,7 @@ function plateArmor(o,body,head,arms,legs,glow){const E=o.E||0;
   const kg=kiteGeo(),add=(geo,c,z,m)=>{const q=part(g,.1,.1,.1,0,0,z,c,false);q.geometry=geo;if(m)q.material=ink;return q};add(kg.line,s.K,-.008,1);add(kg.rim,s.K,0);add(kg.face,s.A,.012);plate(g,.028,.36,.016,0,-.02,.062,s.K,.007,false);plate(g,.3,.028,.016,0,.05,.062,s.K,.007,false)}}
 // the same shapes laid out on their own, for icons and drops
 function gearModel(set,slot){const g=new THREE.Group(),o={hair:0x2a1e58,glow:0x5ff5e0,["a"+slot]:set},body=joint(g,0,0,0),head=joint(g,0,.56,.01),arms=[-1,1].map(k=>joint(g,k*.27,.53,0)),legs=[-.11,.11].map(x=>joint(g,x,.22,0));
- plateArmor(o,body,head,arms,legs,o.glow);leatherGear(o,body,head,arms,legs,o.glow);wizardGear(o,body,head,arms,legs,o.glow);const b=new THREE.Box3().setFromObject(g),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()),t=new THREE.Group(),k=.44/Math.max(s.x,s.y,s.z);g.position.sub(c);t.add(g);t.scale.setScalar(k);t.rotation.y=slot==="boots"?-.35:0;return t}
+ plateArmor(o,body,head,arms,legs,o.glow);leatherGear(o,body,head,arms,legs,o.glow);wizardGear(o,body,head,arms,legs,o.glow);capeOn(o,body,[]);const b=new THREE.Box3().setFromObject(g),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()),t=new THREE.Group(),k=.44/Math.max(s.x,s.y,s.z);g.position.sub(c);t.add(g);t.scale.setScalar(k);t.rotation.y=slot==="boots"?-.35:slot==="cape"?Math.PI+.5:0;return t}
 // a flat shape with bevelled edges. plane "xz" lies along the blade, "zy" stands in the plane of a bow, "xy" faces front
 const cuts=new Map();
 function cutGeo(pts,thick,bevel,plane,hole,grow=0){const key=JSON.stringify([pts,thick,bevel,plane,hole,grow]);if(cuts.has(key))return cuts.get(key);const path=(P,S)=>{const s=new S();P.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath&&s.closePath();return s},s=path(pts,THREE.Shape);if(hole)s.holes.push(path(hole,THREE.Path));
@@ -615,7 +615,7 @@ const turn=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));
 const BACK={sword:{q:turn(0,0,-.7).multiply(turn(Math.PI/2,0,0)),mid:[0,0,.35]},staff:{q:turn(0,0,-.7),mid:[0,.14,0]},
  bow:{q:turn(0,0,-.65).multiply(turn(0,Math.PI/2,0)),mid:[0,0,-.08]},crossbow:{q:turn(0,0,-.6).multiply(turn(-Math.PI/2,0,0)),mid:[0,0,.1]}};
 function stow(u){const w=u.weapon,b=BACK[u.kind];if(w.parent===u.body)return;u.body.add(w);u.held=false;if(u.grip)u.grip.visible=false;if(u.kind==="bow"){w.userData.arrow.visible=false;w.userData.pull(0)}
- w.quaternion.copy(b.q);w.position.set(0,.4,-.3).sub(new THREE.Vector3(...b.mid).multiply(w.scale).applyQuaternion(b.q))}
+ w.quaternion.copy(b.q);w.position.set(0,.4,u.caped?-.37:-.3).sub(new THREE.Vector3(...b.mid).multiply(w.scale).applyQuaternion(b.q))}
 // keep it in hand for a moment after the last attack
 function unsling(u){u.out=1.6;if(u.grip)u.grip.visible=true;const w=u.weapon;if(!w||w.parent===u.arms[1])return;u.arms[1].add(w)}
 // undo anything a punch or a draw did to the arms before the next pose is built
@@ -661,15 +661,15 @@ function makeHuman(o){const E=o.E=o.stubby||o.achest==="wizard"?0:FOREARM,g=new 
  const tail=joint(body,-.12,.52,-.18);
  const wisp=joint(g,.44,.95,-.08);wisp.add(cube(.085,.085,.085,0,0,0,glow,1),cube(.035,.035,.035,-.09,-.09,0,glow,1));wisp.children[0].rotation.set(.78,0,.78);
  if(style!=="cap"&&!hat&&!o.skull)[.11,.08,.13,.09,.06,.05].forEach((h,i)=>part(head,.088,h,.05,-.22+i*.088,.42-h/2,.195,hair,false));
- if(o.acc==="cape"){const c=shade(glow,.42);const f=joint(body,0,.53,-.2);part(f,.46,.44,.035,0,-.22,-.01,c);part(f,.465,.035,.045,0,-.42,-.01,glow,false);f.stiff=1;flaps.push(f)}
+ capeOn(o,body,flaps);if(o.acc==="cape"&&!CAPES[o.acape]){const c=shade(glow,.42);const f=joint(body,0,.53,-.2);part(f,.46,.44,.035,0,-.22,-.01,c);part(f,.465,.035,.045,0,-.42,-.01,glow,false);f.stiff=1;flaps.push(f)}
  if(o.acc==="crown"){part(head,.42,.07,.36,0,.535,0,0xffc857);for(const x of[-.17,0,.17])part(head,.07,.11,.07,x,.615,.14,0xffc857),part(head,.07,.11,.07,x,.615,-.14,0xffc857);part(head,.05,.05,.02,0,.535,.186,glow,false)}
  if(o.acc==="horns")for(const k of[-1,1]){part(head,.11,.13,.11,k*.22,.54,.02,0x3a2a3c).rotation.z=-k*.45;part(head,.07,.14,.07,k*.3,.66,.02,0xe9d2a8).rotation.z=-k*.2}
  plateArmor(o,body,head,arms,legs,glow);leatherGear(o,body,head,arms,legs,glow);wizardGear(o,body,head,arms,legs,glow);if(PLATE[o.ahat])mouth.visible=false,eyes.forEach(e=>{e.position.z=.312;e.position.y=.224+V;e.children[0].visible=false});
  const weapon=makeWeapon(o.weapon,glow);let grip=null;const motes=[];if(weapon){weapon.position.y-=E;arms[1].add(weapon);for(let i=0;i<Math.floor((o.rank||0)/3)*2;i++){const c=o.weapon==="sword3"?0xc77dff:SPELLS[o.weapon].hue,q=gem3(c,.026,.026,.05);weapon.add(q);motes.push(q)}const arm=baseOf(o.weapon);if(arm==="sword")weapon.scale.setScalar(1.22);if(arm!=="crossbow")grip=part(arms[1],.1,.055,.045,.035,-.19-E,arm==="bow"?.14:.125,skin)}
  const rig=new THREE.Group();[...g.children].forEach(c=>rig.add(c));g.add(rig);
- if(weapon){if(grip)grip.visible=false;stow({weapon,kind:baseOf(o.weapon),body,grip})}
+ if(weapon){if(grip)grip.visible=false;stow({weapon,kind:baseOf(o.weapon),body,grip,caped:!!CAPES[o.acape]})}
  const shade_=contact();g.add(shade_);
- g.userData={E,shade:shade_,weapon,grip,brows,mouth,flaps,out:0,kind:baseOf(o.weapon),armId:o.weapon,motes,rig,legs,arms,head,body,eyes,tail,wisp,t:Math.random()*5};return g}
+ g.userData={E,caped:!!CAPES[o.acape],shade:shade_,weapon,grip,brows,mouth,flaps,out:0,kind:baseOf(o.weapon),armId:o.weapon,motes,rig,legs,arms,head,body,eyes,tail,wisp,t:Math.random()*5};return g}
 const EMOTES={hop:.9,wave:1.8,wiggle:1.8,dance:3.2,spin:1};
 const emote=(a,name)=>{const u=a.userData;u.act=name;u.at=0};
 // Poses are targets; joints ease toward them so nothing snaps.
@@ -734,7 +734,9 @@ function preview(box,look){const big=box.id==="tview";if(!pv){const r=LOOK.finis
  const small=box.id==="bkme"&&box.clientWidth>9,W=big?240:small?box.clientWidth:128,H=big?330:small?box.clientHeight:176,size=W+"x"+H;if(pv.big!==size){pv.big=size;pv.r.setSize(W,H);pv.c.aspect=W/H;pv.c.position.z=big?3.3:3.45*Math.max(1,.62/(W/H));pv.c.updateProjectionMatrix()}
  if(pv.m){pv.m.traverse(o=>{if(o.geometry)o.geometry.dispose()});pv.sc.remove(pv.m)}
  pv.m=makeHuman(look);pv.sc.add(pv.m);if(pv.r.domElement.parentNode!==box)box.append(pv.r.domElement)}
-function previewTick(dt){if(!pv||!pv.m||!pv.r.domElement.offsetParent)return;animate(pv.m,dt,false,false,"walk");pv.m.rotation.y=pvTurn+Math.sin(clock*.7)*.35;pv.r.render(pv.sc,pv.c)}
+// a cape is on your back, so putting one on turns the picture round to show it
+let pvSpin=0;const ease3=k=>k*k*(3-2*k);
+function previewTick(dt){if(!pv||!pv.m||!pv.r.domElement.offsetParent)return;animate(pv.m,dt,false,false,"walk");if(pvSpin>0)pvSpin=Math.max(0,pvSpin-dt/3);const q=1-pvSpin,turn=pvSpin?Math.PI*2*(q<.35?ease3(q/.35)/2:q<.65?.5:.5+ease3((q-.65)/.35)/2):0;pv.m.rotation.y=pvTurn+turn+Math.sin(clock*.7)*.35;pv.r.render(pv.sc,pv.c)}
 function showMaker(){const el=$("opts");el.innerHTML="";const row=label=>{const r=document.createElement("div");r.className="row";const b=document.createElement("b");b.textContent=label;const d=document.createElement("div");r.append(b,d);el.append(r);return d};
  const btn=(to,cls,on,locked,label,fn)=>{const b=document.createElement("button");b.className=cls;b.setAttribute("aria-pressed",on);b.disabled=locked;b.setAttribute("aria-label",label);b.onclick=()=>{fn();saveLook();showMaker();if(lobby&&P){const a=P.m.rotation.y;refit();P.m.rotation.y=a}SFX.play("tap")};to.append(b);return b};
  for(const[key,label]of[["skin","Skin"],["hair","Hair"],["eye","Eyes"],["shirt","Shirt"],["pants","Legs"],["shoe","Shoes"],["glow","Accent"]]){const d=row(label);
@@ -761,15 +763,15 @@ const WEAPON={fists:{cd:.3},sword:{cd:.42},bow:{cd:.5,speed:14,dmg:2.6},crossbow
 const SWING=.36,ROLL=.44;let fxs=[];const ARMS=["sword","bow","crossbow","staff"],ARMS2=ARMS.map(w=>w+"2"),ALL_ARMS=[...ARMS,...ARMS2,"sword3"],ARM_NAME={sword:"Sword",bow:"Bow",crossbow:"Crossbow",staff:"Staff",sword2:"Iron sword",bow2:"War bow",crossbow2:"Siege crossbow",staff2:"Crystal staff",sword3:"Warden's Edge"};
 const SETS={bronze:{name:"Bronze",style:"melee",hue:0xc98a48},leather:{name:"Leather",style:"range",hue:0xa9764a},wizard:{name:"Wizard",style:"magic",hue:0x8d6cf0},iron:{name:"Iron",style:"melee",hue:0xaab8d6,tier:2}};
 const SLOTS={hat:{name:"Hat",gel:6,cloth:3,core:0},chest:{name:"Chest",gel:8,cloth:6,core:1},pants:{name:"Pants",gel:6,cloth:5,core:0},boots:{name:"Boots",gel:5,cloth:3,core:0}},IRON={hat:5,chest:8,pants:6,boots:4};
-const costOf=(set,slot)=>{const c=SLOTS[slot];return SETS[set].tier?{bar:IRON[slot],cloth:c.cloth,core:c.core}:{gel:c.gel,cloth:c.cloth,core:c.core}},tierOf=slot=>gear.worn[slot]?SETS[gear.worn[slot]].tier||1:0;
+const costOf=(set,slot)=>{const c=SLOTS[slot];return SETS[set].tier?{bar:IRON[slot],cloth:c.cloth,core:c.core}:{gel:c.gel,cloth:c.cloth,core:c.core}},WORN_ON=["hat","chest","pants","boots","cape"],SLOT_NAME={hat:"Hat",chest:"Chest",pants:"Pants",boots:"Boots",cape:"Cape",weapon:"Weapon"},tierOf=slot=>gear.worn[slot]?SETS[gear.worn[slot]].tier||1:0;
 let gear={owned:{},worn:{}};try{Object.assign(gear,JSON.parse(localStorage.getItem("dggear")))}catch(e){}
 const saveGear=()=>{try{localStorage.setItem("dggear",JSON.stringify(gear))}catch(e){}};
-const wear=()=>{const o={};for(const k in SLOTS)o["a"+k]=gear.worn[k]||"none";return o};
+const wear=()=>{const o={};for(const k of WORN_ON)o["a"+k]=gear.worn[k]||"none";return o};
 const matches=(slot,style)=>gear.worn[slot]&&SETS[gear.worn[slot]].style===style;
-const gearDamage=style=>(matches("hat",style)?[0,.08,.12][tierOf("hat")]:0)+(matches("chest",style)?[0,.04,.06][tierOf("chest")]:0)+(STYLE[gear.worn.weapon]===style?boostOf(gear.worn.weapon):0);
+const gearDamage=style=>(matches("hat",style)?[0,.08,.12][tierOf("hat")]:0)+(matches("chest",style)?[0,.04,.06][tierOf("chest")]:0)+(STYLE[gear.worn.weapon]===style?boostOf(gear.worn.weapon):0)+(capeOf(gear.worn)||{dmg:0}).dmg;
 const HP=20; // health is shown as points: one hit on normal takes 20
-const hearts=()=>5+tierOf("chest")+tierOf("pants"),pace=()=>[1,1.06,1.09][tierOf("boots")];
-const statOf=(slot,set)=>(set&&SETS[set].tier?{hat:"+12% damage",chest:"+40 health, +6% damage",pants:"+40 health",boots:"+9% speed"}:{hat:"+8% damage",chest:"+20 health, +4% damage",pants:"+20 health",boots:"+6% speed"})[slot];
+const hearts=()=>5+tierOf("chest")+tierOf("pants")+(capeOf(gear.worn)||{hearts:0}).hearts,pace=()=>[1,1.06,1.09][tierOf("boots")];
+const statOf=(slot,set)=>slot==="cape"?capeStat(set):(set&&SETS[set].tier?{hat:"+12% damage",chest:"+40 health, +6% damage",pants:"+40 health",boots:"+9% speed"}:{hat:"+8% damage",chest:"+20 health, +4% damage",pants:"+20 health",boots:"+6% speed"})[slot];
 const trains=id=>{const w=valOf(id);return(boostOf(w)?"+"+Math.round(boostOf(w)*100)+"% damage. ":"")+"Trains "+SKILL[STYLE[w]]+". "+(TRAIT[w]?TRAIT[w]+" ":"")+spellText(w)};
 // how you look is separate from what you wear: looks never change your stats
 const DEFAULT_LOOK={name:"",skin:0xe9b98f,hair:0x1d1620,eye:0x5ff5e0,shirt:0x3b3566,pants:0x262a40,shoe:0xf4f1ea,style:"short",glow:0x5ff5e0,cap:0x6b2443,acc:"none",hideHat:false};
@@ -783,7 +785,7 @@ function sendTally(){if(navigator.webdriver&&!window.tallyTest)return;const n=ta
  let v="";try{v=APP?String(APP.version()):""}catch(e){}const back=()=>{for(const k in n)tally(k,n[k])};fetch(ROOMS.replace(/^ws/,"http")+"/count",{method:"POST",keepalive:true,body:JSON.stringify({who:tallyId,app:!APP?"web":/Android/.test(navigator.userAgent)?"android":/Linux/.test(navigator.userAgent)?"linux":"windows",v,n})}).then(a=>{if(a.status===429||a.status>=500)back()},back)}catch(e){}}
 const count=k=>{tally(k);stat[k]++;try{localStorage.setItem("dgstat",JSON.stringify(stat))}catch(e){}};
 const userName=()=>myLook.name.trim()||"Adventurer";
-const heroOf=(k,g)=>{const o={...DEFAULT_LOOK,...k,weapon:g.worn.weapon,rank:(g.up||{})[g.worn.weapon]||0};for(const s in SLOTS)o["a"+s]=g.worn[s]||"none";if(k.hideHat||k.acc==="crown"||k.acc==="horns")o.ahat="none";return o},hero=()=>heroOf(myLook,gear);
+const heroOf=(k,g)=>{const o={...DEFAULT_LOOK,...k,weapon:g.worn.weapon,rank:(g.up||{})[g.worn.weapon]||0};for(const s of WORN_ON)o["a"+s]=g.worn[s]||"none";if(k.hideHat||k.acc==="crown"||k.acc==="horns")o.ahat="none";return o},hero=()=>heroOf(myLook,gear);
 const inHand=()=>baseOf(gear.worn.weapon)||"fists";
 // a weapon you don't own yet and that isn't already lying on the floor
 function findWeapon(){const held=new Set(drops.map(d=>d.kind)),free=list=>list.filter(w=>!gear.owned["w_"+w]&&!held.has("weapon:"+w)),new_=theme.iron?free(ARMS2):[],old=free(ARMS),left=new_.length&&(!old.length||Math.random()<.75)?new_:old;return left.length?"weapon:"+left[rand(left.length)]:null}
@@ -793,7 +795,7 @@ function gainWeapon(kind){const w=kind.split(":")[1];gear.owned["w_"+w]=1;(haul.
 function findGear(){const held=new Set(drops.map(d=>d.kind)),all=[];for(const set in SETS)for(const slot in SLOTS)if((!SETS[set].tier||theme.iron)&&!gear.owned[set+"_"+slot]&&!held.has("gear:"+set+":"+slot))all.push([set,slot]);
  if(!all.length)return null;const iron=all.filter(([set])=>SETS[set].tier);if(iron.length&&Math.random()<.65){const[set,slot]=iron[rand(iron.length)];return"gear:"+set+":"+slot}
  const mine=all.filter(([set])=>SETS[set].style===STYLE[P.kind]),pool=mine.length&&Math.random()<.6?mine:all,[set,slot]=pool[rand(pool.length)];return"gear:"+set+":"+slot}
-function gain(kind){const[,set,slot]=kind.split(":"),name=SETS[set].name+" "+(slot==="hat"&&PLATE[set]?"helm":SLOTS[slot].name.toLowerCase());gear.owned[set+"_"+slot]=1;(haul.gear=haul.gear||[]).push(name);
+function gain(kind){const[,set,slot]=kind.split(":"),name=gearName(set,slot);gear.owned[set+"_"+slot]=1;(haul.gear=haul.gear||[]).push(name);
  const on=!gear.worn[slot];if(on){const before=hearts();gear.worn[slot]=set;refit();const more=hearts()-before;P.max+=more;P.hp+=more;P.pace=pace()}else if(room(kind))pack[kind]=1;saveVault();
  say(name+(on?" equipped":pack[kind]?" found. It's in your bag":" found. Your bag is full, so it went to your bank"));hud()}
 // swap the character model for one wearing the new gear, without moving you
@@ -1144,8 +1146,8 @@ function bossTick(f,dt,d,ux,uz){const q=f.m.position,p=f.prey||P.m.position,u=f.
   if(t>wind+.62){if(rage&&!A.pass&&role!==2){f.act={k:"sweep",t:.05,n:0,pass:true}}else end(1.3)}return}
  if(A.k==="rings"){arms(t<.6?-2.8:-1.6,.3);const n=rage?16:12,out=(v,o)=>{shake=.2;SFX.play("cast_big",{rate:1.2});for(let i=0;i<n;i++){const a=(i+o)/n*Math.PI*2+f.t;shoot(q.x,q.z,Math.sin(a)*v,Math.cos(a)*v)}};if(step(0,.6))out(3.4,0);if(step(1,1.1))out(4.2,.5);if(t>1.5)end(1.3);return}
  if(A.k==="fan"){arms(t<.45?-2.4:-1.3);const out=os=>{for(const o of os)shoot(q.x,q.z,Math.sin(face+o)*4.6,Math.cos(face+o)*4.6)};if(step(0,.45))out([-.45,-.22,0,.22,.45]);if(rage&&step(1,.85))out([-.56,-.33,-.11,.11,.33,.56]);if(t>1.2)end(1.1)}}
-// ---------- rare drops: 50% each while testing ----------
-const RARES={ruins:{pet:"fella",chance:.5},mire:{pet:"gulp",chance:.5},keep:{pet:"frown",chance:.5},deep:{pet:"ember",chance:.5},peak:{pet:["rime","ash"],chance:.5},crypt:{weapon:"sword3",chance:.5}};
+// ---------- rare drops: pets are the rarest thing there is ----------
+const RARES={ruins:{pet:"fella",chance:.06},mire:{pet:"gulp",chance:.06},keep:{pet:"frown",chance:.06},deep:{pet:"ember",chance:.06},peak:{pet:["rime","ash"],chance:.06},crypt:{weapon:"sword3",chance:.15}};
 const PETS={fella:{name:"Little Fella",from:"The Big Fella",make:()=>fella(.6)},...LAIR_PETS};
 let pets={owned:{},active:null},pet=null;try{Object.assign(pets,JSON.parse(localStorage.getItem("dgpets")))}catch(e){}
 const savePets=()=>{try{localStorage.setItem("dgpets",JSON.stringify(pets))}catch(e){}};
@@ -1449,7 +1451,7 @@ function pose(m,kind,swing){const u=m.userData;u.pre=new Map([u.rig,u.head,...u.
  levelWeapon(u)}
 // every pickup has its own little voxel model, built like the characters
 const HUES={minnow:0x9fd8e8,perch:0x7fc06a,koi:0xff8a4a,eel:0x6a5ac0,pike:0x4f9a86,amber:0xffa63c,crystal:0xc77dff,wood:0xc08a55,stone:0x9a94bc,bar:0xc6d0e2,redberry:0xff4f6d,frostmint:0x8fe8ff,emberroot:0xff9a3c,moonpetal:0xd8b0ff,s_redberry:0xff4f6d,s_frostmint:0x8fe8ff,s_emberroot:0xff9a3c,s_moonpetal:0xd8b0ff,swift:0x5fd8ff,might:0xff9a3c,greater:0xff5dd0,lamp:0x8dff7a,banner:0xc77dff,stand:0xffc857,potion:0xff5d7a,coin:0xffc857,heart:0xff5d7a,gel:0x6fdc6a,cloth:0xd8bd8c,iron:0xaab8d6,core:0xff9a3c,rapid:0x5ff5e0,power:0xb78bff,triple:0x7ab8ff,boots:0x8dff7a,maxhp:0xff8fd0};
-const hueOf=k=>k.startsWith("weapon:")?0xffc857:k.startsWith("gear:")?SETS[k.split(":")[1]].hue:HUES[k];
+const hueOf=k=>k.startsWith("weapon:")?0xffc857:k.startsWith("gear:")?(k.endsWith(":cape")?CAPES:SETS)[k.split(":")[1]].hue:HUES[k];
 function itemModel(kind){const g=new THREE.Group(),c=hueOf(kind),P2=(w,h,d,x,y,z,col,line)=>part(g,w,h,d,x,y,z,col,line);
  const pixels=(rows,col,s,depth)=>rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!==".")P2(s,s,depth,(i-(r.length-1)/2)*s,((rows.length-1)/2-j)*s,0,ch==="o"?0xffffff:col,false)}));
  if(kind.startsWith("weapon:")){const id=kind.split(":")[1],k=baseOf(id),w=makeWeapon(id,0x5ff5e0);w.position.set(0,0,0);if(k==="crossbow")w.rotation.set(-1.2,0,0);else if(k==="sword")w.rotation.set(-1.57,0,0);
@@ -1763,7 +1765,7 @@ function fxTick(dt){if(beams.length)beamsTick(dt);for(const e of fxs){if(e.delay
 // ---------- the staged bosses of the wilds ----------
 function lairTick(dt){if(!KIT&&!(cur&&cur.staged))return;if(!playing||!cur||!cur.staged||climb){KIT.leave();return}KIT.frame(dt)}
 function lairFell(f){cur.ending=true;for(const o of shots)world.remove(o.m);shots=[];for(const w of rings)world.remove(w.m);rings=[];lockT=null;say("");bossKit().fell(f)}
-function bossDown(){closeBag();$("queue").hidden=true;count("bosses");if(theme.hard||theme.tough)count("hard");const g=findGear();if(g)gain(g);haul.core+=theme.hard?3:theme.tough?2:1;haul.cloth+=theme.hard?8:theme.tough?5:3;if(theme.iron)haul.iron+=5;for(const k of["coin","gel","cloth","iron"])haul[k]=Math.round(haul[k]*tierLoot(tierOn));haul.core+=Math.floor((tierOn-1)/2);const rare=haul.rare=rareDrop();hud();victory();if(rare)setTimeout(()=>{if(!win)return;cut(rare,"Rare drop",1.8);SFX.play("rare")},1700);}
+function bossDown(){closeBag();$("queue").hidden=true;count("bosses");if(theme.hard||theme.tough)count("hard");const g=findGear();if(g)gain(g);haul.core+=theme.hard?3:theme.tough?2:1;haul.cloth+=theme.hard?8:theme.tough?5:3;if(theme.iron)haul.iron+=5;for(const k of["coin","gel","cloth","iron"])haul[k]=Math.round(haul[k]*tierLoot(tierOn));haul.core+=Math.floor((tierOn-1)/2);const rare=haul.rare=rareDrop(),cape=findCape();if(cape)gain(cape);hud();victory();if(cape)setTimeout(()=>{if(!win)return;cut(nameOf(cape),"Rare cape",1.8);SFX.play("rare")},rare?3900:1700);if(rare)setTimeout(()=>{if(!win)return;cut(rare,"Rare drop",1.8);SFX.play("rare")},1700);}
 function tick(dt){
  const p=P.m.position,held=!$("bag").hidden||!$("queue").hidden,[ix,iz]=held?[0,0]:input(),moving=Math.hypot(ix,iz)>.12;role=0;ghost=null;
  jumpTick(dt);P.inv-=dt;P.safe-=dt;P.roll-=dt;P.rollCd-=dt;P.cd-=dt;
@@ -2950,7 +2952,7 @@ let icons=null;
 function itemIcons(){if(icons)return icons;icons={};const r=LOOK.finish(new THREE.WebGLRenderer({antialias:true,alpha:true}));r.setSize(112,112);
  const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(30,1,.1,10);c.position.set(.35,.4,1.25);c.lookAt(0,0,0);sc.add(new THREE.HemisphereLight(0xffffff,0x3a2a44,.95));const sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(2,3,3);sc.add(sun);
  const snap=(key,m)=>{const holder=new THREE.Group();holder.add(m);const box=new THREE.Box3().setFromObject(m),mid=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());m.position.sub(mid);holder.scale.setScalar(.52/Math.max(size.x,size.y,size.z));if(key.startsWith("weapon:"))holder.rotation.set(0,0,-.75);sc.add(holder);r.render(sc,c);icons[key]=r.domElement.toDataURL();sc.remove(holder)};
- for(const[k]of ITEMS)snap(k,itemModel(k));for(const set in SETS)for(const slot in SLOTS)snap("gear:"+set+":"+slot,itemModel("gear:"+set+":"+slot));
+ for(const[k]of ITEMS)snap(k,itemModel(k));for(const set in SETS)for(const slot in SLOTS)snap("gear:"+set+":"+slot,itemModel("gear:"+set+":"+slot));for(const k in CAPES)snap("gear:"+k+":cape",itemModel("gear:"+k+":cape"));
  for(const w of ALL_ARMS){const m=makeWeapon(w,0x5ff5e0);m.position.set(0,0,0);if(baseOf(w)==="crossbow")m.rotation.set(Math.PI/2,0,0);else if(baseOf(w)!=="staff")m.rotation.y=Math.PI/2;snap("weapon:"+w,m)}
  for(const k in SPELLS)snap("spell:"+k,spellIcon(k));for(const k in PETS)snap("pet:"+k,PETS[k].make());c.position.set(.75,.75,1.05);c.lookAt(0,0,0);for(const k in PIECES)snap("piece:"+k,pieceModel(k));
  r.dispose();r.forceContextLoss&&r.forceContextLoss();return icons}
@@ -2960,16 +2962,16 @@ const isGear=id=>id.startsWith("gear:")||id.startsWith("weapon:"),parts=id=>id.s
 // which equipment slot an item goes in, what that slot holds, and the item currently in a slot
 const slotOf=id=>id.startsWith("weapon:")?"weapon":parts(id)[1],valOf=id=>parts(id)[0],ownKey=id=>id.startsWith("weapon:")?"w_"+valOf(id):valOf(id)+"_"+slotOf(id);
 const inSlot=slot=>!gear.worn[slot]?null:slot==="weapon"?"weapon:"+gear.worn.weapon:gid(gear.worn[slot],slot);
-const gearIds=()=>[...ALL_ARMS.map(w=>"weapon:"+w),...Object.keys(SETS).flatMap(set=>Object.keys(SLOTS).map(slot=>gid(set,slot)))];
+const gearIds=()=>[...ALL_ARMS.map(w=>"weapon:"+w),...Object.keys(SETS).flatMap(set=>Object.keys(SLOTS).map(slot=>gid(set,slot))),...Object.keys(CAPES).map(k=>gid(k,"cape"))];
 const loose=id=>gear.owned[ownKey(id)]&&gear.worn[slotOf(id)]!==valOf(id);
-const gearName=(set,slot)=>SETS[set].name+" "+(slot==="hat"&&PLATE[set]?"helm":SLOTS[slot].name.toLowerCase()),nameOf=id=>id.startsWith("weapon:")?ARM_NAME[valOf(id)]+(rankOf(valOf(id))?" +"+rankOf(valOf(id)):""):isGear(id)?gearName(...parts(id)):ITEMS.find(i=>i[0]===id)[1];
+const gearName=(set,slot)=>slot==="cape"?CAPES[set].name:SETS[set].name+" "+(slot==="hat"&&PLATE[set]?"helm":SLOTS[slot].name.toLowerCase()),nameOf=id=>id.startsWith("weapon:")?ARM_NAME[valOf(id)]+(rankOf(valOf(id))?" +"+rankOf(valOf(id)):""):isGear(id)?gearName(...parts(id)):ITEMS.find(i=>i[0]===id)[1];
 function saveVault(){try{localStorage.setItem("dgbank",JSON.stringify(bank));localStorage.setItem("dgpack",JSON.stringify(pack));localStorage.setItem("dgbar",JSON.stringify(bar))}catch(e){}saveGear();drawBar()}
 const packList=()=>Object.keys(pack).filter(id=>isGear(id)?loose(id):pack[id]>0);
 const bankList=()=>[...ITEMS.map(i=>i[0]).filter(k=>bank[k]>0),...gearIds().filter(id=>loose(id)&&!pack[id])];
 const room=id=>!!pack[id]||packList().length<PACK;
 function withdraw(id,n){if(!room(id)){note="Your backpack is full.";return}if(isGear(id))pack[id]=1;else{const m=Math.min(n,bank[id]);bank[id]-=m;pack[id]=(pack[id]||0)+m}}
 function deposit(id,n){if(!isGear(id)){const m=Math.min(n,pack[id]||0);bank[id]=(bank[id]||0)+m;pack[id]-=m;if(pack[id]>0)return}delete pack[id]}
-function equip(id){const slot=slotOf(id),old=inSlot(slot),carried=pack[id];delete pack[id];gear.worn[slot]=valOf(id);if(old&&carried)pack[old]=1;wearSound(id)}
+function equip(id){const slot=slotOf(id),old=inSlot(slot),carried=pack[id];delete pack[id];gear.worn[slot]=valOf(id);if(slot==="cape")pvSpin=1;if(old&&carried)pack[old]=1;wearSound(id)}
 function takeOff(slot){const id=inSlot(slot);delete gear.worn[slot];if(room(id))pack[id]=1;wearSound(id)}
 let bar=null,bsel=null,potionAt=0;try{bar=JSON.parse(localStorage.getItem("dgbar"))}catch(e){}
 function autobind(id){if(bar.includes(id))return;const i=DRINKS[id]&&!bar[3]?3:bar.indexOf(null),low=better(id)?Math.max(bar.indexOf(id.slice(0,-1)),bar.indexOf(id.slice(0,-1)+"2")):-1;if(i>=0)bar[i]=id;else if(low>=0)bar[low]=id}
@@ -2987,7 +2989,7 @@ function drawBar(){const el=$("bar");if(!el||!bar)return;const ic=itemIcons(),pa
   b.append(key);b.setAttribute("aria-label","Slot "+(i+1)+": "+(id?nameOf(id):"empty"));b.dataset.drop="bar";b.dataset.i=i;b.onpointerdown=e=>{e.preventDefault();if($("bag").hidden)useSlot(i);else beginDrag(e,id,"bar",i)};el.append(b)});
 }
 // put something on: what it replaces goes back into your backpack
-function swapTo(id){const slot=slotOf(id),old=inSlot(slot),before=hearts();delete pack[id];gear.worn[slot]=valOf(id);if(old&&room(old))pack[old]=1;changed(before);wearSound(id)}
+function swapTo(id){const slot=slotOf(id),old=inSlot(slot),before=hearts();delete pack[id];gear.worn[slot]=valOf(id);if(slot==="cape")pvSpin=1;if(old&&room(old))pack[old]=1;changed(before);wearSound(id)}
 function unwear(slot){if(!room(inSlot(slot))){bagFull("Make room before you take that off");return}const before=hearts();takeOff(slot);changed(before)}
 function changed(before){refit();
  // swapping armour changes your most health, but never heals you
@@ -3052,13 +3054,13 @@ function showStats(){const style=STYLE[inHand()],st=$("stats");preview($("heroVi
 function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollView"),hero());
  const slot=(to,id,where,i,label)=>{const e=document.createElement("button");e.className="slot"+(id?" full":"")+(asel&&asel.id===id&&asel.where===where&&id?" sel":"");if(id){const img=new Image();img.src=ic[id];img.alt="";img.draggable=false;e.append(img)}else e.textContent=label||"";
   e.setAttribute("aria-label",id?nameOf(id):label||"Empty");e.dataset.drop=where;e.dataset.i=i;e.onpointerdown=ev=>beginDrag(ev,id,where,i);e.onclick=()=>{if(Date.now()<dragEnd)return;asel=id?{id,where}:null;showArmor()};to.append(e)};
- for(const g of["dollL","dollR","agrid"])$(g).innerHTML="";["hat","chest","pants"].forEach((k,i)=>slot($("dollL"),inSlot(k),"worn",i+1,SLOTS[k].name));["weapon","boots"].forEach((k,i)=>slot($("dollR"),inSlot(k),"worn",i?4:0,k==="weapon"?"Fists":"Boots"));
+ for(const g of["dollL","dollR","agrid"])$(g).innerHTML="";["hat","chest","pants"].forEach((k,i)=>slot($("dollL"),inSlot(k),"worn",i+1,SLOTS[k].name));["weapon","boots","cape"].forEach((k,i)=>slot($("dollR"),inSlot(k),"worn",i?i+3:0,k==="weapon"?"Fists":SLOT_NAME[k]));
  const have=packList().filter(isGear);for(let i=0;i<Math.max(6,Math.ceil(have.length/6)*6);i++)slot($("agrid"),have[i]||null,"pack",i,"");
  const box=$("apick"),p=document.createElement("p"),t=document.createElement("small");box.innerHTML="";if(asel&&!(asel.where==="worn"?worn_(asel.id):have.includes(asel.id)))asel=null;
  p.textContent=asel?nameOf(asel.id):"Tap a piece to see what it does";t.textContent=asel?(asel.id.startsWith("weapon:")?trains(asel.id):statOf(slotOf(asel.id),valOf(asel.id))):have.length?"":"Gear in your vault stays home. Withdraw it there to carry it.";p.append(t);box.append(p);
  if(asel){const b=document.createElement("button");b.textContent=asel.where==="worn"?"Take off":"Wear";b.onclick=()=>{const{id,where}=asel;where==="worn"?unwear(slotOf(id)):swapTo(id);asel=null;showArmor()};box.append(b);if(asel.where==="pack"&&!titled){const d=document.createElement("button");d.textContent="Drop";d.onclick=()=>{dropFrom(asel.id,1);asel=null;showArmor()};box.append(d)}}
  const ul=$("perks");ul.innerHTML="";const li=(a,off)=>{const e=document.createElement("li");e.textContent=a;if(off)e.className="off";ul.append(e)};if(gear.worn.weapon)li(nameOf("weapon:"+gear.worn.weapon)+": "+trains("weapon:"+gear.worn.weapon));
- for(const k in SLOTS){const set=gear.worn[k];if(!set)continue;const same=SETS[set].style===style;li(gearName(set,k)+": "+statOf(k,set)+(same||k==="pants"||k==="boots"?"":". Damage bonus needs "+SKILL[SETS[set].style]),!same&&k==="hat")}if(!ul.firstChild)li("Nothing yet. Find gear in the dungeons or craft it at the bench.",true);
+ for(const k in SLOTS){const set=gear.worn[k];if(!set)continue;const same=SETS[set].style===style;li(gearName(set,k)+": "+statOf(k,set)+(same||k==="pants"||k==="boots"?"":". Damage bonus needs "+SKILL[SETS[set].style]),!same&&k==="hat")}if(gear.worn.cape)li(gearName(gear.worn.cape,"cape")+": "+capeStat(gear.worn.cape));if(!ul.firstChild)li("Nothing yet. Find gear in the dungeons or craft it at the bench.",true);
  const pe=$("pets");pe.innerHTML="";for(const k in PETS)if(pets.owned[k]){const on=pets.active===k,d=document.createElement("div"),img=new Image(),n=document.createElement("b"),t=document.createElement("small"),b=document.createElement("button");img.src=ic["pet:"+k];img.alt="";n.textContent=PETS[k].name;t.textContent="Rare drop from "+PETS[k].from;n.append(t);b.textContent=on?"Send home":"Call";b.onclick=()=>{pets.active=on?null:k;savePets();callPet();SFX.play("tap");showArmor()};d.append(img,n,b);pe.append(d)}
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
@@ -3072,6 +3074,7 @@ const NOTES=[
  "Low health glows red with a heartbeat. Hurt enemies show a small health bar, and bosses show their name.",
  "Vibration on phones and controllers that have it. Turn it off in Settings.",
  "A merchant and a banker stand outside their doors. The wilds and Gravemoor have their own music.",
+ "Capes to wear, each a rare drop from one boss: the Lilypad Cape, Scowl's Mantle and the Frostfire Wings.",
  "Yakovia for Linux and Steam Deck. It updates itself like the Windows app.",
  "The bank is new: your own tabs, drag to sort, search, pick how many a tap moves, one button to put everything away, and a look at yourself in what you wear.",
  "New lava cracks, grass that blends softly into the towns, and no more flickering surfaces."],
@@ -3118,7 +3121,7 @@ function showBag(){const ic=itemIcons();
   if(id){const img=new Image();img.src=ic[id];img.alt="";img.draggable=false;e.append(img);if(count){const b=document.createElement("b");b.textContent=count;e.append(b)}}else e.textContent=label||"";
   e.setAttribute("aria-label",id?nameOf(id):label||"Empty");e.dataset.drop=where;e.dataset.i=i;e.onpointerdown=ev=>beginDrag(ev,id,where,i);e.onclick=()=>{if(Date.now()<dragEnd)return;bsel={id,where,i};showBag()};grid.append(e)};
  for(const g of["bworn","bbar","bgrid"])$(g).innerHTML="";
- ["weapon",...Object.keys(SLOTS)].forEach((k,i)=>slot($("bworn"),inSlot(k),"worn",i,k==="weapon"?"Fists":SLOTS[k].name));
+ ["weapon",...WORN_ON].forEach((k,i)=>slot($("bworn"),inSlot(k),"worn",i,k==="weapon"?"Fists":SLOT_NAME[k]));
  bar.forEach((id,i)=>slot($("bbar"),id,"bar",i,String(i+1),id&&!isGear(id)?pack[id]||0:0));
  const list=packList();for(let i=0;i<PACK;i++){const id=list[i];slot($("bgrid"),id||null,"pack",i,"",id&&!isGear(id)?pack[id]:0)}$("bcount").textContent=list.length+" / "+PACK;
  const box=$("bpick");box.innerHTML="";const text=(a,b)=>{const p=document.createElement("p");p.textContent=a;const t=document.createElement("small");t.textContent=b||"";p.append(t);box.append(p)};
@@ -3205,7 +3208,7 @@ function vaultTick(dt){const s=lobby.spot,v=lobby.vault;if(!s)return;const p=P.m
   f.m.position.set(f.from.x+(v.x-f.from.x)*k,.9+.55*k+Math.sin(k*Math.PI)*1.2,f.from.z+(v.z-f.from.z)*k);f.m.rotation.y+=dt*7}
  v.open+=((near==="bank"||busy?1:0)-v.open)*Math.min(1,dt*9);v.lid.rotation.x=-1.85*v.open;v.light.intensity=1.6*v.open}
 function panel(){const q=$("queue"),d=DUNGEONS[dest],ok=open_(dest);q.querySelector("h1").textContent=d.name;
- q.querySelector("p").textContent=d.tell?d.tell+(d.hard?"":" Wear at least 2 pieces of armor or hits hurt double.")+" You are wearing "+armorPieces()+" of 4.":dest==="ruins"?"Two floors. Find the stairs to find the boss. You start with your fists unless you have a weapon equipped. "+(net?"Everyone who goes in together shares one dungeon. Each of you gets your own loot.":"Other players here are stand-ins."):!ok?"Closed for now. It is being rebuilt with new rooms and will open again in a later update.":dest==="crypt"?"Three floors, and only one hides the boss. Skeletons guard iron ore, iron armor and better weapons. Wear at least 2 pieces of armor or hits hurt double. You are wearing "+armorPieces()+" of 4.":"Four floors. Tougher enemies that hit two or three times as hard. Bring a full set of armor. You are wearing "+armorPieces()+" of 4.";
+ q.querySelector("p").textContent=d.tell?d.tell+(d.hard?"":" Wear at least 2 pieces of armor or hits hurt double.")+" You are wearing "+armorPieces()+" of 4."+(CAPES[dest]?gear.owned[dest+"_cape"]?" You have its cape.":" The boss can drop a cape: "+CAPES[dest].name+".":""):dest==="ruins"?"Two floors. Find the stairs to find the boss. You start with your fists unless you have a weapon equipped. "+(net?"Everyone who goes in together shares one dungeon. Each of you gets your own loot.":"Other players here are stand-ins."):!ok?"Closed for now. It is being rebuilt with new rooms and will open again in a later update.":dest==="crypt"?"Three floors, and only one hides the boss. Skeletons guard iron ore, iron armor and better weapons. Wear at least 2 pieces of armor or hits hurt double. You are wearing "+armorPieces()+" of 4.":"Four floors. Tougher enemies that hit two or three times as hard. Bring a full set of armor. You are wearing "+armorPieces()+" of 4.";
  for(const b of $("modes").children)b.disabled=!ok&&b.id!=="notnow"}
 // the portal at your homestead reaches every town that has one
 function portals(){const q=$("queue"),el=$("modes");q.querySelector("h1").textContent="House portal";q.querySelector("p").textContent="Which town do you want to go to?";$("party").textContent="";el.innerHTML="";
@@ -3379,12 +3382,12 @@ function hear(n,m){
  if(m.t==="bye"){n.peers.delete(m.id);dropPeer(q);if(!q.shy)say(q.name+" left");chipNet()}else if(m.t==="s")heardState(q,m.s,m.n)}
 const ownOf=n=>{const c=n.seen?null:slots.list[chosen],l=c?c.look:n.seen?myLook:{};return/^[a-f0-9]{32}$/.test(l.own||"")?l.own:""};
 function myWho(n){const c=n.seen?null:slots.list[chosen],l=c?c.look:n.seen?myLook:DEFAULT_LOOK,g=(c?c.gear:n.seen?gear:null)||{},w=g.worn||{},o={n:(l.name||"").trim()||"Adventurer",l:{},g:{},r:(g.up||{})[w.weapon]||0,v:c?totalOf(c.xp):n.seen?total():totalOf({melee:0,range:0,magic:0})};
- for(const k in DEFAULT_LOOK)if(k!=="name")o.l[k]=l[k]===undefined?DEFAULT_LOOK[k]:l[k];for(const k of["weapon",...Object.keys(SLOTS)])if(w[k])o.g[k]=w[k];return o}
+ for(const k in DEFAULT_LOOK)if(k!=="name")o.l[k]=l[k]===undefined?DEFAULT_LOOK[k]:l[k];for(const k of["weapon",...WORN_ON])if(w[k])o.g[k]=w[k];return o}
 // keep only what the game itself could have sent
 function cleanWho(w){w=w&&typeof w==="object"?w:{};const l=w.l&&typeof w.l==="object"?w.l:{},g=w.g&&typeof w.g==="object"?w.g:{},look={...DEFAULT_LOOK},worn={},int=(v,a,b)=>Number.isInteger(v)?Math.min(b,Math.max(a,v)):a;
  for(const k of["skin","hair","eye","shirt","pants","shoe","glow","cap"])if(Number.isInteger(l[k])&&l[k]>=0&&l[k]<=0xffffff)look[k]=l[k];
  if(["short","long","bun","curly","mohawk","cap","hood"].includes(l.style))look.style=l.style;if(["none","cape","crown","horns"].includes(l.acc))look.acc=l.acc;look.hideHat=l.hideHat===true;
- if(ALL_ARMS.includes(g.weapon))worn.weapon=g.weapon;for(const k in SLOTS)if(typeof g[k]==="string"&&Object.hasOwn(SETS,g[k]))worn[k]=g[k];
+ if(ALL_ARMS.includes(g.weapon))worn.weapon=g.weapon;for(const k in SLOTS)if(typeof g[k]==="string"&&Object.hasOwn(SETS,g[k]))worn[k]=g[k];if(typeof g.cape==="string"&&Object.hasOwn(CAPES,g.cape))worn.cape=g.cape;
  const name=[...(typeof w.n==="string"?w.n.replace(/[\p{C}\p{Zl}\p{Zp}\p{M}]/gu,"").trim():"")].slice(0,14).join("");
  return{name:name&&!RUDE.test(name.replace(/[\s._-]/g,""))?name:"Adventurer",level:int(w.v,2,100),opts:heroOf(look,{worn,up:worn.weapon?{[worn.weapon]:int(w.r,0,MAXRANK)}:{}})}}
 function meet(n,id,who){if(typeof id!=="string"||id.length>40)return null;let q=n.peers.get(id);const w=cleanWho(who),face=JSON.stringify(w.opts);if(!q){if(n.peers.size>=20)return null;q={id,s:[],lag:170,vx:0,vz:0,ex:0,ez:0,space:"",swing:0,ready:"",run:null,area:-1,m:null,tool:null,roll:0,t:0,act:0,shy:false,tag:document.createElement("div")};q.tag.append(document.createElement("span"),document.createElement("small"));q.tag.hidden=true;$("tags").append(q.tag);n.peers.set(id,q)}
