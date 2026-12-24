@@ -2581,9 +2581,10 @@ function tapFind(cx,cy){const r=ren.domElement.getBoundingClientRect(),v=new THR
  for(const n of findsNear()){if(!n.up||Math.hypot(n.x-P.m.position.x,n.z-P.m.position.z)>16)continue;for(let y=.3;y<=n.h*n.k;y+=.55){const wide=y>1.5?.95:.7,d=Math.sqrt(ray.ray.distanceSqToPoint(pt.set(n.x,y+landY(n.x,n.z),n.z)))/wide;if(d<bd){bd=d;best=n}}}
  if(best){SFX.play("tap");lobby.wild.goal={n:best,t:0,still:0,side:0}}
  else{const at=castSpot();if(at&&ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-WATER),pt)&&wetAt(pt.x,pt.z)>.05&&Math.hypot(pt.x-P.m.position.x,pt.z-P.m.position.z)<9)startFish(at)}}
-function goalStep([ix,iz],dt){const w=lobby.wild,o=w&&w.goal;if(!o)return[ix,iz];if(Math.hypot(ix,iz)>.12||!o.n.up){w.goal=null;return[ix,iz]}const p=P.m.position,dx=o.n.x-p.x,dz=o.n.z-p.z,d=Math.hypot(dx,dz);if(d<findSize(o.n)*o.n.k*1.25+.5){gatherAt(o.n);return[0,0]}
+function goalStep([ix,iz],dt){const w=lobby.wild,o=w&&w.goal;if(!o)return[ix,iz];if(Math.hypot(ix,iz)>.12||!o.n.up){w.goal=null;return[ix,iz]}const p=P.m.position;let dx=o.n.x-p.x,dz=o.n.z-p.z,d=Math.hypot(dx,dz);if(d<findSize(o.n)*o.n.k*1.25+.5){gatherAt(o.n);return[0,0]}
  // caught on something: slide round it for a moment, and give up if that does not work
- o.t+=dt;if(Math.hypot(p.x-(o.x??1e9),p.z-(o.z??1e9))<1.2*dt)o.still+=dt;o.x=p.x;o.z=p.z;if(o.still>.12&&!(o.side>0)){o.side=.45;o.turn=-(o.turn||-1);o.still=0;o.tries=(o.tries||0)+1}if(o.t>9||o.tries>8){w.goal=null;return d<1.7?(gatherAt(o.n),[0,0]):[0,0]}
+ o.t+=dt;if(Math.hypot(p.x-(o.x??1e9),p.z-(o.z??1e9))<1.2*dt)o.still+=dt;o.x=p.x;o.z=p.z;if(o.still>.12&&!(o.side>0)){o.side=o.dig?.45+(o.tries||0)%4*.15:.45;o.turn=-(o.turn||-1);o.still=0;o.tries=(o.tries||0)+1}const via=digPath(p.x,p.z,o.n.x,o.n.z,o.tries);if(via)o.dig=1;if(o.t>(o.dig?20:9)||o.tries>(o.dig?18:8)){w.goal=null;return d<1.7?(gatherAt(o.n),[0,0]):[0,0]}
+ if(via){dx=via[0]-p.x;dz=via[1]-p.z;d=Math.hypot(dx,dz)||1}
  if(o.side>0){o.side-=dt;return[(-dz*o.turn+dx*.25)/d,(dx*o.turn+dz*.25)/d]}return[dx/d,dz/d]}
 // ---- fishing ----
 // Cast from the bank or standing in the shallows. When the float goes under you have a moment to reel in
