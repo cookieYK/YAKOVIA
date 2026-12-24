@@ -92,18 +92,13 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 #vault h1,#bag h1{margin:0;padding:0 22px;font:italic 800 20px var(--head);text-transform:uppercase;color:var(--ink);background:var(--gold);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
 #vclose,#bclose{position:absolute;right:0;top:-2px;width:34px;height:30px;padding:0;font-size:20px;box-shadow:2px 2px 0 var(--ink)}
 .label{display:flex;align-items:center;gap:8px;margin:7px 0 4px;font:italic 800 13px var(--head);text-transform:uppercase;color:var(--gold)}.label small{color:var(--mute);font-size:11px}
-#depall{margin-left:auto;font-size:11px;padding:3px 8px;box-shadow:2px 2px 0 var(--ink)}
 .slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:4px;background:#05070f;border:2px solid var(--line)}
-#worn{grid-template-columns:repeat(5,minmax(0,52px));justify-content:center}
 #vault .slot,#bag .slot{position:relative;aspect-ratio:1;min-width:0;padding:0;background:#1b1730;border:2px solid #322b4d;border-radius:2px;box-shadow:inset 0 2px 6px rgba(0,0,0,.55);transform:none;color:var(--mute);font:600 10px var(--head);text-transform:uppercase;letter-spacing:0}
 #vault button.slot.full,#bag button.slot.full{background:#2a2444;border-color:#564b7d;cursor:pointer}
 #vault .slot.sel,#bag .slot.sel{border-color:var(--gold);background:#4a3d22}
 .slot img{width:100%;height:100%;display:block;pointer-events:none}
 .slot b{position:absolute;left:3px;top:0;font:italic 800 13px var(--head);color:var(--gold);text-shadow:1px 1px 0 #000,-1px -1px 0 #000;pointer-events:none}
 .slot em{position:absolute;right:0;bottom:0;font:italic 800 11px var(--head);color:var(--ink);background:var(--teal);padding:0 3px;pointer-events:none}
-#pick{min-height:66px;margin-top:6px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;text-align:center}
-#pick div{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}#pick button{font-size:12px;padding:5px 11px;box-shadow:2px 2px 0 var(--ink)}
-#pick p{margin:0;font:600 12px var(--head);color:var(--fg)}#pick p small{color:var(--mute);display:block}
 #stats{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px;margin:4px 0 0;font:italic 800 13px var(--head);color:var(--teal);text-align:center}#stats small{width:100%;font:600 10px var(--head);color:var(--mute)}
 #have{margin:8px 0;text-align:center;font:600 12px var(--head);color:var(--fg)}
 #gear{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px 5px;align-items:center;text-align:center}
@@ -352,6 +347,28 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
 .short .wide .store,.short .store{display:block}.short .store.shop{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px}.short .store.shop .shopfloor,.short .store.shop .none{grid-column:1/-1}.short .store.shop .till,.short .store.shop .cats{margin-bottom:8px}.short .store.shop .cats{justify-content:flex-end}.short .store.shop .says{display:none}
 .short #have{display:flex;align-items:center;gap:10px;margin-bottom:7px}.short #have b{white-space:nowrap}.short #have span{flex:1}.short #have small{white-space:nowrap}.short #have p:not(.made){display:none}.short #have p.made{margin:0}
 .short .wide .shopfloor{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.short .wide .window{grid-template-columns:104px minmax(0,1fr)}.short .glass{min-height:130px;border-bottom:0;border-right:4px solid #3b2614}.short .glass canvas{width:104px!important;height:104px!important}.short .info{padding:7px 9px;gap:5px}.short .cats button{padding:4px 9px}
+.banking #book{visibility:hidden}
+/* the bank: dark stone in an iron frame, yours to lay out. lib/bank.js */
+#vault.bank{--or:#ff9a35;max-width:1000px;background:none;border:0;border-radius:0;box-shadow:none;padding:0;overflow:visible;top:8px;height:calc(100% - 16px);max-height:660px;color:#e8d9bd}#vault.bank .vhead{display:none}
+#bankView{position:relative;height:100%;display:flex;gap:10px}#bankView[hidden]{display:none}#bankView [hidden]{display:none!important}
+#bk,#packbox,#bkmenu>div{box-sizing:border-box;background:radial-gradient(circle at 18% 22%,rgba(255,235,200,.05),transparent 32%),radial-gradient(circle at 76% 64%,rgba(0,0,0,.16),transparent 40%),#4b4237;border:5px solid #26221d;outline:2px solid #0d0b09;box-shadow:inset 0 0 0 2px #6d6252,inset 0 0 26px rgba(0,0,0,.35),6px 8px 0 2px rgba(6,3,20,.5)}
+#bk{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;padding:6px 8px 7px}
+#bankView button{font:800 15px var(--head);font-style:normal;text-transform:none;white-space:nowrap;letter-spacing:0;color:var(--or);background:#6a6459;border:2px solid #2a2520;border-radius:4px;box-shadow:inset 1px 1px 0 #928a7c,inset -1px -1px 0 #464138;padding:0;text-shadow:1px 1px 0 #000;transform:none;touch-action:pan-y}
+#bankView button svg{width:24px;height:24px;max-width:80%;max-height:80%;display:block;margin:auto;color:#e6dfd2;filter:drop-shadow(1px 1px 0 #000)}#bankView button.on{background:#97221d;box-shadow:inset 1px 1px 0 #d0564a,inset -1px -1px 0 #581210}#bankView button.pad{outline:3px solid #ffe27a;outline-offset:1px;box-shadow:0 0 12px #ffe27a;z-index:2}
+#bkhead{display:flex;align-items:center;gap:7px;padding-bottom:5px;border-bottom:3px solid #26221d;box-shadow:0 1px 0 #6d6252}#bkhead h1{flex:1;min-width:0;padding-right:36px;font:800 21px/1.1 var(--head);font-style:normal;letter-spacing:0;text-transform:none;color:var(--or);text-shadow:2px 2px 0 #000;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bankCount{font:800 13px/1 var(--head);color:var(--or);text-shadow:1px 1px 0 #000;text-align:center;min-width:28px}#bankCount i{display:block;font-style:normal}#bankCount i+i{border-top:2px solid var(--or);margin-top:1px;padding-top:2px}#bankView #bkhelp,#bankView #bkclose{width:32px;height:30px;font-size:20px;flex:none;color:#e6dfd2}#bankView #bkclose{font-size:24px;line-height:1}
+#bkfind,#bkmenu input{flex:1;min-width:0;box-sizing:border-box;height:30px;padding:0 9px;font:600 16px var(--head);color:#ffe9b0;background:#29241d;border:2px solid #15120e;border-radius:3px;outline:none}
+#bktabs{display:flex;gap:2px;margin-top:5px;border-bottom:2px solid #6d6252}#bankView #bktabs button{flex:1 1 0;min-width:0;max-width:74px;height:44px;border-radius:7px 7px 0 0;border-bottom:0;background:#39322a;box-shadow:inset 1px 1px 0 #6d6252;font-size:24px;line-height:1;color:#a39782}#bankView #bktabs button.on{background:#6d6252;box-shadow:inset 1px 1px 0 #a1947d;color:#ffe9b0}#bankView #bktabs .worn{margin-left:auto}#bktabs img{height:100%;max-width:100%;display:block;margin:auto;pointer-events:none;object-fit:contain}#bankView .over{outline:3px solid #7ad957!important;outline-offset:-2px}
+#bankGrid{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:6px 4px;display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));grid-auto-rows:54px;gap:4px;align-content:start;scrollbar-color:#8b7f6b #2b261f;scrollbar-width:thin}#bankGrid hr{grid-column:1/-1;height:0;margin:1px 0;border:0;border-top:2px solid #6d6252;opacity:.7;align-self:center}#bankGrid{grid-auto-rows:auto}#bankGrid p{grid-column:1/-1;margin:20px auto;text-align:center;max-width:260px;font:600 14px var(--head);color:#c4b596}
+#bankView .bi{position:relative;height:54px;min-width:0;background:none;border:0;box-shadow:none;border-radius:4px}#bankView button.bi:active{background:rgba(255,255,255,.12)}@media(hover:hover){#bankView button.bi:hover{background:rgba(255,255,255,.09)}}.bi img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(1px 2px 0 rgba(0,0,0,.55))}.bi.none img{opacity:.3}.bi.lift img{opacity:.25}
+.bi b{position:absolute;left:3px;top:0;font:800 14px/1.1 var(--head);font-style:normal;color:#ffee3a;text-shadow:1px 1px 0 #000,-1px 0 0 #000,0 -1px 0 #000;pointer-events:none}.bi b.k{color:#fff}.bi b.m{color:#5dff8a}.bi em{position:absolute;right:1px;bottom:1px;font:800 11px var(--head);font-style:normal;color:#10202a;background:#7dffe0;padding:0 3px;text-shadow:none;pointer-events:none}
+#bkfoot{display:flex;gap:4px;padding-top:6px;border-top:3px solid #26221d}#bankView #bkfoot button{flex:1 1 0;min-width:0;height:40px}#bkfoot span{width:3px;flex:none}.padplay #bksearch{display:none}
+#packbox{width:226px;flex:none;align-self:flex-end;padding:6px 7px;background-color:#3d362d}#packGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}#packGrid .bi{height:46px}#packGrid div.bi{background:rgba(0,0,0,.12)}#packCount{display:block;text-align:center;font:800 12px var(--head);color:var(--or);text-shadow:1px 1px 0 #000;margin-top:3px}#packCount.full{color:#ff6a5a}
+#bknote{margin:0 0 5px;height:46px;overflow:hidden;font:600 12px/15px var(--head);color:#c4b596}#bknote b{display:block;font:800 14px/16px var(--head);font-style:normal;color:var(--or);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bknote.bad b{color:#ff6a5a}
+#bkworn{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template:"hat hat hat" auto "weapon chest none" auto "pants pants pants" auto "boots boots boots" auto/1fr 54px 1fr;align-content:center;justify-items:center;gap:4px 14px;padding:4px}#bkworn>div{position:relative;width:54px}.what{grid-area:hat}.wweapon{grid-area:weapon;justify-self:end}.wchest{grid-area:chest}.wpants{grid-area:pants}.wboots{grid-area:boots}#bankView #bkworn .bi{width:54px;height:50px;background:#39322a;border:2px solid #26221d;box-shadow:inset 1px 1px 0 #6d6252;font:600 11px/46px var(--head);color:#8d816d;text-align:center;box-sizing:border-box}#bkworn small{position:absolute;left:63px;top:50%;translate:0 -50%;width:128px;font:600 12px/14px var(--head);color:#c4b596}#bkworn .wweapon small{left:auto;right:63px;text-align:right}
+#bkmenu{position:absolute;inset:-8px;z-index:4;display:grid;place-items:center;background:rgba(8,6,4,.55)}#bkmenu>div{width:min(330px,96%);max-height:96%;overflow-y:auto;padding:10px 12px;text-align:center}#bkmenu b{display:block;font:800 18px/1.15 var(--head);font-style:normal;color:var(--or);text-shadow:1px 1px 0 #000}#bkmenu small{display:block;font:600 12px/15px var(--head);color:#d6c8aa;margin:3px 0}#bkmenu div>div{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}#bankView #bkmenu button{flex:1 1 42px;height:36px;padding:0 6px;font-size:14px}#bkmenu .ask input{flex:2 1 80px;text-align:center;height:36px}#bkmenu .ask{flex-wrap:nowrap}#bkmenu ul{margin:6px 0 0;padding-left:18px;text-align:left;font:600 13px/17px var(--head);color:#e8d9bd}#bkmenu li{margin:3px 0}
+@media(max-aspect-ratio:1/1){#bankView{flex-direction:column}#packbox{width:auto;align-self:stretch}#packGrid{grid-template-columns:repeat(7,minmax(0,1fr))}#bknote{height:31px;line-height:15px}#vault.bank{max-width:560px;max-height:860px}#bkhead h1{font-size:18px;padding-right:0}#bkfoot{gap:3px}#bkfoot span{width:0}}
+@media(min-width:900px) and (min-height:600px){#bankGrid{grid-template-columns:repeat(8,1fr);gap:8px 4px}#bankView .bi{height:64px}#packbox{width:270px}#packGrid .bi{height:58px}#bankView #bktabs button{height:56px}#bankView #bkfoot button{height:48px}#bkhead h1{font-size:26px}}
 /* one size for everything on screen: --ui for the buttons and bars of play, --pz for pages and pop-ups. sizeUi() picks both */
 .hud,#wmap,#boss,#msg,#pad,#roll,#jump,#fire,#use,#buildb,#build,#invite,#bar,#tracker,#xpdrops,#combo,#chain,#lock,#spell,#book,#hint,#net,#toast,#cut{--z:var(--ui,1);zoom:var(--ui,1)}
 #queue,#vault,#bag,#end,#title,.card,#crew,#notes,#update{--z:var(--pz,1);zoom:var(--pz,1)}
@@ -359,7 +376,7 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
 /* level ups: a small plate at the top, clear of the fight */
 #toast{position:absolute;z-index:5!important;top:12px;left:0;right:0;margin:0 auto;box-sizing:border-box;width:max-content;max-width:min(330px,calc(100% - 380px));padding:4px 18px 5px;text-align:center;pointer-events:none;background:var(--ink);border:3px solid var(--paper);border-left:9px solid var(--c,var(--teal));box-shadow:3px 3px 0 rgba(6,3,20,.7);transform:skewX(-8deg);color:var(--paper)}
 #stage.reading #toast{top:auto!important;bottom:14px;animation-name:toastup!important}@keyframes toastup{0%{translate:0 70px;opacity:0}9%{translate:0 -4px;opacity:1}14%,86%{translate:0 0;opacity:1}100%{translate:0 50px;opacity:0}}
-#bgrid,#packGrid{grid-template-columns:repeat(5,minmax(0,1fr))}.short #pgbag h1{display:none}
+#bgrid{grid-template-columns:repeat(5,minmax(0,1fr))}.short #pgbag h1{display:none}
 /* the boss's name sits on its bar. Slots with nothing in them stay out of a fight */
 #boss::before{content:attr(data-name);position:absolute;z-index:1;inset:0;display:grid;place-content:center;white-space:nowrap;font:italic 800 13px/1 var(--head);letter-spacing:.03em;color:#fff;text-shadow:1px 1px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink),0 2px 0 var(--ink);pointer-events:none}
 #stage:not(.lobbying) #bar button.empty{display:none}
@@ -395,12 +412,7 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
 <button id="lock" aria-label="Lock on" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="6.5"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg></button><button id="spell" hidden><img alt=""><b></b></button><div id="chain" hidden><i></i><i></i><i></i></div>
 <div id="vault" hidden>
 <div class="vhead"><h1 id="vtitle">Your vault</h1><button id="vclose" aria-label="Close">&times;</button></div>
-<div id="bankView">
-<div class="label"><b>Equipped</b></div><div id="worn" class="slots"></div>
-<div class="label"><b>Bank</b><small id="bankCount"></small></div><div id="bankGrid" class="slots"></div>
-<div id="pick"></div>
-<div class="label"><b>Backpack</b><small id="packCount"></small><button id="depall">Deposit all</button></div><div id="packGrid" class="slots"></div>
-</div>
+<div id="bankView"></div>
 <div id="craftView" hidden></div>
 <div id="shopView" hidden></div><div id="homeView" hidden></div>
 </div>
@@ -445,7 +457,7 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
  el("ulater").onclick=()=>{if(step==="progress")(window.YakoviaApp||YakoviaWeb).cancelUpdate();step="";box.hidden=true};
  box.addEventListener("keydown",e=>{e.stopPropagation();if(e.code==="Escape")el("ulater").click()})})();
 </script>
-<script src="lib/three.min.js"></script><script src="lib/sound.js"></script><script src="lib/juice.js"></script><script src="lib/look.js"></script><script src="lib/lava.js"></script><script src="lib/places.js"></script><script src="lib/areas.js"></script><script src="lib/digs.js"></script><script src="lib/lairs.js"></script><script src="lib/bosses.js"></script>
+<script src="lib/three.min.js"></script><script src="lib/sound.js"></script><script src="lib/juice.js"></script><script src="lib/look.js"></script><script src="lib/lava.js"></script><script src="lib/places.js"></script><script src="lib/areas.js"></script><script src="lib/digs.js"></script><script src="lib/lairs.js"></script><script src="lib/bank.js"></script><script src="lib/bosses.js"></script>
 <script>
 const mats=new Map(),mat=(key,make)=>{let m=mats.get(key);if(!m)mats.set(key,m=make());return m};
 const cube=(w,h,d,x,y,z,c,glow)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat((glow?"g":"l")+c,()=>glow?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c})));m.position.set(x,y,z);if(!glow)m.castShadow=m.receiveShadow=true;return m};
@@ -1628,7 +1640,7 @@ function swing(dx,dy){turnCam=(turnCam-dx)%6.283185;tiltCam=Math.max(-.7,Math.mi
 // which menu is in front, if any
 const menu=()=>["update","fsys","notes","binds","howto","bigmap","crew","end","bag","maker","title","queue","vault"].map($).find(e=>e&&!e.hidden)||null; // fsys is only on the website
 let padFocus=null,padSpot=null,padMenu=null,swallow=false;
-const choices=m=>[...m.querySelectorAll("button:not(:disabled)")].filter(b=>b.offsetParent);
+const choices=m=>[...(m.id==="vault"&&tab==="bank"&&!$("bkmenu").hidden?$("bkmenu"):m).querySelectorAll("button:not(:disabled)")].filter(b=>b.offsetParent);
 const middle=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 function unfocus(){if(padFocus)padFocus.classList.remove("pad");padFocus=null}
 function focusOn(b){unfocus();padFocus=b;b.classList.add("pad");b.scrollIntoView({block:"nearest"});padSpot=middle(b)}
@@ -1637,7 +1649,7 @@ const nearest=(list,[x,y])=>list.map(b=>{const[a,c]=middle(b);return[Math.hypot(
 function steer(m,dx,dy){const list=choices(m);if(!padFocus)return;const[x,y]=middle(padFocus);let best=null,score=1e9;
  for(const b of list){if(b===padFocus)continue;const[a,c]=middle(b),along=(a-x)*dx+(c-y)*dy,side=Math.abs((a-x)*dy-(c-y)*dx);if(along<6)continue;const v=along+side*2.5;if(v<score){score=v;best=b}}
  if(best)focusOn(best);else m.scrollBy(0,dy*80)}
-function back(m){if(m.id==="notes"){$("nclose").click();return}if(m.id==="update"){$("ulater").click();return}if(m.id==="fsys"){m.click();return}if(m.id==="crew"){closeCrew();return}if(m.id==="binds"){closeBinds();return}if(m.id==="howto"){closeHow();return}if(m.id==="bigmap"){closeMap();return}if(m.id==="title"){titleBack();return}if(m.id==="bag")closeBag();else if(m.id==="maker")closeMaker();else if(m.id==="vault")closeVault();else if(m.id==="queue"){const b=$("modes").lastChild;if(b)b.click()}}
+function back(m){if(m.id==="notes"){$("nclose").click();return}if(m.id==="update"){$("ulater").click();return}if(m.id==="fsys"){m.click();return}if(m.id==="crew"){closeCrew();return}if(m.id==="binds"){closeBinds();return}if(m.id==="howto"){closeHow();return}if(m.id==="bigmap"){closeMap();return}if(m.id==="title"){titleBack();return}if(m.id==="bag")closeBag();else if(m.id==="maker")closeMaker();else if(m.id==="vault"){if(!bkShut())closeVault()}else if(m.id==="queue"){const b=$("modes").lastChild;if(b)b.click()}}
 // touch buttons hide while a controller is in use, and come back on a touch or when it disconnects
 let padSeen=false,padPlay=false;
 // Auto follows whatever you touched last. Choosing one in Settings keeps to it and leaves the others alone
@@ -1676,8 +1688,8 @@ function gamepad(dt){const g=pickPad();padLine(g);gp.x=gp.y=0;padFire=false;padA
  if(M.bag&&!m&&!build){openBag("bag");return}
  if(m){swallow=true;const list=choices(m);if(!list.length)return;
   // a menu that redraws itself keeps the cursor where it was
-  if(!padFocus||!list.includes(padFocus)){const first=m.id==="title"?$(!$("tmode").hidden?$("tfriend").hidden?"wworld":"whost":$("tchars").hidden?"tplay":"tgo"):m.id==="end"?$($("again").hidden?"go":"again"):m.id==="queue"?list[0]:null;focusOn(padMenu===m&&padSpot?nearest(list,padSpot):first||list.find(e=>e.id!=="vclose")||list[0])}
-  padMenu=m;
+  if(!padFocus||!list.includes(padFocus)){const first=m.id==="title"?$(!$("tmode").hidden?$("tfriend").hidden?"wworld":"whost":$("tchars").hidden?"tplay":"tgo"):m.id==="end"?$($("again").hidden?"go":"again"):m.id==="queue"?list[0]:null;focusOn(padMenu===m&&padSpot?nearest(list,padSpot):first||list.find(e=>e.classList.contains("bi"))||list.find(e=>e.id!=="vclose")||list[0])}
+  padMenu=m;if(m.id==="vault"&&tab==="bank"&&bkPad(padFocus,X_,LB,RB))return;
   if(up)steer(m,0,-1);if(down)steer(m,0,1);if(left)steer(m,-1,0);if(right)steer(m,1,0);
   if(Math.abs(ax(2))>.3)pvTurn+=ax(2)*dt*4;
   if(A&&padFocus){padSpot=middle(padFocus);padFocus.click()}else if(B)back(m);
@@ -2938,7 +2950,7 @@ function itemIcons(){if(icons)return icons;icons={};const r=LOOK.finish(new THRE
  for(const k in SPELLS)snap("spell:"+k,spellIcon(k));for(const k in PETS)snap("pet:"+k,PETS[k].make());c.position.set(.75,.75,1.05);c.lookAt(0,0,0);for(const k in PIECES)snap("piece:"+k,pieceModel(k));
  r.dispose();r.forceContextLoss&&r.forceContextLoss();return icons}
 // the backpack is what you carry; everything else you own that isn't worn sits in the bank
-const PACK=20,BANK=54;let pack={},sel=null,tab="bank",note="";try{Object.assign(pack,JSON.parse(localStorage.getItem("dgpack")))}catch(e){}
+const PACK=20;let pack={},sel=null,tab="bank",note="";try{Object.assign(pack,JSON.parse(localStorage.getItem("dgpack")))}catch(e){}
 const isGear=id=>id.startsWith("gear:")||id.startsWith("weapon:"),parts=id=>id.split(":").slice(1),gid=(set,slot)=>"gear:"+set+":"+slot;
 // which equipment slot an item goes in, what that slot holds, and the item currently in a slot
 const slotOf=id=>id.startsWith("weapon:")?"weapon":parts(id)[1],valOf=id=>parts(id)[0],ownKey=id=>id.startsWith("weapon:")?"w_"+valOf(id):valOf(id)+"_"+slotOf(id);
@@ -3055,6 +3067,7 @@ const NOTES=[
  "Low health glows red with a heartbeat. Hurt enemies show a small health bar, and bosses show their name.",
  "Vibration on phones and controllers that have it. Turn it off in Settings.",
  "A merchant and a banker stand outside their doors. The wilds and Gravemoor have their own music.",
+ "The bank is new: your own tabs, drag to sort, search, pick how many a tap moves, and one button to put everything away.",
  "New lava cracks, grass that blends softly into the towns, and no more flickering surfaces."],
  ["0.3.12",
  "Fixed controllers that some phones couldn't find. Tap the screen once, then press any button on it.",
@@ -3114,32 +3127,9 @@ function showBag(){const ic=itemIcons();
  else{const d=row(),lab=document.createElement("span");lab.textContent="Bind to";d.append(lab);for(let i=0;i<4;i++)btn(d,String(i+1),()=>{const was=bar.indexOf(id);if(was>=0)bar[was]=bar[i];bar[i]=id;saveVault();say(nameOf(id)+" bound to slot "+(i+1))})}}
 function after(worn){lastHaul=null;saveVault();if(worn){refit();P.m.rotation.y=.6}showVault()}
 function showVault(){const ic=itemIcons();
- $("vtitle").textContent={craft:"Crafting bench",shop:"The merchant",bank:"Your vault",brew:"Cauldron",smelt:stationAt&&stationAt.it?PIECES[stationAt.it.k].name:"Smelter",seeds:"Plant seeds",clan:"Clan homestead"}[tab];$("vault").classList.toggle("wide",tab!=="bank"&&tab!=="clan");const own=["brew","smelt","seeds","clan"].includes(tab);$("homeView").hidden=!own;$("bankView").hidden=tab!=="bank";$("craftView").hidden=tab!=="craft";$("shopView").hidden=tab!=="shop";
+ $("vtitle").textContent={craft:"Crafting bench",shop:"The merchant",bank:"Your vault",brew:"Cauldron",smelt:stationAt&&stationAt.it?PIECES[stationAt.it.k].name:"Smelter",seeds:"Plant seeds",clan:"Clan homestead"}[tab];$("vault").classList.toggle("wide",tab!=="bank"&&tab!=="clan");$("vault").classList.toggle("bank",tab==="bank");const own=["brew","smelt","seeds","clan"].includes(tab);$("homeView").hidden=!own;$("bankView").hidden=tab!=="bank";$("craftView").hidden=tab!=="craft";$("shopView").hidden=tab!=="shop";
  if(tab==="craft"){showCraft();return}if(tab==="shop"){showShop();return}if(own){showStation();return}
- const slotEl=(grid,id,count,where,label,fresh)=>{const e=document.createElement(id?"button":"div");e.className="slot"+(id?" full":"");
-  if(id){const img=new Image();img.src=ic[id];img.alt="";e.append(img);const on=sel&&sel.id===id&&sel.where===where;if(on)e.classList.add("sel");
-   if(count>1||(count===1&&!isGear(id))){const b=document.createElement("b");b.textContent=count;e.append(b)}
-   if(fresh){const m=document.createElement("em");m.textContent="+"+fresh;e.append(m)}
-   e.setAttribute("aria-label",label||nameOf(id));e.onclick=()=>{sel={id,where};note="";showVault()}}
-  else e.textContent=label||"";grid.append(e)};
- const worn=$("worn");worn.innerHTML="";const w=inHand();gear.worn.weapon?slotEl(worn,inSlot("weapon"),1,"worn"):slotEl(worn,null,0,"worn","Fists");
- for(const slot in SLOTS){const set=gear.worn[slot];set?slotEl(worn,gid(set,slot),1,"worn"):slotEl(worn,null,0,"worn",SLOTS[slot].name)}
- const bl=bankList(),pl=packList(),bg=$("bankGrid"),pg=$("packGrid");bg.innerHTML="";pg.innerHTML="";
- for(let i=0;i<BANK;i++){const id=bl[i];slotEl(bg,id||null,id?(isGear(id)?1:bank[id]):0,"bank",null,id&&lastHaul&&lastHaul[id])}
- for(let i=0;i<PACK;i++){const id=pl[i];slotEl(pg,id||null,id?pack[id]:0,"pack")}
- $("bankCount").textContent=bl.length+" / "+BANK;$("packCount").textContent=pl.length+" / "+PACK;$("depall").onclick=()=>{for(const id of packList())deposit(id,1e9);sel=null;after()};
- const style=STYLE[w];
- // what you tapped, and what you can do with it
- const box=$("pick");box.innerHTML="";const text=(a,b)=>{const p=document.createElement("p");p.textContent=a;if(b){const t=document.createElement("small");t.textContent=b;p.append(t)}box.append(p)};
- if(sel&&!(sel.where==="bank"?bl.includes(sel.id):sel.where==="pack"?pl.includes(sel.id):inSlot(slotOf(sel.id))===sel.id))sel=null;
- if(!sel){text(note||"Tap an item to move or wear it.");return}
- const{id,where}=sel;
- text(nameOf(id),note||(id.startsWith("weapon:")?trains(id):isGear(id)?statOf(parts(id)[1],parts(id)[0])+(SETS[parts(id)[0]].style===style?"":" (damage bonus needs "+SKILL[SETS[parts(id)[0]].style]+")"):(where==="bank"?bank[id]+" in the bank":pack[id]+" in your backpack")));
- const row=document.createElement("div");box.append(row);const btn=(t,fn,worn)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{note="";fn();after(worn)};row.append(b)};
- if(where==="worn"){btn("Take off",()=>{takeOff(slotOf(id));sel=null},true);return}
- const move=where==="bank"?withdraw:deposit,verb=where==="bank"?"Withdraw":"Deposit";
- if(isGear(id)){btn("Wear",()=>{equip(id);sel={id,where:"worn"}},true);btn(verb,()=>{move(id,1);if(!note)sel=null})}
- else{btn(verb+" 1",()=>move(id,1));btn("10",()=>move(id,10));btn("All",()=>move(id,1e9))}}
+ showBank()}
 // crafting is its own skill: making things earns XP, and better recipes need a higher level
 let craftXp=0,craftNote="";try{craftXp=+localStorage.getItem("dgcraft")||0}catch(e){}
 const stock=k=>(bank[k]||0)+(pack[k]||0),words=c=>Object.keys(c).filter(k=>c[k]).map(k=>c[k]+" "+k).join(", "),can=c=>Object.keys(c).every(k=>stock(k)>=c[k]);
@@ -3200,7 +3190,7 @@ function showStation(){const el=$("homeView"),lvl=cLvl(),it=stationAt&&stationAt
   store(el,"smelt",{top:(e,mk)=>{levelBar(e,mk);e.querySelector("p").textContent=left?left+" ore in the fire. Next bar in "+wait+"s.":done?"All done. Collect your bars.":"The fire is out. Load some ore."},items:[{id:"bar",name:"Iron bar",n:done,tag:secs+"s each",desc:"One ore and one wood make one bar. Holds "+max+". It keeps smelting while you are in a dungeon.",cost:{iron:1,wood:1},acts:[{t:"Collect "+done,sub:"+"+done*10+" XP",off:!done,go:()=>{it.n-=done;it.t+=done*secs*1000;if(!it.n){delete it.n;delete it.t}gather_("bar",done);saveHome();saveVault();drawHome();crafted(done+(done>1?" iron bars":" iron bar"),done*10);showVault()}},load(1),load(5)]}]})}
  else{el.className="store clan";el.innerHTML='<div class="awning"></div><p class="lead">A shared homestead for you and your friends, on its own land with its own upgrades.</p><h2>Members</h2><div class="crew"></div><p class="lead">You will need to found or join a clan to open this gate. Clans are not in the game yet.</p><button disabled>Found a clan</button>';
   const crew=el.querySelector(".crew"),names=clan?clan.members:[userName()];for(let i=0;i<CLAN_MAX;i++){const d=document.createElement("div");d.textContent=names[i]||"Open";if(i<names.length)d.className="in";crew.append(d)}}}
-function closeVault(){if(!lobby||$("vault").hidden)return;$("vault").hidden=true;stationAt=null}
+function closeVault(){if(!lobby||$("vault").hidden)return;bkShut();bk.find=null;$("vault").hidden=true;stationAt=null}
 function vaultTick(dt){const s=lobby.spot,v=lobby.vault;if(!s)return;const p=P.m.position,near=!queue&&$("maker").hidden&&Math.hypot(p.x-s.x,p.z-s.z)<s.r?s.tab:null;
  if(near!==lobby.near){lobby.near=near;if(near){sel=null;note="";tab=near;showVault();SFX.play("coin",{vol:.6})}else if(lobby.seen)lastHaul=null;lobby.seen=lobby.seen||near==="bank";$("vault").hidden=!near;if(near)$("queue").hidden=true}
  if(!v)return;
@@ -3257,15 +3247,15 @@ function ambience(dt){clock+=dt;if(!lobby)return;fx.glow.intensity=1.4+Math.sin(
  for(const m of fx.mist){m.position.y+=dt*.45;if(m.position.y>1.4)m.position.y=-1.8;m.material.opacity=.4*(1-Math.max(0,m.position.y)/1.4);m.rotation.y+=dt}}
 // ---------- title screen and the four character slots ----------
 // The character in play lives in its own saved keys; the others wait here as full copies.
-const CHAR_KEYS=["dgbank","dgpack","dgbar","dggear","dglook","dgxp","dgcraft","dgstat","dgpets","dghome","dgfloor"];
+const CHAR_KEYS=["dgbank","dgpack","dgbar","dggear","dglook","dgxp","dgcraft","dgstat","dgpets","dghome","dgfloor","dgtabs"];
 let slots={on:0,list:[null,null,null,null]},titled=false,chosen=0,sure=false;
-const snapshot=()=>JSON.parse(JSON.stringify({bank,pack,bar,gear,look:myLook,xp,craft:craftXp,stat,pets,home,floor:floor_}));
+const snapshot=()=>JSON.parse(JSON.stringify({bank,pack,bar,gear,look:myLook,xp,craft:craftXp,stat,pets,home,floor:floor_,tabs:BK}));
 const saveSlots=()=>{try{localStorage.setItem("dgslots",JSON.stringify(slots))}catch(e){}};
 function stash(){if(slots.list[slots.on])slots.list[slots.on]=snapshot();saveSlots()}
 function bootSlots(){try{const s=JSON.parse(localStorage.getItem("dgslots"));if(s&&Array.isArray(s.list))slots={on:Math.min(3,Math.max(0,s.on|0)),list:[0,1,2,3].map(i=>s.list[i]||null)}}catch(e){}
  // a save from before there were slots becomes the first character
  if(look0||xp.melee+xp.range+xp.magic>0)slots.list[slots.on]=snapshot();else if(slots.list[slots.on])loadAll(slots.list[slots.on]);saveSlots()}
-function loadAll(c){c=c?JSON.parse(JSON.stringify(c)):{};bank={coin:0,gel:0,cloth:0,iron:0,core:0,...c.bank};pack={...c.pack};gear={owned:{},worn:{},...c.gear};myLook={...DEFAULT_LOOK,...c.look};xp={melee:0,range:0,magic:0,wood:0,mine:0,fish:0,...c.xp};craftXp=c.craft||0;stat={kills:0,crates:0,bosses:0,hard:0,fish:0,...c.stat};pets={owned:{},active:null,...c.pets};home=c.home||null;saveHome();floor_=c.floor||{};saveFloor();lastHaul=null;sel=null;note="";
+function loadAll(c){c=c?JSON.parse(JSON.stringify(c)):{};bank={coin:0,gel:0,cloth:0,iron:0,core:0,...c.bank};pack={...c.pack};gear={owned:{},worn:{},...c.gear};myLook={...DEFAULT_LOOK,...c.look};xp={melee:0,range:0,magic:0,wood:0,mine:0,fish:0,...c.xp};craftXp=c.craft||0;stat={kills:0,crates:0,bosses:0,hard:0,fish:0,...c.stat};pets={owned:{},active:null,...c.pets};home=c.home||null;saveHome();floor_=c.floor||{};saveFloor();bkLoad(c.tabs);lastHaul=null;sel=null;note="";
  if(Array.isArray(c.bar))bar=c.bar;else firstBar();saveVault();saveLook();savePets();try{localStorage.setItem("dgxp",JSON.stringify(xp));localStorage.setItem("dgcraft",craftXp);localStorage.setItem("dgstat",JSON.stringify(stat))}catch(e){}}
 function showTitle(chars){newborn=codeDue=false;endDrop(true);const was=net;hangUp();stash();if(was||!lobby||lobby.place!=="hub"||P.m.position.z<0)openLobby();closeBag();titled=true;$("stage").classList.add("title");$("title").hidden=false;$("fade").style.opacity=0;trip=null;chosen=slots.on;sure=false;titleView(chars||false)}
 function titleView(to){to=to===true?"chars":to||"main";$("tmain").hidden=to!=="main";$("tchars").hidden=to!=="chars";$("tmode").hidden=to!=="mode";sure=false;unfocus();if(to==="chars")showChars();if(to==="mode")ways(false)}
@@ -3614,7 +3604,7 @@ function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,
   if(playing){if((!$("bag").hidden||!$("queue").hidden)&&!mates().length){}else if(win){winTick(dt);lairTick(dt)}else if(dying)dyingTick(dt);else if(climb)climbTick(dt);else if(J.intro){J.intro.t+=dt;lairTick(dt);animate(P.m,dt,false,false,"walk");for(const a of allies)animate(a.m,dt,false,false,"walk");
      for(const f of foes){f.m.rotation.y=Math.atan2(P.m.position.x-f.m.position.x,P.m.position.z-f.m.position.z);if(f.human)animate(f.m,dt,false,false,"walk")}if(J.intro.t>=J.intro.dur)J.intro=null}
     else{tick(gdt);if(playing)lairTick(gdt)}}else if(lobby){if(titled)titleTick(dt);else if(fallen){dropTick(dt);if(lobby.lands)outTick(dt)}else lobbyTick(dt)}
-  if(playing&&run)mateTick(dt);outState();if(P){burstTick(dt);foeBarTick(dt);buzzTick()}dangerTick(dt);$("stage").classList.toggle("reading",!$("bag").hidden||!$("vault").hidden);
+  if(playing&&run)mateTick(dt);outState();if(P){burstTick(dt);foeBarTick(dt);buzzTick()}dangerTick(dt);$("stage").classList.toggle("reading",!$("bag").hidden||!$("vault").hidden);$("stage").classList.toggle("banking",!$("vault").hidden&&tab==="bank");
   if(playing&&cur&&cur.fade>0){cur.fade-=dt;lightRoom(cur,cur.fade>.2?.2:cur.fade>.1?.45:cur.fade>0?.72:1)}
   markLock();aimMark.visible=!!(playing&&!win&&!dying&&!J.intro&&P&&!(P.roll>0));if(aimMark.visible){aimMark.position.set(P.m.position.x,0,P.m.position.z);aimMark.rotation.y=P.aim||0}
   ambience(dt);musicTick(dt);soundscape(dt);previewTick(dt);windowTick(dt);if(playing&&!win&&(mapT-=dt)<0){mapT=.08;drawMap()}
@@ -3679,7 +3669,7 @@ function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,
  f.addEventListener("pointermove",e=>{if(!from0||e.pointerId!==from0[0])return;const x=e.clientX-from0[1],y=e.clientY-from0[2];if(Math.hypot(x,y)>14)drag=Math.atan2(x,y)});
  for(const n of["pointerup","pointercancel","lostpointercapture"])f.addEventListener(n,e=>{firing=false;drag=null;from0=null});
  $("roll").addEventListener("pointerdown",doRoll);$("jump").addEventListener("pointerdown",doJump);st.addEventListener("contextmenu",e=>e.preventDefault());
- addEventListener("keydown",e=>{if(/^(Key|Arrow|Digit|Space|Shift|Tab|Enter)/.test(e.code))sense("keys");if(e.target.tagName==="INPUT"){if(e.code==="Enter")e.target.id==="fname"?addPal($("fname").value):closeMaker();return}if(waiting&&!$("binds").hidden){e.preventDefault();e.stopPropagation();if(waiting.kind==="keys")e.code==="Escape"?(waiting=null,listBinds()):setBind(e.code);return}for(const[id,shut]of[["binds",closeBinds],["howto",closeHow],["bigmap",closeMap]])if(!$(id).hidden){if(e.code==="Escape"||id==="bigmap"&&keyFor(e.code)==="KeyM")shut();return}if(fallen){if(fallen.t>.6&&!e.repeat)endDrop();return}if(!$("crew").hidden){if(e.code==="Escape")closeCrew();return}if(titled){if(e.code==="Escape"){if(!$("bag").hidden)closeBag();else titleBack()}else typeCode(e);return}const code=keyFor(e.code);keys[code]=true;if(code==="KeyQ"&&playing&&!menu()){if(!e.repeat)toggleLock();return}if(code==="KeyM"&&!e.repeat&&lobby&&lobby.wild&&!menu()){openMap();return}if(lobby&&(lobby.wild||lobby.seats)&&code==="KeyE"&&!e.repeat&&!menu()){doUse();return}if(lobby&&lobby.place==="home"&&!e.repeat&&$("bag").hidden){if(build){if(code==="KeyR"){turnPiece();return}if(code==="KeyE"||code==="Enter"){e.preventDefault();put();return}if(code==="KeyX"||code==="Delete"){takeUp();return}if(code==="Escape"||code==="KeyG"){endBuild();return}if(code==="KeyB"||code==="KeyI"||code==="Tab"||code==="KeyC")endBuild()}else if(code==="KeyE"&&!menu()){doUse();return}else if(code==="KeyG"){startBuild();return}}if(code==="Equal"||code==="NumpadAdd")setZoom(zoom/1.15);if(code==="Minus"||code==="NumpadSubtract")setZoom(zoom*1.15);if(code==="Escape"){closeVault();closeBag()}if(/^Digit[1-4]$/.test(code)&&!e.repeat)useSlot(+code[5]-1);if((playing||lobby)&&!e.repeat){const shut=$("bag").hidden,go={KeyI:"bag",Tab:"bag",KeyB:page,KeyC:"look"}[code];if(go){e.preventDefault();!shut&&(page===go)?closeBag():openBag(go)}else if(shut&&playing&&(code==="KeyQ"||code==="KeyE"))castSpell();else if(!shut&&(code==="KeyQ"||code==="KeyE"))flip(code==="KeyE"?1:-1)}if(code.startsWith("Shift"))doRoll();if((playing||lobby)&&!menu()&&(code==="Space"||code.startsWith("Arrow"))){e.preventDefault();if(code==="Space"&&!e.repeat)doJump()}});
+ addEventListener("keydown",e=>{if(/^(Key|Arrow|Digit|Space|Shift|Tab|Enter)/.test(e.code))sense("keys");if(e.target.tagName==="INPUT"){if(e.code==="Enter")e.target.id==="fname"?addPal($("fname").value):closeMaker();return}if(waiting&&!$("binds").hidden){e.preventDefault();e.stopPropagation();if(waiting.kind==="keys")e.code==="Escape"?(waiting=null,listBinds()):setBind(e.code);return}for(const[id,shut]of[["binds",closeBinds],["howto",closeHow],["bigmap",closeMap]])if(!$(id).hidden){if(e.code==="Escape"||id==="bigmap"&&keyFor(e.code)==="KeyM")shut();return}if(fallen){if(fallen.t>.6&&!e.repeat)endDrop();return}if(!$("crew").hidden){if(e.code==="Escape")closeCrew();return}if(titled){if(e.code==="Escape"){if(!$("bag").hidden)closeBag();else titleBack()}else typeCode(e);return}const code=keyFor(e.code);keys[code]=true;if(code==="KeyQ"&&playing&&!menu()){if(!e.repeat)toggleLock();return}if(code==="KeyM"&&!e.repeat&&lobby&&lobby.wild&&!menu()){openMap();return}if(lobby&&(lobby.wild||lobby.seats)&&code==="KeyE"&&!e.repeat&&!menu()){doUse();return}if(lobby&&lobby.place==="home"&&!e.repeat&&$("bag").hidden){if(build){if(code==="KeyR"){turnPiece();return}if(code==="KeyE"||code==="Enter"){e.preventDefault();put();return}if(code==="KeyX"||code==="Delete"){takeUp();return}if(code==="Escape"||code==="KeyG"){endBuild();return}if(code==="KeyB"||code==="KeyI"||code==="Tab"||code==="KeyC")endBuild()}else if(code==="KeyE"&&!menu()){doUse();return}else if(code==="KeyG"){startBuild();return}}if(code==="Equal"||code==="NumpadAdd")setZoom(zoom/1.15);if(code==="Minus"||code==="NumpadSubtract")setZoom(zoom*1.15);if(code==="Escape"){if(!$("vault").hidden&&bkShut())return;closeVault();closeBag()}if(/^Digit[1-4]$/.test(code)&&!e.repeat)useSlot(+code[5]-1);if((playing||lobby)&&!e.repeat){const shut=$("bag").hidden,go={KeyI:"bag",Tab:"bag",KeyB:page,KeyC:"look"}[code];if(go){e.preventDefault();!shut&&(page===go)?closeBag():openBag(go)}else if(shut&&playing&&(code==="KeyQ"||code==="KeyE"))castSpell();else if(!shut&&(code==="KeyQ"||code==="KeyE"))flip(code==="KeyE"?1:-1)}if(code.startsWith("Shift"))doRoll();if((playing||lobby)&&!menu()&&(code==="Space"||code.startsWith("Arrow"))){e.preventDefault();if(code==="Space"&&!e.repeat)doJump()}});
  addEventListener("keyup",e=>keys[e.code]=keys[keyFor(e.code)]=false);addEventListener("blur",()=>{for(const k in keys)keys[k]=false;firing=false});
  const snd=()=>$("snd").textContent=!vol.fx?"Sound off":vol.music?"Sound on":"Music off";snd();
  // three steps: everything, effects only, silent
