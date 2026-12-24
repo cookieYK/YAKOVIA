@@ -201,9 +201,9 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
 @keyframes openbook{0%{transform:translateX(30%) rotateY(-75deg) scale(.35);opacity:0}100%{transform:none;opacity:1}}
 /* page tabs down the book's right edge; labels run sideways on an upright phone */
 #tabs{position:absolute;right:0;top:50px;bottom:14px;width:calc(var(--tab) + 5px);display:flex;flex-direction:column;gap:5px;z-index:1}
-#tabs button{flex:1 1 0;min-height:0;max-height:104px;padding:4px 0 4px 2px;border:3px solid #170b30;border-left:0;border-radius:0 8px 8px 0;box-shadow:none;background:var(--c);color:#fff;font:italic 800 13px/1 var(--head);text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:5px;writing-mode:vertical-rl;translate:-5px 0;transition:translate .15s;text-shadow:1px 1px 0 rgba(0,0,0,.55)}
-#tabs img{width:24px;height:24px;pointer-events:none}#tabs button[aria-selected=true]{translate:0 0;filter:brightness(1.18)}#tabs button:not([aria-selected=true]){filter:brightness(.78)}
-@media(orientation:landscape){#tome{--tab:74px}#tabs button{writing-mode:horizontal-tb;flex-direction:column;gap:2px;font-size:12px;max-height:76px}}
+#tabs button{flex:1 1 0;min-height:0;max-height:104px;padding:4px 0 4px 2px;border:3px solid #170b30;border-left:0;border-radius:0 8px 8px 0;box-shadow:none;background:var(--c);color:#fff;font:italic 800 13px/1 var(--head);text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:5px;flex-direction:column;translate:-5px 0;transition:translate .15s;text-shadow:1px 1px 0 rgba(0,0,0,.55)}
+#tabs span{writing-mode:vertical-rl;pointer-events:none} /* on the button itself, Safari ignores this */#tabs img{width:24px;height:24px;pointer-events:none}#tabs button[aria-selected=true]{translate:0 0;filter:brightness(1.18)}#tabs button:not([aria-selected=true]){filter:brightness(.78)}
+@media(orientation:landscape){#tome{--tab:74px}#tabs span{writing-mode:horizontal-tb}#tabs button{gap:2px;font-size:12px;max-height:76px}}
 #vault div.slot{display:grid;place-items:center}
 #bclose{right:0;top:2px;z-index:2;width:40px;height:40px;font-size:24px;border-radius:8px;background:#ff5d7a;color:#fff;border:3px solid #170b30;box-shadow:none}
 #sheet{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;border-radius:5px;background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(120,78,30,.28)),linear-gradient(90deg,#e9d6a5,#f6e8c3 12%,#f3e2b8 88%,#dfc88f);box-shadow:0 0 0 2px #7a5528,3px 3px 0 2px #d9bf86,3px 3px 0 4px #7a5528;scrollbar-color:#a37f49 transparent;scrollbar-width:thin}
@@ -434,8 +434,8 @@ button.pad,#vault button.slot.pad,#maker .sw.pad{outline:4px solid var(--gold);o
   else if(what==="done"){step="";box.hidden=true}
   else if(what==="failed"){step="failed";show("Update failed",value,"OK",false)}
   return true};
- el("ugo").onclick=()=>{step="progress";el("ubar").firstChild.style.width=0;show("Updating","Downloading the new version\u2026","Cancel",false);YakoviaApp.startUpdate()};
- el("ulater").onclick=()=>{if(step==="progress")YakoviaApp.cancelUpdate();step="";box.hidden=true};
+ el("ugo").onclick=()=>{step="progress";el("ubar").firstChild.style.width=0;show("Updating","Downloading the new version\u2026","Cancel",false);(window.YakoviaApp||YakoviaWeb).startUpdate()};
+ el("ulater").onclick=()=>{if(step==="progress")(window.YakoviaApp||YakoviaWeb).cancelUpdate();step="";box.hidden=true};
  box.addEventListener("keydown",e=>{e.stopPropagation();if(e.code==="Escape")el("ulater").click()})})();
 </script>
 <script src="lib/three.min.js"></script><script src="lib/sound.js"></script><script src="lib/look.js"></script><script src="lib/places.js"></script><script src="lib/areas.js"></script><script src="lib/lairs.js"></script><script src="lib/bosses.js"></script>
@@ -761,7 +761,7 @@ let stat={kills:0,crates:0,bosses:0,hard:0,fish:0};try{Object.assign(stat,JSON.p
 // ---- anonymous counts for the stats page: how many play, how many runs. No names: "who" is a random number this copy of the game made up ----
 let tallied={},tallyId=null;const tally=(k,n=1)=>{tallied[k]=(tallied[k]||0)+n};
 function sendTally(){if(navigator.webdriver&&!window.tallyTest)return;const n=tallied;tallied={};try{if(!tallyId){tallyId=localStorage.getItem("dgwho");if(!/^[a-f0-9]{32}$/.test(tallyId||"")){tallyId=[...crypto.getRandomValues(new Uint8Array(16))].map(v=>v.toString(16).padStart(2,"0")).join("");localStorage.setItem("dgwho",tallyId)}}
- let v="";try{v=APP?String(APP.version()):""}catch(e){}const back=()=>{for(const k in n)tally(k,n[k])};fetch(ROOMS.replace(/^ws/,"http")+"/count",{method:"POST",keepalive:true,body:JSON.stringify({who:tallyId,app:/Android/.test(navigator.userAgent)?"android":APP?"windows":"web",v,n})}).then(a=>{if(a.status===429||a.status>=500)back()},back)}catch(e){}}
+ let v="";try{v=APP?String(APP.version()):""}catch(e){}const back=()=>{for(const k in n)tally(k,n[k])};fetch(ROOMS.replace(/^ws/,"http")+"/count",{method:"POST",keepalive:true,body:JSON.stringify({who:tallyId,app:!APP?"web":/Android/.test(navigator.userAgent)?"android":"windows",v,n})}).then(a=>{if(a.status===429||a.status>=500)back()},back)}catch(e){}}
 const count=k=>{tally(k);stat[k]++;try{localStorage.setItem("dgstat",JSON.stringify(stat))}catch(e){}};
 const userName=()=>myLook.name.trim()||"Adventurer";
 const heroOf=(k,g)=>{const o={...DEFAULT_LOOK,...k,weapon:g.worn.weapon,rank:(g.up||{})[g.worn.weapon]||0};for(const s in SLOTS)o["a"+s]=g.worn[s]||"none";if(k.hideHat||k.acc==="crown"||k.acc==="horns")o.ahat="none";return o},hero=()=>heroOf(myLook,gear);
@@ -1619,7 +1619,7 @@ let camFree=false,turnCam=0,tiltCam=0,lookId=null;const lookFrom=[0,0];try{camFr
 function setCam(free){camFree=free;turnCam=tiltCam=0;lookId=null;$("setcam").textContent=free?"Free":"Locked";try{localStorage.setItem("dgcam",free?"Free":"Locked")}catch(e){}}
 function swing(dx,dy){turnCam=(turnCam-dx)%6.283185;tiltCam=Math.max(-.7,Math.min(.7,tiltCam+dy))}
 // which menu is in front, if any
-const menu=()=>["update","notes","binds","howto","bigmap","crew","end","bag","maker","title","queue","vault"].map($).find(e=>!e.hidden)||null;
+const menu=()=>["update","fsys","notes","binds","howto","bigmap","crew","end","bag","maker","title","queue","vault"].map($).find(e=>e&&!e.hidden)||null; // fsys is only on the website
 let padFocus=null,padSpot=null,padMenu=null,swallow=false;
 const choices=m=>[...m.querySelectorAll("button:not(:disabled)")].filter(b=>b.offsetParent);
 const middle=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
@@ -1630,7 +1630,7 @@ const nearest=(list,[x,y])=>list.map(b=>{const[a,c]=middle(b);return[Math.hypot(
 function steer(m,dx,dy){const list=choices(m);if(!padFocus)return;const[x,y]=middle(padFocus);let best=null,score=1e9;
  for(const b of list){if(b===padFocus)continue;const[a,c]=middle(b),along=(a-x)*dx+(c-y)*dy,side=Math.abs((a-x)*dy-(c-y)*dx);if(along<6)continue;const v=along+side*2.5;if(v<score){score=v;best=b}}
  if(best)focusOn(best);else m.scrollBy(0,dy*80)}
-function back(m){if(m.id==="notes"){$("nclose").click();return}if(m.id==="update"){$("ulater").click();return}if(m.id==="crew"){closeCrew();return}if(m.id==="binds"){closeBinds();return}if(m.id==="howto"){closeHow();return}if(m.id==="bigmap"){closeMap();return}if(m.id==="title"){titleBack();return}if(m.id==="bag")closeBag();else if(m.id==="maker")closeMaker();else if(m.id==="vault")closeVault();else if(m.id==="queue"){const b=$("modes").lastChild;if(b)b.click()}}
+function back(m){if(m.id==="notes"){$("nclose").click();return}if(m.id==="update"){$("ulater").click();return}if(m.id==="fsys"){m.click();return}if(m.id==="crew"){closeCrew();return}if(m.id==="binds"){closeBinds();return}if(m.id==="howto"){closeHow();return}if(m.id==="bigmap"){closeMap();return}if(m.id==="title"){titleBack();return}if(m.id==="bag")closeBag();else if(m.id==="maker")closeMaker();else if(m.id==="vault")closeVault();else if(m.id==="queue"){const b=$("modes").lastChild;if(b)b.click()}}
 // touch buttons hide while a controller is in use, and come back on a touch or when it disconnects
 let padSeen=false,padPlay=false;
 // Auto follows whatever you touched last. Choosing one in Settings keeps to it and leaves the others alone
@@ -2962,7 +2962,7 @@ async function proveName(){const l=myLook,v=tidy(l.name);if(!v||sameName(v,"Adve
 function letGo(own){let l=[];try{l=JSON.parse(localStorage.getItem("dgfree"))||[]}catch(e){}if(own)l.push(own);const keep=v=>{try{localStorage.setItem("dgfree",JSON.stringify(v))}catch(e){}};keep(l);for(const o of l)claim("",o).then(a=>{if(a!=="ok")return;try{keep((JSON.parse(localStorage.getItem("dgfree"))||[]).filter(x=>x!==o))}catch(e){}})}
 function closeBag(){if(!$("bag").hidden){if(page==="look"&&!nameOk(closeBag))return;SFX.play("book_shut");if(page==="look"||titled)page="stats"}$("bag").hidden=true;$("maker").hidden=true;armed=null;bsel=asel=null;firing=false;if(lobby)lobby.near=false;if(newborn&&lobby&&!titled){newborn=false;dropIn()}}
 function turnTo(to,still){if(page==="look"&&to!=="look"&&!$("bag").hidden&&!nameOk(()=>turnTo(to)))return;const at=k=>PAGES.findIndex(p=>p[0]===k),fwd=at(to)>=at(page);page=to;bsel=asel=null;const ic=itemIcons(),sh=$("sheet"),tabs=$("tabs");
- if(!tabs.firstChild)for(const[k,name,icon,c]of PAGES){const b=document.createElement("button"),img=new Image();img.src=ic[icon]||twoFaces();img.alt="";b.append(img,name);b.dataset.page=k;b.setAttribute("role","tab");b.style.setProperty("--c",c);b.onclick=()=>{if(page!==k)turnTo(k)};tabs.append(b)}
+ if(!tabs.firstChild)for(const[k,name,icon,c]of PAGES){const b=document.createElement("button"),img=new Image();img.src=ic[icon]||twoFaces();img.alt="";{const t=document.createElement("span");t.textContent=name;b.append(img,t)}b.dataset.page=k;b.setAttribute("role","tab");b.style.setProperty("--c",c);b.onclick=()=>{if(page!==k)turnTo(k)};tabs.append(b)}
  for(const b of tabs.children)b.setAttribute("aria-selected",b.dataset.page===to);for(const[k]of PAGES)pageEl(k).hidden=k!==to;
  $("turn").querySelector("span").textContent=PAGES[at(to)][1]+" "+(at(to)+1)+" / "+PAGES.length;sh.scrollTop=0;sh.className="";if(!still){void sh.offsetWidth;sh.className=fwd?"fwd":"bwd";SFX.play("page")}
  if(to==="look"){$("uname").value=myLook.name;$("nmsg").textContent="";refused="";pvTurn=0;showMaker()}else if(to==="stats"){pvTurn=0;showStats()}else if(to==="armor"){pvTurn=0;showArmor()}else if(to==="bag")showBag();else if(to==="friends"){$("fmsg").textContent="";sureOf="";showPals();palLook();checkMe()}else showSettings()}
@@ -2988,6 +2988,8 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
+ ["0.3.11",
+ "Yakovia now runs in a web browser too, so friends with an iPhone, iPad or Mac can play with you."],
  ["0.3.10",
  "Tidied up all over: one lettering style everywhere, and pop-ups that always fit the screen.",
  "The victory screen shows what you brought home as pictures, says when you leveled up, and fills your XP bars.",

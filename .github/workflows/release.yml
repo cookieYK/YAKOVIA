@@ -140,3 +140,12 @@ jobs:
             --title "Yakovia $VERSION" --generate-notes
       - if: ${{ !needs.check.outputs.android }}
         run: gh release upload "v$VERSION" files/*
+
+  website:
+    needs: publish
+    if: ${{ !failure() && !cancelled() && needs.publish.result == 'success' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/web.yml
