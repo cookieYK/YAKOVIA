@@ -1666,6 +1666,21 @@ const nearest=(list,[x,y])=>list.map(b=>{const[a,c]=middle(b);return[Math.hypot(
 function steer(m,dx,dy){const list=choices(m);if(!padFocus)return;const[x,y]=middle(padFocus);let best=null,score=1e9;
  for(const b of list){if(b===padFocus)continue;const[a,c]=middle(b),along=(a-x)*dx+(c-y)*dy,side=Math.abs((a-x)*dy-(c-y)*dx);if(along<6)continue;const v=along+side*2.5;if(v<score){score=v;best=b}}
  if(best)focusOn(best);else m.scrollBy(0,dy*80)}
+// a menu that redraws itself keeps the cursor where it was
+function cursorIn(m,list=choices(m)){if(list.length&&(!padFocus||!list.includes(padFocus))){const first=m.id==="title"?$(!$("tmode").hidden?$("tfriend").hidden?"wworld":"whost":$("tchars").hidden?"tplay":"tgo"):m.id==="end"?$($("again").hidden?"go":"again"):m.id==="queue"?list[0]:null;focusOn(padMenu===m&&padSpot?nearest(list,padSpot):first||list.find(e=>e.classList.contains("bi"))||list.find(e=>e.id!=="vclose")||list[0])}padMenu=m}
+function press_(){padSpot=middle(padFocus);padFocus.click()}
+// Steam can send one press as a button and as a key. Whichever comes first counts
+let navBy="",navT=0;function byWho(k){const now=performance.now();if(navBy!==k&&now-navT<250)return false;navBy=k;navT=now;return true}
+// keys work menus too. Steam often turns a controller into keys, and then they are the only way to steer
+let keyNav=false,keyIn=null;const NAV={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]};
+function idleCursor(){const m=keyNav&&menu();if(m)cursorIn(m);else{keyNav=false;unfocus()}}
+function menuKey(e){const m=menu();if(!m||e.ctrlKey||e.metaKey||e.altKey)return false;const typing=m.id==="title"||e.code.startsWith("Arrow"),code=typing?e.code:keyFor(e.code),go=typing&&!e.code.startsWith("Arrow")?null:NAV[code];
+ if(go){e.preventDefault();if(e.repeat&&keyIn!==m)return true;keyIn=m;if(!byWho("keys"))return true;const had=!!padFocus;keyNav=true;cursorIn(m);if(had)steer(m,...go);return true}
+ if(e.repeat)return false;
+ if((code==="Enter"||code==="NumpadEnter"||code==="Space")&&padFocus){e.preventDefault();if(byWho("keys"))press_();return true}
+ if(e.code==="Escape"&&(m.id==="queue"||m.id==="notes")){if(byWho("keys"))back(m);return true}
+ if(m.id==="vault"&&tab==="bank"&&padFocus&&["KeyX","KeyQ","KeyE"].includes(e.code)){e.preventDefault();if(byWho("keys"))bkPad(padFocus,e.code==="KeyX",e.code==="KeyQ",e.code==="KeyE");return true}
+ return false}
 function back(m){if(m.id==="notes"){$("nclose").click();return}if(m.id==="update"){$("ulater").click();return}if(m.id==="fsys"){m.click();return}if(m.id==="crew"){closeCrew();return}if(m.id==="binds"){closeBinds();return}if(m.id==="howto"){closeHow();return}if(m.id==="bigmap"){closeMap();return}if(m.id==="title"){titleBack();return}if(m.id==="bag")closeBag();else if(m.id==="maker")closeMaker();else if(m.id==="vault"){if(!bkShut())closeVault()}else if(m.id==="queue"){const b=$("modes").lastChild;if(b)b.click()}}
 // touch buttons hide while a controller is in use, and come back on a touch or when it disconnects
 let padSeen=false,padPlay=false;
@@ -1693,7 +1708,7 @@ function pickPad(){const l=pads().filter(g=>g.connected!==false&&g.buttons.lengt
 let padLast="";
 function padLine(g){if($("bag").hidden||$("pgsettings").hidden){padLast="";return}const i=g?g.buttons.findIndex(isOn):-1;if(i>=0)padLast=PADNAME[i]||"Button "+(i+1);
  const t=!navigator.getGamepads?"Not supported in this browser":!g?(padAsk&&document.hasFocus()?(/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent)?"Not found. On a Steam Deck, open the game from Steam":"Not found. Press any button on it"):"Tap here, then press any button on it"):PLAY[playAs]&&playAs!=="Controller"?"Connected, but Play with is set to "+playAs:"Connected"+(padLast?". You pressed "+padLast:". Press a button to test it");if($("padsee").textContent!==t)$("padsee").textContent=t}
-function gamepad(dt){const g=pickPad();padLine(g);gp.x=gp.y=0;padFire=false;padAim=null;if(!g){padSeen=false;if(using==="pad"||!using)use_(usual());unfocus();return}if(playAs==="Touch"||playAs==="Keyboard, mouse"){padSeen=true;unfocus();return}
+function gamepad(dt){const g=pickPad();padLine(g);gp.x=gp.y=0;padFire=false;padAim=null;if(!g){padSeen=false;if(using==="pad"||!using)use_(usual());idleCursor();return}if(playAs==="Touch"||playAs==="Keyboard, mouse"){padSeen=true;idleCursor();return}
  if(!padSeen||g.buttons.some(isOn)||g.axes.slice(0,4).some(v=>Math.abs(v)>.35)){padSeen=true;use_("pad")}
  const dead=v=>Math.abs(v)>.2?v:0,b=i=>!!g.buttons[i]&&isOn(g.buttons[i]),m_=k=>b(binds.pad[k]??PADS[k][1]),edge=(k,now)=>{const hit=now&&!held[k];held[k]=now;return hit},ax=i=>g.axes[i]||0;
  // read every button each frame so nothing fires late when a menu opens or closes
@@ -1709,25 +1724,23 @@ function gamepad(dt){const g=pickPad();padLine(g);gp.x=gp.y=0;padFire=false;padA
  if(m&&m.id==="bag"&&(LB||RB)){flip(RB?1:-1);return}
  if(M.bag&&!m&&!build){openBag("bag");return}
  if(m){swallow=true;const list=choices(m);if(!list.length)return;
-  // a menu that redraws itself keeps the cursor where it was
-  if(!padFocus||!list.includes(padFocus)){const first=m.id==="title"?$(!$("tmode").hidden?$("tfriend").hidden?"wworld":"whost":$("tchars").hidden?"tplay":"tgo"):m.id==="end"?$($("again").hidden?"go":"again"):m.id==="queue"?list[0]:null;focusOn(padMenu===m&&padSpot?nearest(list,padSpot):first||list.find(e=>e.classList.contains("bi"))||list.find(e=>e.id!=="vclose")||list[0])}
-  padMenu=m;if(m.id==="vault"&&tab==="bank"&&bkPad(padFocus,X_,LB,RB))return;
-  if(up)steer(m,0,-1);if(down)steer(m,0,1);if(left)steer(m,-1,0);if(right)steer(m,1,0);
+  cursorIn(m,list);if(m.id==="vault"&&tab==="bank"&&(X_||LB||RB)&&byWho("pad")&&bkPad(padFocus,X_,LB,RB))return;
+  if((up||down||left||right)&&byWho("pad"))steer(m,(right?1:0)-(left?1:0),right||left?0:(down?1:0)-(up?1:0));
   if(Math.abs(ax(2))>.3)pvTurn+=ax(2)*dt*4;
-  if(A&&padFocus){padSpot=middle(padFocus);padFocus.click()}else if(B)back(m);
+  if(A&&padFocus){if(byWho("pad"))press_()}else if(B&&byWho("pad"))back(m);
   return}
- unfocus();padMenu=null;
+ keyNav=false;unfocus();padMenu=null;
  gp.x=dead(ax(0));gp.y=dead(ax(1));if(lockT&&playing){const x=ax(2),y=ax(3),l=Math.hypot(x,y);if(l>.6&&!flicked){flicked=true;const f=pickLock(Math.atan2(x,y)+turnCam);if(f)setLock(f)}else if(l<.35)flicked=false}else if(camFree){const x=dead(ax(2)),y=dead(ax(3));if(x||y){swing(x*Math.abs(x)*3.4*dt,y*Math.abs(y)*1.8*dt);mouseAim=false}}else if(Math.hypot(ax(2),ax(3))>.35){padAim=Math.atan2(ax(2),ax(3));mouseAim=false}
  if(!g.buttons.some(isOn))swallow=false;if(swallow)return; // the press that closed a menu shouldn't also attack
  if(build){if(A)put();else if(B)endBuild();else if(X_)turnPiece();else if(Y)takeUp();else if(pads[0]||pads[2]){const l=Object.keys(PIECES).filter(k=>PIECES[k].cat===build.cat);pickPiece(l[(l.indexOf(build.k)+(pads[2]?1:l.length-1))%l.length])}else if(pads[1]||pads[3]){const i=CATS.findIndex(c=>c[0]===build.cat);build.cat=CATS[(i+(pads[3]?1:3))%4][0];pickPiece(Object.keys(PIECES).find(k=>PIECES[k].cat===build.cat))}return}
  if(M.map&&lobby&&lobby.wild){openMap();return}
  if(lobby&&(lobby.wild||lobby.seats)&&M.attack){doUse();return}if(lobby&&lobby.place==="home"){if(M.attack){doUse();return}if(M.spell){startBuild();return}}
  padFire=m_("attack")||m_("attack2");if(M.jump)doJump();if(M.roll)doRoll();for(let i=0;i<4;i++)if(M["i"+(i+1)])useSlot(i);if(M.zin)setZoom(zoom/1.15);if(M.zout)setZoom(zoom*1.15);if(M.spell)castSpell();if(M.lock)toggleLock();if(M.view)setView(view==="wide"?"close":"wide")}
-function input(){let x=gp.x+stick.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),y=gp.y+stick.y+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+function input(){if(menu())return[0,0];let x=gp.x+stick.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),y=gp.y+stick.y+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
  const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}if(!turnCam)return[x,y];const s=Math.sin(turnCam),c=Math.cos(turnCam);return[x*c+y*s,y*c-x*s]} // up on the stick is always away from the camera
 // a jump clears the shockwaves bosses send across the floor; it does not dodge anything else
 const HOP=5.4,FALL=13.5;let wantJump=0;
-const canMove=()=>((playing&&!J.intro&&!win&&!climb)||(lobby&&!titled&&!queue&&$("maker").hidden&&$("vault").hidden&&$("queue").hidden))&&$("bag").hidden&&!task;
+const canMove=()=>!menu()&&((playing&&!J.intro&&!win&&!climb)||(lobby&&!titled&&!queue&&$("maker").hidden&&$("vault").hidden&&$("queue").hidden))&&$("bag").hidden&&!task;
 function doJump(){if(canMove())wantJump=.14}
 function jumpTick(dt){const p=P.m.position,u=P.m.userData;wantJump-=dt;
  if(wantJump>0&&!u.air&&!(P.roll>0)){wantJump=0;P.vy=HOP;u.air=true;u.land=0;u.act=null;SFX.play("jump")}
@@ -1759,7 +1772,7 @@ function makeLockMark(){const g=new THREE.Group(),mat=new THREE.MeshBasicMateria
 function markLock(){const f=lockT,on=!!(f&&playing&&!win&&!J.intro&&f.hp>0&&f.m.parent);lockMark.visible=on;if(!on)return;const q=f.m.position,k=Math.min(1,(clock-lockAt)/.18);lockMark.position.set(q.x,0,q.z);lockMark.ring.scale.setScalar((f.r+.22)*(1.7-.7*k));lockMark.ring.rotation.y=clock*1.1;lockMark.tip.position.y=q.y+(f.tall||(f.tall=new THREE.Box3().setFromObject(f.m).max.y-q.y))+.32+Math.sin(clock*5)*.05;lockMark.tip.rotation.y=clock*2}
 // tap an enemy to lock on to it. Only the button lets go, so a stray thumb never does
 function tapFoe(x,y){const r=ren.domElement.getBoundingClientRect(),v=new THREE.Vector3();let best=null,near=46;for(const f of lockable()){v.set(f.m.position.x,f.m.position.y+.5,f.m.position.z).project(activeCam());const d=Math.hypot((v.x+1)/2*r.width+r.left-x,(1-v.y)/2*r.height+r.top-y);if(d<near){near=d;best=f}}if(best&&best!==lockT)toggleLock(best)}
-function doRoll(){if(P&&P.rollCd>0&&P.rollCd<.3)P.wantRoll=.3;if(!task&&((playing&&!J.intro&&!win&&!climb)||(lobby&&!titled&&!queue&&$("maker").hidden&&$("vault").hidden))&&$("bag").hidden&&P.rollCd<=0){J.lines=.25;SFX.play("roll");P.roll=ROLL;P.wantRoll=0;P.rollCd=.95;P.swing=0;P.hit=null;P.cd=Math.min(P.cd,P.kind==="sword"||P.kind==="fists"?0:.15)}}
+function doRoll(){if(P&&P.rollCd>0&&P.rollCd<.3)P.wantRoll=.3;if(!menu()&&!task&&((playing&&!J.intro&&!win&&!climb)||(lobby&&!titled&&!queue&&$("maker").hidden&&$("vault").hidden))&&$("bag").hidden&&P.rollCd<=0){J.lines=.25;SFX.play("roll");P.roll=ROLL;P.wantRoll=0;P.rollCd=.95;P.swing=0;P.hit=null;P.cd=Math.min(P.cd,P.kind==="sword"||P.kind==="fists"?0:.15)}}
 function rollPose(m,k){const u=m.userData,r=u.rig,e=k*k*(3-2*k),a=e*Math.PI*2,tuck=Math.sin(k*Math.PI),sc=1-tuck*.24,c=.55*sc;
  r.scale.set(1+tuck*.08,sc,1+tuck*.08);r.rotation.set(a,0,0);r.position.set(0,c*(1-Math.cos(a))+tuck*.16,-c*Math.sin(a));
  u.legs.forEach(l=>l.rotation.x=-1.6*tuck);u.arms.forEach((l,i)=>{l.rotation.x=-1.3*tuck;l.rotation.z=(i?-.15:.15)*tuck});u.head.rotation.set(.45*tuck,0,0);
@@ -1783,7 +1796,7 @@ function lairFell(f){cur.ending=true;for(const o of shots)world.remove(o.m);shot
 function bossDown(){closeBag();$("queue").hidden=true;count("bosses");if(theme.hard||theme.tough)count("hard");const g=findGear();if(g)gain(g);haul.core+=theme.hard?3:theme.tough?2:1;haul.cloth+=theme.hard?8:theme.tough?5:3;if(theme.iron)haul.iron+=5;for(const k of["coin","gel","cloth","iron"])haul[k]=Math.round(haul[k]*tierLoot(tierOn));haul.core+=Math.floor((tierOn-1)/2);const rare=haul.rare=rareDrop(),cape=findCape(),bow=dest==="deep"&&!gear.owned.w_bow3&&Math.random()<Math.min(.6,.2*tierOdds(tierOn))?"weapon:bow3":null,news=[];if(g&&SETS[parts(g)[0]].from)news.push([nameOf(g),"New armor"]);if(cape){gain(cape);news.push([nameOf(cape),"New cape"])}if(bow){gainWeapon(bow);news.push([ARM_NAME.bow3,"New bow"])}if(rare)news.push([rare,"Rare drop"]);
  hud();victory();news.forEach(([a,b],i)=>setTimeout(()=>{if(!win)return;cut(a,b,1.8);SFX.play("rare")},1700+i*2200))}
 function tick(dt){
- const p=P.m.position,held=!$("bag").hidden||!$("queue").hidden,[ix,iz]=held?[0,0]:input(),moving=Math.hypot(ix,iz)>.12;role=0;ghost=null;
+ const p=P.m.position,held=!!menu(),[ix,iz]=input(),moving=Math.hypot(ix,iz)>.12;role=0;ghost=null;
  jumpTick(dt);P.inv-=dt;P.safe-=dt;P.roll-=dt;P.rollCd-=dt;P.cd-=dt;
  if(moving)P.face=[ix,iz];
  if((P.wantRoll-=dt)>0&&P.rollCd<=0)doRoll();lockTick(dt);if(P.roll>0)rollOn(dt);else{const off=moving&&(P.ready>0||lockT)?turnBy(Math.atan2(ix,iz)-P.m.rotation.y):0;glide(dt,moving?ix:0,moving?iz:0,(P.boots?4.6:3.5)*P.pace*(P.swift>0?1.25:1)*(1-.09*(1-Math.cos(off)))*footing(P.kind==="sword"||P.kind==="fists"))}for(const k of["swift","might"])if(P[k]>0&&(P[k]-=dt)<=0){P[k]=0;drawBar();say(nameOf(k)+" has worn off")}
@@ -2616,7 +2629,7 @@ function tapFind(cx,cy){const r=ren.domElement.getBoundingClientRect(),v=new THR
  for(const n of findsNear()){if(!n.up||Math.hypot(n.x-P.m.position.x,n.z-P.m.position.z)>16)continue;for(let y=.3;y<=n.h*n.k;y+=.55){const wide=y>1.5?.95:.7,d=Math.sqrt(ray.ray.distanceSqToPoint(pt.set(n.x,y+landY(n.x,n.z),n.z)))/wide;if(d<bd){bd=d;best=n}}}
  if(best){SFX.play("tap");lobby.wild.goal={n:best,t:0,still:0,side:0}}
  else{const at=castSpot();if(at&&ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-WATER),pt)&&wetAt(pt.x,pt.z)>.05&&Math.hypot(pt.x-P.m.position.x,pt.z-P.m.position.z)<9)startFish(at)}}
-function goalStep([ix,iz],dt){const w=lobby.wild,o=w&&w.goal;if(!o)return[ix,iz];if(Math.hypot(ix,iz)>.12||!o.n.up){w.goal=null;return[ix,iz]}const p=P.m.position;let dx=o.n.x-p.x,dz=o.n.z-p.z,d=Math.hypot(dx,dz);if(d<findSize(o.n)*o.n.k*1.25+.5){gatherAt(o.n);return[0,0]}
+function goalStep([ix,iz],dt){const w=lobby.wild,o=w&&w.goal;if(!o)return[ix,iz];if(menu()){w.goal=null;return[0,0]}if(Math.hypot(ix,iz)>.12||!o.n.up){w.goal=null;return[ix,iz]}const p=P.m.position;let dx=o.n.x-p.x,dz=o.n.z-p.z,d=Math.hypot(dx,dz);if(d<findSize(o.n)*o.n.k*1.25+.5){gatherAt(o.n);return[0,0]}
  // caught on something: slide round it for a moment, and give up if that does not work
  o.t+=dt;if(Math.hypot(p.x-(o.x??1e9),p.z-(o.z??1e9))<1.2*dt)o.still+=dt;o.x=p.x;o.z=p.z;if(o.still>.12&&!(o.side>0)){o.side=o.dig?.45+(o.tries||0)%4*.15:.45;o.turn=-(o.turn||-1);o.still=0;o.tries=(o.tries||0)+1}const via=digPath(p.x,p.z,o.n.x,o.n.z,o.tries);if(via)o.dig=1;if(o.t>(o.dig?20:9)||o.tries>(o.dig?18:8)){w.goal=null;return d<1.7?(gatherAt(o.n),[0,0]):[0,0]}
  if(via){dx=via[0]-p.x;dz=via[1]-p.z;d=Math.hypot(dx,dz)||1}
@@ -3081,6 +3094,7 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
+ ["0.4.1","Your character stays put while a menu is open: the bank, the shops, the workbench, the dungeon doors, your book and all the rest.","The arrow keys and movement keys now move through menus, and Enter or Space picks. This also helps controllers that Steam turns into keys, as on a Steam Deck."],
  ["0.4.0",
  "Old dig sites to find in the wilds: stone quarries, iron diggings and rare crystal craters, each with a chest.",
  "Better trees and ore grow near the harder dungeons, and the best are the rarest.",
@@ -3672,7 +3686,7 @@ function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,
   seeOn.value=P&&!titled&&!win&&(camFree||(lobby&&lobby.place!=="home"))?1:0;if(P)youAt.value.set(P.m.position.x,.7+P.m.position.y,P.m.position.z);
   const lens=view==="close"&&!titled&&!(fallen&&!fallen.beam)?pcam:cam;liftWorld(dt,lens,[lamp,sun,sun.target,motes]);LOOK.time.value=dome.u.time.value=now/1000;dome.u.hor.value.copy(scene.fog.color);if(lobby)dome.u.low.value.copy(scene.fog.color);ren.render(scene,lens);dropWorld()});
  const st=$("stage");let ox=0,oy=0;const pad=$("pad"),knob=$("knob");
- st.addEventListener("pointerdown",e=>{if(titled||(!playing&&!lobby)||e.target.closest("#queue,#end,#vault,#maker,#bag,#bar,#build")||e.target.tagName==="BUTTON")return;
+ st.addEventListener("pointerdown",e=>{if(titled||(!playing&&!lobby)||menu()||e.target.closest("#queue,#end,#vault,#maker,#bag,#bar,#build")||e.target.tagName==="BUTTON")return;
   if(build){tapAt=[e.pointerId,e.clientX,e.clientY,Date.now()];if(e.pointerType==="mouse"){buildTap(e);return}}
   if(camFree&&e.pointerType==="mouse"&&e.button===2&&using!=="touch"){lookId=e.pointerId;lookFrom[0]=e.clientX;lookFrom[1]=e.clientY;st.setPointerCapture(e.pointerId);return}
   if(e.pointerType==="mouse"&&playing&&using!=="touch"){if(e.button===0){point(e);firing=tapped=true}return}
@@ -3700,8 +3714,8 @@ function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,
  f.addEventListener("pointermove",e=>{if(!from0||e.pointerId!==from0[0])return;const x=e.clientX-from0[1],y=e.clientY-from0[2];if(Math.hypot(x,y)>14)drag=Math.atan2(x,y)});
  for(const n of["pointerup","pointercancel","lostpointercapture"])f.addEventListener(n,e=>{firing=false;drag=null;from0=null});
  $("roll").addEventListener("pointerdown",doRoll);$("jump").addEventListener("pointerdown",doJump);st.addEventListener("contextmenu",e=>e.preventDefault());
- addEventListener("keydown",e=>{if(/^(Key|Arrow|Digit|Space|Shift|Tab|Enter)/.test(e.code))sense("keys");if(e.target.tagName==="INPUT"){if(e.code==="Enter")e.target.id==="fname"?addPal($("fname").value):closeMaker();return}if(waiting&&!$("binds").hidden){e.preventDefault();e.stopPropagation();if(waiting.kind==="keys")e.code==="Escape"?(waiting=null,listBinds()):setBind(e.code);return}for(const[id,shut]of[["binds",closeBinds],["howto",closeHow],["bigmap",closeMap]])if(!$(id).hidden){if(e.code==="Escape"||id==="bigmap"&&keyFor(e.code)==="KeyM")shut();return}if(fallen){if(fallen.t>.6&&!e.repeat)endDrop();return}if(!$("crew").hidden){if(e.code==="Escape")closeCrew();return}if(titled){if(e.code==="Escape"){if(!$("bag").hidden)closeBag();else titleBack()}else typeCode(e);return}const code=keyFor(e.code);keys[code]=true;if(code==="KeyQ"&&playing&&!menu()){if(!e.repeat)toggleLock();return}if(code==="KeyM"&&!e.repeat&&lobby&&lobby.wild&&!menu()){openMap();return}if(lobby&&(lobby.wild||lobby.seats)&&code==="KeyE"&&!e.repeat&&!menu()){doUse();return}if(lobby&&lobby.place==="home"&&!e.repeat&&$("bag").hidden){if(build){if(code==="KeyR"){turnPiece();return}if(code==="KeyE"||code==="Enter"){e.preventDefault();put();return}if(code==="KeyX"||code==="Delete"){takeUp();return}if(code==="Escape"||code==="KeyG"){endBuild();return}if(code==="KeyB"||code==="KeyI"||code==="Tab"||code==="KeyC")endBuild()}else if(code==="KeyE"&&!menu()){doUse();return}else if(code==="KeyG"){startBuild();return}}if(code==="Equal"||code==="NumpadAdd")setZoom(zoom/1.15);if(code==="Minus"||code==="NumpadSubtract")setZoom(zoom*1.15);if(code==="Escape"){if(!$("vault").hidden&&bkShut())return;closeVault();closeBag()}if(/^Digit[1-4]$/.test(code)&&!e.repeat)useSlot(+code[5]-1);if((playing||lobby)&&!e.repeat){const shut=$("bag").hidden,go={KeyI:"bag",Tab:"bag",KeyB:page,KeyC:"look"}[code];if(go){e.preventDefault();!shut&&(page===go)?closeBag():openBag(go)}else if(shut&&playing&&(code==="KeyQ"||code==="KeyE"))castSpell();else if(!shut&&(code==="KeyQ"||code==="KeyE"))flip(code==="KeyE"?1:-1)}if(code.startsWith("Shift"))doRoll();if((playing||lobby)&&!menu()&&(code==="Space"||code.startsWith("Arrow"))){e.preventDefault();if(code==="Space"&&!e.repeat)doJump()}});
- addEventListener("keyup",e=>keys[e.code]=keys[keyFor(e.code)]=false);addEventListener("blur",()=>{for(const k in keys)keys[k]=false;firing=false});
+ addEventListener("keydown",e=>{if(/^(Key|Arrow|Digit|Space|Shift|Tab|Enter)/.test(e.code))sense("keys");if(e.target.tagName==="INPUT"){if(e.code==="Enter")e.target.id==="fname"?addPal($("fname").value):closeMaker();return}if(waiting&&!$("binds").hidden){e.preventDefault();e.stopPropagation();if(waiting.kind==="keys")e.code==="Escape"?(waiting=null,listBinds()):setBind(e.code);return}if(menuKey(e))return;for(const[id,shut]of[["binds",closeBinds],["howto",closeHow],["bigmap",closeMap]])if(!$(id).hidden){if(e.code==="Escape"||id==="bigmap"&&keyFor(e.code)==="KeyM")shut();return}if(fallen){if(fallen.t>.6&&!e.repeat)endDrop();return}if(!$("crew").hidden){if(e.code==="Escape")closeCrew();return}if(titled){if(e.code==="Escape"){if(!$("bag").hidden)closeBag();else titleBack()}else typeCode(e);return}const code=keyFor(e.code);keys[code]=true;if(code==="KeyQ"&&playing&&!menu()){if(!e.repeat)toggleLock();return}if(code==="KeyM"&&!e.repeat&&lobby&&lobby.wild&&!menu()){openMap();return}if(lobby&&(lobby.wild||lobby.seats)&&code==="KeyE"&&!e.repeat&&!menu()){doUse();return}if(lobby&&lobby.place==="home"&&!e.repeat&&$("bag").hidden){if(build){if(code==="KeyR"){turnPiece();return}if(code==="KeyE"||code==="Enter"){e.preventDefault();put();return}if(code==="KeyX"||code==="Delete"){takeUp();return}if(code==="Escape"||code==="KeyG"){endBuild();return}if(code==="KeyB"||code==="KeyI"||code==="Tab"||code==="KeyC")endBuild()}else if(code==="KeyE"&&!menu()){doUse();return}else if(code==="KeyG"){startBuild();return}}if(code==="Equal"||code==="NumpadAdd")setZoom(zoom/1.15);if(code==="Minus"||code==="NumpadSubtract")setZoom(zoom*1.15);if(code==="Escape"){if(!byWho("keys"))return;if(!$("vault").hidden&&$("bag").hidden){if(!bkShut())closeVault();return}if(!$("bag").hidden)closeBag()}if(/^Digit[1-4]$/.test(code)&&!e.repeat)useSlot(+code[5]-1);if((playing||lobby)&&!e.repeat){const shut=$("bag").hidden,go={KeyI:"bag",Tab:"bag",KeyB:page,KeyC:"look"}[code];if(go){e.preventDefault();!shut&&(page===go)?closeBag():openBag(go)}else if(shut&&playing&&(code==="KeyQ"||code==="KeyE"))castSpell();else if(!shut&&(code==="KeyQ"||code==="KeyE"))flip(code==="KeyE"?1:-1)}if(code.startsWith("Shift"))doRoll();if((playing||lobby)&&!menu()&&(code==="Space"||code.startsWith("Arrow"))){e.preventDefault();if(code==="Space"&&!e.repeat)doJump()}});
+ addEventListener("keyup",e=>{keyIn=null;keys[e.code]=keys[keyFor(e.code)]=false});addEventListener("blur",()=>{for(const k in keys)keys[k]=false;firing=false});
  const snd=()=>$("snd").textContent=!vol.fx?"Sound off":vol.music?"Sound on":"Music off";snd();
  // three steps: everything, effects only, silent
  $("snd").onclick=()=>{if(!vol.fx)vol={fx:1,music:1};else if(vol.music)vol.music=0;else vol.fx=0;keep()};
@@ -3709,7 +3723,7 @@ function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,
  $("setplay").onclick=()=>{const l=Object.keys(PLAY);setPlay(l[(l.indexOf(playAs)+1)%l.length])};$("setcam").onclick=()=>setCam(!camFree);$("buzz").onclick=()=>{setBuzz(!buzzOn);showSettings()};$("setdraw").onclick=()=>{const l=Object.keys(DRAW);setDraw(l[(l.indexOf(draw)+1)%l.length])};for(const[id,k]of[["setmusic","music"],["setsound","fx"]])$(id).onclick=()=>{vol[k]=LOUD[(LOUD.indexOf(vol[k])+1)%4];keep();SFX.play("coin")};
  tally("open");setTimeout(sendTally,4000);setInterval(()=>{if(!document.hidden)sendTally()},12e4);
  document.addEventListener("visibilitychange",()=>{if(document.hidden&&Object.keys(tallied).length)sendTally();if(!ac)return;document.hidden?ac.suspend():ac.resume()});
- addEventListener("pointerdown",audio,true);addEventListener("pointerdown",e=>{if(e.isTrusted){unfocus();padSpot=null;sense(e.pointerType==="touch"?"touch":"keys")}},true);addEventListener("touchend",audio,true);addEventListener("keydown",audio,true);
+ addEventListener("pointerdown",audio,true);addEventListener("pointerdown",e=>{if(e.isTrusted){keyNav=false;unfocus();padSpot=null;sense(e.pointerType==="touch"?"touch":"keys")}},true);addEventListener("touchend",audio,true);addEventListener("keydown",audio,true);
  $("vclose").onclick=closeVault;$("bclose").onclick=closeBag;$("book").onclick=()=>{$("book").blur();openBag()};$("prev").onclick=()=>flip(-1);$("next").onclick=()=>flip(1);$("bag").addEventListener("click",e=>{if(e.target===$("bag"))closeBag()});
  $("use").onclick=doUse;$("spell").onpointerdown=e=>{e.preventDefault();e.stopPropagation();castSpell()};$("spell").onclick=e=>{if(!e.detail)castSpell()};$("buildb").onclick=()=>{$("buildb").blur();startBuild()};$("bput").onclick=put;$("bturn").onclick=turnPiece;$("bdel").onclick=takeUp;$("bdone").onclick=endBuild;
  $("again").onclick=again;$("go").onclick=()=>{const s=stopOf(dest);died?dropIn(true):(ZONES[dest]?openLobby("wild",[s.x,s.z+2.4]):openLobby(townOf(dest)),beamIn());died=false;$("go").blur()};$("mdone").onclick=closeMaker;$("uname").oninput=()=>{$("nmsg").textContent=""};$("tplay").onclick=()=>{SFX.play("tap");titleView(true)};$("topt").onclick=()=>openBag("settings");$("tback").onclick=titleBack;$("tgo").onclick=()=>{SFX.play("tap");titleView("mode")};netSetup();$("tdel").onclick=deleteChar;$("swapchar").onclick=()=>showTitle(true);$("exit").onclick=exitGame;$("tnotes").onclick=showNotes;$("nclose").onclick=()=>$("notes").hidden=true;$("notes").addEventListener("click",e=>{if(e.target===$("notes"))$("nclose").click()});$("notes").addEventListener("keydown",e=>{e.stopPropagation();if(e.code==="Escape")$("nclose").click()});if(APP){$("tver").textContent="v"+APP.version();$("tver").hidden=false}
