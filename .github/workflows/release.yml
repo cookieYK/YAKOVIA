@@ -1,6 +1,6 @@
-# Publishes a release with the Android and Windows apps when versionName in
+# Publishes a release with the Android, Windows and Linux apps when versionName in
 # android/AndroidManifest.xml is one that has no release yet. If that release exists but has no
-# Windows installer, it adds one.
+# Windows or Linux app, it adds what is missing.
 # Needs the repository secret SIGNING_KEY: the base64 text of a zip holding yakovia.keystore
 # and keystore.pass.
 name: Release
@@ -24,6 +24,7 @@ jobs:
       version: ${{ steps.check.outputs.version }}
       android: ${{ steps.check.outputs.android }}
       windows: ${{ steps.check.outputs.windows }}
+      linux: ${{ steps.check.outputs.linux }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -39,16 +40,18 @@ jobs:
           [ -n "$version" ] || { echo "::error::No version found in AndroidManifest.xml"; exit 1; }
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if assets="$(gh release view "v$version" --json assets --jq '.assets[].name' 2> /dev/null)"; then
-            if grep -qx latest.yml <<< "$assets"; then
+            missing=
+            for app in windows:latest.yml linux:latest-linux.yml; do
+              grep -qx "${app#*:}" <<< "$assets" || { echo "${app%%:*}=true" >> "$GITHUB_OUTPUT"; missing=1; }
+            done
+            [ -n "$missing" ] ||
               echo "::notice::v$version is already released. Raise versionCode and versionName to publish."
-            else
-              echo "windows=true" >> "$GITHUB_OUTPUT"
-            fi
           elif [ -z "$SIGNING_KEY" ]; then
             echo "::warning::v$version was not released: the SIGNING_KEY secret is missing."
           else
             echo "android=true" >> "$GITHUB_OUTPUT"
             echo "windows=true" >> "$GITHUB_OUTPUT"
+            echo "linux=true" >> "$GITHUB_OUTPUT"
           fi
 
   android:
@@ -117,10 +120,43 @@ jobs:
             desktop/dist/latest.yml
           if-no-files-found: error
 
+  linux:
+    needs: check
+    if: needs.check.outputs.linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: npm run dist:linux
+      - name: Open it and check that the game starts
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: |
+          xvfb-run -a dist/Yakovia.AppImage --remote-debugging-port=9222 --use-angle=swiftshader --enable-unsafe-swiftshader &
+          node smoke-test.js ${{ needs.check.outputs.version }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: |
+            desktop/dist/Yakovia.AppImage
+            desktop/dist/latest-linux.yml
+          if-no-files-found: error
+
   publish:
-    needs: [check, android, windows]
+    needs: [check, android, windows, linux]
     # Runs only if something was built and nothing failed.
-    if: ${{ !failure() && !cancelled() && needs.windows.result == 'success' }}
+    if: ${{ !failure() && !cancelled() && (needs.windows.result == 'success' || needs.linux.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

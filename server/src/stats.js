@@ -5,7 +5,7 @@ import { page } from "./page.js";
 
 // what the game may count, and the most of each it can claim in one message
 const EVENTS = { open: 5, run: 10, crew: 10, clear: 10, death: 10, kills: 400, crates: 400, bosses: 10, fish: 40, tree: 40, rock: 40, chest: 20 };
-const WHO = /^[a-f0-9]{32}$/, VERSION = /^\d{1,2}\.\d{1,2}\.\d{1,2}$/, APPS = ["android", "windows", "web"];
+const WHO = /^[a-f0-9]{32}$/, VERSION = /^\d{1,2}\.\d{1,2}\.\d{1,2}$/, APPS = ["android", "windows", "linux", "web"];
 const HOUR = 3600000, KEEP_HOURS = 24 * 90, ON_NOW = 5 * 60000, SESSION = 60 * 24 * HOUR, COOKIE = "yakovia_stats";
 
 const hex = b => [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, "0")).join("");

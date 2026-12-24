@@ -3,13 +3,15 @@
   "productName": "Yakovia",
   "version": "0.0.0",
   "private": true,
-  "description": "Yakovia for Windows",
+  "description": "A voxel dungeon crawler",
   "author": "cookieYK",
   "main": "main.js",
+  "desktopName": "yakovia.desktop",
   "scripts": {
     "game": "node copy-game.js",
     "start": "npm run game && electron .",
-    "dist": "npm run game && electron-builder --config electron-builder.config.js --win --x64 --publish never"
+    "dist": "npm run game && electron-builder --config electron-builder.config.js --win --x64 --publish never",
+    "dist:linux": "npm run game && electron-builder --config electron-builder.config.js --linux --x64 --publish never"
   },
   "dependencies": {
     "electron-updater": "6.8.11"

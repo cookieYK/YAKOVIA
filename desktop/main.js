@@ -14,6 +14,9 @@ protocol.registerSchemesAsPrivileged([
   { scheme: "game", privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
 ]);
 
+// On a Steam Deck, or anything else opened from Steam's big screen, fill the screen: there is no F11 key there.
+const BIG = process.platform === "linux" && (process.env.SteamDeck === "1" || process.env.SteamGamepadUI === "1" || process.env.XDG_CURRENT_DESKTOP === "gamescope");
+
 let win, download;
 
 // Calls the pop-up built into the game.
@@ -40,6 +43,7 @@ function open() {
     title: "Yakovia",
     backgroundColor: "#2a1b52",
     autoHideMenuBar: true,
+    fullscreen: BIG,
     webPreferences: { preload: path.join(__dirname, "preload.js"), spellcheck: false },
   });
   win.removeMenu();

@@ -780,7 +780,7 @@ let stat={kills:0,crates:0,bosses:0,hard:0,fish:0};try{Object.assign(stat,JSON.p
 // ---- anonymous counts for the stats page: how many play, how many runs. No names: "who" is a random number this copy of the game made up ----
 let tallied={},tallyId=null;const tally=(k,n=1)=>{tallied[k]=(tallied[k]||0)+n};
 function sendTally(){if(navigator.webdriver&&!window.tallyTest)return;const n=tallied;tallied={};try{if(!tallyId){tallyId=localStorage.getItem("dgwho");if(!/^[a-f0-9]{32}$/.test(tallyId||"")){tallyId=[...crypto.getRandomValues(new Uint8Array(16))].map(v=>v.toString(16).padStart(2,"0")).join("");localStorage.setItem("dgwho",tallyId)}}
- let v="";try{v=APP?String(APP.version()):""}catch(e){}const back=()=>{for(const k in n)tally(k,n[k])};fetch(ROOMS.replace(/^ws/,"http")+"/count",{method:"POST",keepalive:true,body:JSON.stringify({who:tallyId,app:!APP?"web":/Android/.test(navigator.userAgent)?"android":"windows",v,n})}).then(a=>{if(a.status===429||a.status>=500)back()},back)}catch(e){}}
+ let v="";try{v=APP?String(APP.version()):""}catch(e){}const back=()=>{for(const k in n)tally(k,n[k])};fetch(ROOMS.replace(/^ws/,"http")+"/count",{method:"POST",keepalive:true,body:JSON.stringify({who:tallyId,app:!APP?"web":/Android/.test(navigator.userAgent)?"android":/Linux/.test(navigator.userAgent)?"linux":"windows",v,n})}).then(a=>{if(a.status===429||a.status>=500)back()},back)}catch(e){}}
 const count=k=>{tally(k);stat[k]++;try{localStorage.setItem("dgstat",JSON.stringify(stat))}catch(e){}};
 const userName=()=>myLook.name.trim()||"Adventurer";
 const heroOf=(k,g)=>{const o={...DEFAULT_LOOK,...k,weapon:g.worn.weapon,rank:(g.up||{})[g.worn.weapon]||0};for(const s in SLOTS)o["a"+s]=g.worn[s]||"none";if(k.hideHat||k.acc==="crown"||k.acc==="horns")o.ahat="none";return o},hero=()=>heroOf(myLook,gear);
@@ -1660,7 +1660,12 @@ const sense=k=>{if(playAs==="Auto")use_(k)};
 function setPlay(k){playAs=k;$("setplay").textContent=k;try{localStorage.setItem("dgplay",k)}catch(e){}use_(k==="Controller"&&padSeen?"pad":usual());if(k==="Controller"&&!padSeen)say("Connect a controller to use it")}
 // iPhones before iOS 18 look for controllers once, when a page first asks, and find none if the page has not been tapped yet. So don't ask until then
 let padAsk=!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),tapped1=false,padNow=null;const padWas={};addEventListener("click",e=>{if(e.isTrusted)tapped1=true},true);
-function pads(){if(!padAsk){if(!tapped1&&!document.hasFocus())return[];padAsk=true}try{return[...navigator.getGamepads()].filter(Boolean)}catch(e){return[]}}
+function pads(){if(!padAsk){if(!tapped1&&!document.hasFocus())return[];padAsk=true}try{return[...navigator.getGamepads()].filter(Boolean).map(tidyPad)}catch(e){return[]}}
+// Some browsers on Linux hand over an Xbox style controller, which is also what a Steam Deck looks like, just as the system numbers it:
+// the triggers sit among the sticks, the D-pad is two more sticks, and View and Menu come earlier. Put it all where the game looks for it
+function tidyPad(g){if(g.mapping==="standard"||g.axes.length!==8||g.buttons.length!==11||!/Linux|SteamOS|X11/.test(navigator.userAgent)||/Android/.test(navigator.userAgent))return g;
+ const a=g.axes,b=g.buttons,on=v=>({pressed:v,touched:v,value:v?1:0}),pull=v=>({pressed:v>-.4&&v!==0,touched:v>-.9&&v!==0,value:v===0?0:Math.max(0,(v+1)/2)});
+ return{id:g.id,index:g.index,connected:g.connected,mapping:"standard",vibrationActuator:g.vibrationActuator,axes:[a[0],a[1],a[3],a[4]],buttons:[b[0],b[1],b[2],b[3],b[4],b[5],pull(a[2]),pull(a[5]),b[6],b[7],b[9],b[10],on(a[7]<-.5),on(a[7]>.5),on(a[6]<-.5),on(a[6]>.5),b[8]]}}
 // a trigger that rests slightly pulled is not pressed
 const isOn=q=>q.pressed&&!(q.value>0&&q.value<.3);
 // Phones can list other things as controllers, or one controller twice, so follow the one that was last used
@@ -1670,7 +1675,7 @@ function pickPad(){const l=pads().filter(g=>g.connected!==false&&g.buttons.lengt
 // what the phone or computer reports, shown live in Settings
 let padLast="";
 function padLine(g){if($("bag").hidden||$("pgsettings").hidden){padLast="";return}const i=g?g.buttons.findIndex(isOn):-1;if(i>=0)padLast=PADNAME[i]||"Button "+(i+1);
- const t=!navigator.getGamepads?"Not supported in this browser":!g?(padAsk&&document.hasFocus()?"Not found. Press any button on it":"Tap here, then press any button on it"):PLAY[playAs]&&playAs!=="Controller"?"Connected, but Play with is set to "+playAs:"Connected"+(padLast?". You pressed "+padLast:". Press a button to test it");if($("padsee").textContent!==t)$("padsee").textContent=t}
+ const t=!navigator.getGamepads?"Not supported in this browser":!g?(padAsk&&document.hasFocus()?(/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent)?"Not found. On a Steam Deck, open the game from Steam":"Not found. Press any button on it"):"Tap here, then press any button on it"):PLAY[playAs]&&playAs!=="Controller"?"Connected, but Play with is set to "+playAs:"Connected"+(padLast?". You pressed "+padLast:". Press a button to test it");if($("padsee").textContent!==t)$("padsee").textContent=t}
 function gamepad(dt){const g=pickPad();padLine(g);gp.x=gp.y=0;padFire=false;padAim=null;if(!g){padSeen=false;if(using==="pad"||!using)use_(usual());unfocus();return}if(playAs==="Touch"||playAs==="Keyboard, mouse"){padSeen=true;unfocus();return}
  if(!padSeen||g.buttons.some(isOn)||g.axes.slice(0,4).some(v=>Math.abs(v)>.35)){padSeen=true;use_("pad")}
  const dead=v=>Math.abs(v)>.2?v:0,b=i=>!!g.buttons[i]&&isOn(g.buttons[i]),m_=k=>b(binds.pad[k]??PADS[k][1]),edge=(k,now)=>{const hit=now&&!held[k];held[k]=now;return hit},ax=i=>g.axes[i]||0;
@@ -3067,6 +3072,7 @@ const NOTES=[
  "Low health glows red with a heartbeat. Hurt enemies show a small health bar, and bosses show their name.",
  "Vibration on phones and controllers that have it. Turn it off in Settings.",
  "A merchant and a banker stand outside their doors. The wilds and Gravemoor have their own music.",
+ "Yakovia for Linux and Steam Deck. It updates itself like the Windows app.",
  "The bank is new: your own tabs, drag to sort, search, pick how many a tap moves, and one button to put everything away.",
  "New lava cracks, grass that blends softly into the towns, and no more flickering surfaces."],
  ["0.3.12",
