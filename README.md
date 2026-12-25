@@ -4,7 +4,7 @@ A voxel dungeon crawler with a homestead. Pick a character, find and upgrade wea
 and fight through random rooms and big bosses. Plays with touch, keyboard or controller.
 
 - `index.html`: the whole game
-- `music/`: the four music tracks
+- `music/`: the music tracks
 - `lib/`: the 3D library (three.js r128) and fonts, bundled so the game works offline
 - `android/`: wraps the game as an Android app
 - `desktop/`: wraps the game as a Windows and Linux app

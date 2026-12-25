@@ -1930,23 +1930,28 @@ function wipe(){const w=$("wipe");w.classList.remove("on");void w.offsetWidth;w.
 const LOUD=[1,.7,.4,0];let ac=null,vol={fx:1,music:1};try{const v=JSON.parse(localStorage.getItem("dgvol"));if(v&&LOUD.includes(v.fx)&&LOUD.includes(v.music))vol=v;else{if(localStorage.getItem("dgmusic")==="0")vol.music=0;if(localStorage.getItem("dgmute")==="1")vol={fx:0,music:0}}}catch(e){}SFX.setLevel(vol.fx);
 function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume()}catch(e){}}
 // ---- music: looping tracks that follow where you are. The fight drums run in time with the dungeon theme and fade in over it ----
-const SONGS={outside:{len:38.4,vol:.5},wilds:{len:51.2,vol:.55},moor:{len:38.4,vol:.6},dungeon:{len:40,vol:.62},fight:{len:40,vol:.6,with:"dungeon"},boss:{len:25.6,vol:.52}},LEAD_IN=.25;
+const SONGS={outside:{len:38.4,vol:.5},wilds:{len:51.2,vol:.55},moor:{len:38.4,vol:.6},dungeon:{len:40,vol:.62},fight:{len:40,vol:.6,with:"dungeon"},boss:{len:25.6,vol:.52},
+ // The Howling Deep has its own beats: one for its halls, where the drums drop when a fight starts, and one for Cerberus
+ deep:{len:36,vol:.66,own:"deep"},deepfight:{len:36,vol:.66,with:"deep",own:"deep"},deepboss:{len:51.2,vol:.74,own:"deep"}},LEAD_IN=.25;
 let musicT=0,lastWin=false;
 function loadSong(k){const s=SONGS[k];if(s.state)return;s.state="loading";fetch("music/"+k+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>{s.buf=b;s.state="ready"}).catch(()=>s.state="missing")}
-function wantSongs(){if(!vol.music)return[];if(win)return["outside"];
- if(playing)return cur.type==="boss"&&!cur.done?["boss"]:cur.live&&!cur.done&&foes.length?["dungeon","fight"]:["dungeon"];
- if(!lobby)return[lastWin?"outside":"dungeon"];
+const ownSongs=()=>theme===DUNGEONS.deep&&!lobby,songOf=(k,own)=>own&&SONGS[own].state!=="missing"?own:k;
+function wantSongs(){if(!vol.music)return[];if(win)return["outside"];const o=ownSongs(),calm=songOf("dungeon",o&&"deep");
+ if(playing)return cur.type==="boss"&&!cur.done?[songOf("boss",o&&"deepboss")]:cur.live&&!cur.done&&foes.length?[calm,calm==="deep"?"deepfight":"fight"]:[calm];
+ if(!lobby)return[lastWin?"outside":calm];
  // each town has its own tune, shops and all. The open country has a quieter one
  return[titled?"outside":atHouse()?HOUSE.song():lobby.wild?"wilds":lobby.place==="bone"||lobby.room&&town==="bone"?"moor":"outside"]}
 function musicTick(dt){if((musicT-=dt)>0||!ac||ac.state!=="running")return;musicT=.1;if(win)lastWin=true;else if(playing)lastWin=false;
  const want=wantSongs(),now=ac.currentTime,soft=!$("bag").hidden||!$("vault").hidden||(queue&&queue.phase==="down")?.45:1;
  // fetch what is playing first, then the rest quietly in the background
- for(const k of want)loadSong(k);if(want.length&&want.every(k=>SONGS[k].state!=="loading"))for(const k of["outside","dungeon","fight","boss"])if(!SONGS[k].state){loadSong(k);break}
+ for(const k of want)loadSong(k);if(want.length&&want.every(k=>SONGS[k].state!=="loading"))for(const k of ownSongs()?["deep","deepfight","deepboss","outside"]:["outside","dungeon","fight","boss"])if(!SONGS[k].state){loadSong(k);break}
  for(const k in SONGS){const s=SONGS[k],on=want.includes(k),beat=s.with&&SONGS[s.with];
   if((on||(beat&&want.includes(s.with)))&&!s.src&&s.buf&&!(beat&&!beat.src)){s.src=ac.createBufferSource();s.gain=ac.createGain();s.src.buffer=s.buf;s.src.loop=true;s.src.loopStart=LEAD_IN;s.src.loopEnd=LEAD_IN+s.len;s.gain.gain.value=0;s.src.connect(s.gain).connect(ac.destination);
    s.at=now+.05;s.src.start(s.at,LEAD_IN+(beat?(s.at-beat.at)%s.len:0));s.idle=0}
-  if(!s.src)continue;const to=on?s.vol*soft*vol.music:0;s.gain.gain.setTargetAtTime(to,now,k==="fight"?(on?.25:.9):lobby&&!titled?on?.9:.8:on?.35:.5);
-  s.idle=on||(beat&&want.includes(s.with))?0:s.idle+.1;if(s.idle>3.5){s.src.stop();s.src.disconnect();s.src=null}}}
+  if(!s.src)continue;const to=on?s.vol*soft*vol.music:0;s.gain.gain.setTargetAtTime(to,now,s.with?(on?.25:.9):lobby&&!titled?on?.9:.8:on?.35:.5);
+  s.idle=on||(beat&&want.includes(s.with))?0:s.idle+.1;if(s.idle>3.5){s.src.stop();s.src.disconnect();s.src=null}}
+ // songs that belong to one dungeon are let go once you have left it
+ if(!ownSongs())for(const k in SONGS){const s=SONGS[k];if(s.own&&s.buf&&!s.src&&!want.includes(k)){s.buf=null;s.state=""}}}
 function noise(dur,f0,f1,vol,type){const desk=SFX.out();if(!desk)return;const n=ac.sampleRate*dur|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);
  const src=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;src.buffer=b;fl.type=type||"bandpass";fl.Q.value=1.3;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.value=vol;src.connect(fl).connect(g).connect(desk);src.start()}
 function thud(f,dur,vol){const desk=SFX.out();if(!desk)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type="triangle";o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.3,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(desk);o.start();o.stop(t+dur)}
@@ -3104,6 +3109,9 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
+ ["0.4.11",
+  "New music in The Howling Deep. Dark bells and a choir follow you through its halls, and the drums and bass drop the moment a fight starts.",
+  "Cerberus has his own song. A war horn opens it as you step into the pit, then the beat drops."],
  ["0.4.10",
   "Merry Christmas! Snow has fallen on both towns, there is a huge tree in The Retreat, and lights hang from every roof. The event runs until January 6.",
   "Santa needs you. His sleigh stands in the square of The Retreat and eight presents fell off. Five shine with a golden light around town, and enemies in the dungeons have the other three. Bring them all back and the Santa hat is yours to keep, also after Christmas. You wear it in your hat slot, and it adds damage with any weapon.",
