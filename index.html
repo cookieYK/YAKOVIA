@@ -71,7 +71,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 #cut.on{animation:cutin var(--t,1s) both}
 #lines{position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.75) 0 .7deg,transparent .7deg 5.3deg,rgba(255,255,255,.45) 5.3deg 5.7deg,transparent 5.7deg 13deg);-webkit-mask-image:radial-gradient(ellipse at 50% 50%,transparent 38%,#000 85%);mask-image:radial-gradient(ellipse at 50% 50%,transparent 38%,#000 85%)}
 #flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:#e8fffb;mix-blend-mode:overlay}
-#wipe{position:absolute;top:0;bottom:0;left:0;width:150%;pointer-events:none;background:var(--ink);border-inline:8px solid var(--teal);transform:translateX(-120%) skewX(-18deg)}
+#wipe{position:absolute;top:0;bottom:0;left:0;width:150%;pointer-events:none;background:var(--ink);border-inline:8px solid var(--teal);transform:translateX(-140%) skewX(-18deg)}
 #wipe.on{animation:wipe .42s ease-in-out}
 #combo{position:absolute;right:18px;top:152px;pointer-events:none;font:italic 800 40px/1 var(--head);text-align:right;text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink)}#combo small{display:block;font-size:13px;color:var(--teal)}
 #combo.pop{animation:slam .18s}
@@ -458,6 +458,12 @@ button.pad{animation:padin .2s ease-out}.mkcols.in{animation:colsin .24s cubic-b
 #cut:not(.place){padding-inline:8%}
 /* tall screens: the plate tucks in under the health bar, left of the map */
 @media(max-aspect-ratio:1/1){#toast{top:44px;left:14px;right:auto;margin:0;max-width:calc(100% - 172px);padding:3px 10px 4px 9px}#toast b{font-size:16px}#stage:not(.lobbying) #tracker{top:252px;right:auto;left:16px}#stage #combo{top:312px;right:auto;left:20px;text-align:left}.narrow #hp{width:170px}.narrow #msg{font-size:15px}}
+/* a phone's clock sits above the stage: the picture and everything that dims it reach up behind it (--up is measured in fit) */
+#stage>canvas{position:absolute;left:0;top:calc(-1*var(--up,0px))}
+#stage::after,:is(#fade,#lines,#flash,#danger,#wipe){top:calc(-1*var(--up,0px))}
+:is(#rite,#yshow){top:calc(-1*var(--up,0px)/var(--z,1))!important}
+:is(#end,#title,#tmain,#tmake,#bag){top:calc(-1*var(--up,0px)/var(--z,1))!important;border-top:calc(var(--up,0px)/var(--z,1)) solid transparent!important;background-origin:border-box!important}
+:is(.card,#crew,#notes,#update){border-top:calc(var(--up,0px)/var(--z,1)) solid transparent;background-origin:border-box}
 #uisize{display:flex;align-items:center;gap:8px}#uisize button{min-width:44px;width:44px;height:36px;padding:0;font-size:22px}#uisize button:disabled{opacity:.4}#uisize span{min-width:44px;text-align:center}
 </style>
 <div id="stage" class="title">
@@ -1790,7 +1796,7 @@ function makeLockMark(){const g=new THREE.Group(),mat=new THREE.MeshBasicMateria
  const tip=new THREE.Mesh(new THREE.ConeGeometry(.15,.26,4),mat);tip.rotation.x=Math.PI;g.add(tip);g.ring=ring;g.tip=tip;g.visible=false;return g}
 function markLock(){const f=lockT,on=!!(f&&playing&&!win&&!J.intro&&f.hp>0&&f.m.parent);lockMark.visible=on;if(!on)return;const q=f.m.position,k=Math.min(1,(clock-lockAt)/.18);lockMark.position.set(q.x,0,q.z);lockMark.ring.scale.setScalar((f.r+.22)*(1.7-.7*k));lockMark.ring.rotation.y=clock*1.1;lockMark.tip.position.y=q.y+(f.tall||(f.tall=new THREE.Box3().setFromObject(f.m).max.y-q.y))+.32+Math.sin(clock*5)*.05;lockMark.tip.rotation.y=clock*2}
 // tap an enemy to lock on to it. Only the button lets go, so a stray thumb never does
-function tapFoe(x,y){const r=ren.domElement.getBoundingClientRect(),v=new THREE.Vector3();let best=null,near=46;for(const f of lockable()){v.set(f.m.position.x,f.m.position.y+.5,f.m.position.z).project(activeCam());const d=Math.hypot((v.x+1)/2*r.width+r.left-x,(1-v.y)/2*r.height+r.top-y);if(d<near){near=d;best=f}}if(best&&best!==lockT)toggleLock(best)}
+function tapFoe(x,y){const r=$("stage").getBoundingClientRect(),v=new THREE.Vector3();let best=null,near=46;for(const f of lockable()){v.set(f.m.position.x,f.m.position.y+.5,f.m.position.z).project(activeCam());const d=Math.hypot((v.x+1)/2*r.width+r.left-x,(1-v.y)/2*r.height+r.top-y);if(d<near){near=d;best=f}}if(best&&best!==lockT)toggleLock(best)}
 function doRoll(){if(P&&P.rollCd>0&&P.rollCd<.3)P.wantRoll=.3;if(!menu()&&!task&&((playing&&!J.intro&&!win&&!climb)||(lobby&&!titled&&!queue&&$("vault").hidden))&&$("bag").hidden&&P.rollCd<=0){J.lines=.25;SFX.play("roll");P.roll=ROLL;P.wantRoll=0;P.rollCd=.95*INFUSE.quick();P.swing=0;P.hit=null;P.cd=Math.min(P.cd,P.kind==="sword"||P.kind==="fists"?0:.15)}}
 function rollPose(m,k){const u=m.userData,r=u.rig,e=k*k*(3-2*k),a=e*Math.PI*2,tuck=Math.sin(k*Math.PI),sc=1-tuck*.24,c=.55*sc;
  r.scale.set(1+tuck*.08,sc,1+tuck*.08);r.rotation.set(a,0,0);r.position.set(0,c*(1-Math.cos(a))+tuck*.16,-c*Math.sin(a));
@@ -2643,7 +2649,7 @@ function fallTick(dt){const w=lobby.lands.wild.data;for(const f of w.falls){f.t+
    if(s>=1)f.g.scale.setScalar(Math.max(.01,1-(f.t-.95)/.4))}else f.g.scale.setScalar(Math.max(.01,1-f.t/.22))}
  for(const f of w.falls)if(f.t>(f.wood?1.35:.22)){f.gone=true;f.g.parent.remove(f.g);empty(f.g.children[0])}w.falls=w.falls.filter(f=>!f.gone)}
 // tap a tree or rock: walk over if need be, then start
-function tapFind(cx,cy){const r=ren.domElement.getBoundingClientRect(),v=new THREE.Vector2((cx-r.left)/r.width*2-1,1-(cy-r.top)/r.height*2),pt=new THREE.Vector3();if(task&&task.fish==="bite"){reel();return}if(task||trip||menu())return;ray.setFromCamera(v,activeCam());let best=null,bd=1;
+function tapFind(cx,cy){const r=$("stage").getBoundingClientRect(),v=new THREE.Vector2((cx-r.left)/r.width*2-1,1-(cy-r.top)/r.height*2),pt=new THREE.Vector3();if(task&&task.fish==="bite"){reel();return}if(task||trip||menu())return;ray.setFromCamera(v,activeCam());let best=null,bd=1;
  for(const n of findsNear()){if(!n.up||Math.hypot(n.x-P.m.position.x,n.z-P.m.position.z)>16)continue;for(let y=.3;y<=n.h*n.k;y+=.55){const wide=y>1.5?.95:.7,d=Math.sqrt(ray.ray.distanceSqToPoint(pt.set(n.x,y+landY(n.x,n.z),n.z)))/wide;if(d<bd){bd=d;best=n}}}
  if(best){SFX.play("tap");lobby.wild.goal={n:best,t:0,still:0,side:0}}
  else{const at=castSpot();if(at&&ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-WATER),pt)&&wetAt(pt.x,pt.z)>.05&&Math.hypot(pt.x-P.m.position.x,pt.z-P.m.position.z)<9)startFish(at)}}
@@ -2926,7 +2932,7 @@ function drawBuild(){const ic=itemIcons(),cats=$("bcats"),row=$("brow"),keep=row
  $("brow").hidden=$("bcats").hidden=!!build.move;for(const[id,n]of HOUSE.cats(indoors())){const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",build.cat===id);b.onclick=()=>{build.cat=id;pickPiece(piecesIn(id)[0])};cats.append(b)}
  for(const k of piecesIn(build.cat)){const p=PIECES[k],b=document.createElement("button"),img=new Image(),t=document.createElement("small"),low=lvl<p.lv;img.src=ic["piece:"+k];img.alt="";b.append(img);t.textContent=low?"Level "+p.lv:p.name;b.append(t);b.className=low?"low":can(p.cost)?"":"poor";b.setAttribute("aria-pressed",build.k===k);b.setAttribute("aria-label",p.name+(low?", needs Crafting level "+p.lv:""));b.onclick=()=>pickPiece(k);row.append(b)}
  row.scrollLeft=same?keep:0;const p=PIECES[build.k],info=$("binfo");info.innerHTML="<b></b><span></span>";info.firstChild.textContent=p.name+(build.k==="crop"?" "+home.items.filter(i=>i.k==="crop").length+"/"+MAXBEDS(lvl):"");if(!build.move)needs(info.lastChild,p.cost);$("bput").disabled=false;$("bturn").disabled=!!p.style}
-function buildTap(e){const r=ren.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),h=new THREE.Vector3();ray.setFromCamera(v,activeCam());if(ray.ray.intersectPlane(floorPlane,h))build.aim=[h.x,h.z]}
+function buildTap(e){const r=$("stage").getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),h=new THREE.Vector3();ray.setFromCamera(v,activeCam());if(ray.ray.intersectPlane(floorPlane,h))build.aim=[h.x,h.z]}
 let trip=null,hintT=0;
 // where the spot you are standing on leads, if anywhere
 function wayOut(){if(atHouse())return HOUSE.wayOut();const p=P.m.position,at=lobby.place,T=TOWNS[at];
@@ -3111,7 +3117,7 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
 const NOTES=[
  ["0.4.11",
   "New music in The Howling Deep. Dark bells and a choir follow you through its halls, and the drums and bass drop the moment a fight starts.",
-  "Cerberus has his own song. A war horn opens it as you step into the pit, then the beat drops."],
+  "Cerberus has his own song. A war horn opens it as you step into the pit, then the beat drops.","iPhone home screen app: the dark bars at the top and bottom are gone. The game now fills the whole screen, and the map and buttons sit clear of the clock."],
  ["0.4.10",
   "Merry Christmas! Snow has fallen on both towns, there is a huge tree in The Retreat, and lights hang from every roof. The event runs until January 6.",
   "Santa needs you. His sleigh stands in the square of The Retreat and eight presents fell off. Five shine with a golden light around town, and enemies in the dungeons have the other three. Bring them all back and the Santa hat is yours to keep, also after Christmas. You wear it in your hat slot, and it adds damage with any weapon.",
@@ -3724,6 +3730,10 @@ function enterAs(i){const c=slots.list[i],made=isNew(i);if(c)delete c.fresh;if(i
 function deleteChar(){if(!slots.list[chosen])return;if(!sure){sure=true;showChars();return}const lk=slots.list[chosen].look;if(lk&&lk.own)letGo(lk.own);slots.list[chosen]=null;if(chosen===slots.on){loadAll(null);try{for(const k of CHAR_KEYS)localStorage.removeItem(k)}catch(e){}openLobby()}sure=false;saveSlots();SFX.play("no");showChars()}
 function titleTick(dt){CREATOR.tick(dt);for(const o of lobby.others){if(o.sit){animate(o.m,dt,false,true,"walk");continue}if((o.wait-=dt)<0){o.wait=3+Math.random()*5;emote(o.m,["wave","dance","wiggle","hop"][rand(4)])}animate(o.m,dt,false,false,"walk")}animate(P.m,dt,false,false,"walk");petTick(dt);if(lobby.keeper)animate(lobby.keeper.m,dt,false,false,"walk")}
 let hemi,moon;
+let above=0; // how far the picture reaches past the top of the stage
+// Everything measures against the stage, so the lens only opens upward while it draws
+function paint(lens){if(!above){ren.render(scene,lens);return}const st=$("stage"),W=st.clientWidth,H=st.clientHeight,v=lens.view&&lens.view.enabled?{...lens.view}:null;
+ lens.setViewOffset(W,H,v?v.offsetX:0,(v?v.offsetY:0)-above,W,H+above);ren.render(scene,lens);if(v)lens.setViewOffset(v.fullWidth,v.fullHeight,v.offsetX,v.offsetY,v.width,v.height);else lens.clearViewOffset()}
 function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,90);
  ren=LOOK.finish(new THREE.WebGLRenderer({antialias:true}));ren.localClippingEnabled=true;ren.setClearColor(0x071218);ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.setPixelRatio(Math.min(devicePixelRatio,3));$("stage").prepend(ren.domElement);
  hemi=new THREE.HemisphereLight(0x9fd8ff,0x2a1e34,.72);scene.add(hemi);const sun=moon=new THREE.DirectionalLight(0xbfdcff,.62);sun.position.set(-4,11,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0015;Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10});scene.add(sun,sun.target);
@@ -3734,7 +3744,8 @@ function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,
  motes.material.onBeforeCompile=q=>{q.uniforms.moteAt=moteAt;q.vertexShader="uniform vec3 moteAt;varying float vNear;\n"+q.vertexShader.replace("#include <begin_vertex>",`vec3 transformed=position;vec2 off=mod(position.xz-moteAt.xz+${AIRY/2}.,${AIRY}.)-${AIRY/2}.;transformed.xz=moteAt.xz+off;vNear=1.-smoothstep(${AIRY*.2},${AIRY*.49},length(off));`);q.fragmentShader="varying float vNear;\n"+q.fragmentShader.replace("#include <color_fragment>","diffuseColor.a*=vNear;")};scene.add(motes);
  world=new THREE.Group();scene.add(world);aimMark=makeAimMark();scene.add(aimMark);lockMark=makeLockMark();scene.add(lockMark);
  pcam=new THREE.PerspectiveCamera(45,1,.1,80);
- const fit=()=>{const w=$("stage").clientWidth,h=$("stage").clientHeight,a=w/h;cam.aspect=a;cam.fov=a<1?46:32;cam.updateProjectionMatrix();pcam.aspect=a;pcam.fov=a<1?56:40;pcam.updateProjectionMatrix();ren.setSize(w,h);sizeUi()};
+ // the picture also fills whatever is above the stage: the strip around a phone's clock
+ const fit=()=>{const w=$("stage").clientWidth,h=$("stage").clientHeight,a=w/h;above=Math.max(0,Math.round($("stage").getBoundingClientRect().top+scrollY));document.documentElement.style.setProperty("--up",above+"px");cam.aspect=a;cam.fov=a<1?46:32;cam.updateProjectionMatrix();pcam.aspect=a;pcam.fov=a<1?56:40;pcam.updateProjectionMatrix();ren.setSize(w,h+above);sizeUi()};
  new ResizeObserver(fit).observe($("stage"));fit();setView(view);$("uless").onclick=()=>pickUi(-.1);$("umore").onclick=()=>pickUi(.1);$("view").onclick=()=>setView(view==="wide"?"close":"wide");
  let last=performance.now();const look=new THREE.Vector3();
  ren.setAnimationLoop(now=>{const dt=Math.min((now-last)/1000,.04);last=now;
@@ -3782,7 +3793,7 @@ function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,
   motes.position.set(Math.sin(now/4000),Math.sin(now/2300)*.25,0);
   WEATHER.tick(dt,motes,moteAt.value);FOLK.tick(dt);if(fallen)dropCam();if(swoop&&lobby)glideCam(dt,view==="close"&&!titled?pcam:cam);if(!titled){RITE.cam(view==="close"?pcam:cam);YULE.cam(view==="close"?pcam:cam)}
   seeOn.value=P&&!titled&&!win&&!RITE.near()&&!YULE.near()&&(camFree||(lobby&&(lobby.place!=="home"||HOUSE.behind())))?indoors()?2:1:0;if(P)youAt.value.set(P.m.position.x,.7+P.m.position.y,P.m.position.z);
-  const lens=view==="close"&&!titled&&!(fallen&&!fallen.beam)?pcam:cam;liftWorld(dt,lens,[lamp,sun,sun.target,motes]);WEATHER.lift();LOOK.time.value=dome.u.time.value=now/1000;dome.u.hor.value.copy(scene.fog.color);if(lobby)dome.u.low.value.copy(scene.fog.color);ren.render(scene,lens);dropWorld()});
+  const lens=view==="close"&&!titled&&!(fallen&&!fallen.beam)?pcam:cam;liftWorld(dt,lens,[lamp,sun,sun.target,motes]);WEATHER.lift();LOOK.time.value=dome.u.time.value=now/1000;dome.u.hor.value.copy(scene.fog.color);if(lobby)dome.u.low.value.copy(scene.fog.color);paint(lens);dropWorld()});
  const st=$("stage");let ox=0,oy=0;const pad=$("pad"),knob=$("knob");
  st.addEventListener("pointerdown",e=>{if(titled||(!playing&&!lobby)||menu()||e.target.closest("#queue,#end,#vault,#bag,#bar,#build")||e.target.tagName==="BUTTON")return;
   if(build){tapAt=[e.pointerId,e.clientX,e.clientY,Date.now()];if(e.pointerType==="mouse"){buildTap(e);return}}
@@ -3793,7 +3804,7 @@ function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,
   pinch.set(e.pointerId,[e.clientX,e.clientY]);if(pinch.size===2&&Math.hypot(stick.x,stick.y)<.35&&!(camFree&&stick.id!==null)&&!(camFree&&e.clientX<=st.clientWidth*.6)){release();lookId=null;span=gap();from=zoom;return}
   if(camFree&&lookId===null&&e.clientX>st.clientWidth*.6){lookId=e.pointerId;lookFrom[0]=e.clientX;lookFrom[1]=e.clientY;st.setPointerCapture(e.pointerId);return}
   if(using==="keys"||stick.id!==null||e.clientX>st.clientWidth*.6)return;stick.id=e.pointerId;ox=e.clientX;oy=e.clientY;pad.style.left=ox/uiZ-55+"px";pad.style.bottom=(st.clientHeight-oy)/uiZ-55+"px";st.setPointerCapture(e.pointerId)});
- const point=e=>{const r=ren.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);mouseAim=using==="keys"&&lookId!==e.pointerId};
+ const point=e=>{const r=$("stage").getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);mouseAim=using==="keys"&&lookId!==e.pointerId};
  addEventListener("pointermove",e=>{if(e.pointerType==="mouse")point(e)});addEventListener("pointerup",e=>{if(e.pointerType==="mouse")firing=false});
  st.addEventListener("pointermove",e=>{if(pinch.has(e.pointerId))pinch.set(e.pointerId,[e.clientX,e.clientY]);if(span&&pinch.size===2){setZoom(from*span/Math.max(20,gap()));return}if(e.pointerId===lookId){swing((e.clientX-lookFrom[0])*.0075,(e.clientY-lookFrom[1])*.005);lookFrom[0]=e.clientX;lookFrom[1]=e.clientY;return}if(e.pointerId!==stick.id)return;let x=(e.clientX-ox)/45/uiZ,y=(e.clientY-oy)/45/uiZ;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.x=x;stick.y=y;knob.style.transform="translate("+x*32+"px,"+y*32+"px)"});
  const release=()=>{stick.id=null;stick.x=stick.y=0;knob.style.transform="";pad.style.left=pad.style.bottom=""};

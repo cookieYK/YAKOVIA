@@ -3,13 +3,18 @@
   const VERSION = "__VERSION__", el = id => document.getElementById(id), root = document.documentElement;
   const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   const agent = navigator.userAgent, pad = /iPad/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1), apple = pad || /iPhone|iPod/.test(agent);
-  const asApp = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  const asApp = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches || (matchMedia("(display-mode: fullscreen)").matches && !document.fullscreenElement);
 
+  if (apple && navigator.standalone === true) root.classList.add("homescreen");
   root.append(make("style", { textContent: `
 html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 input{-webkit-user-select:text;user-select:text}
 #uname,#fname{font-size:max(16px,calc(16px/var(--z,1)))} /* iPhones zoom the whole page in on smaller ones */
-@media(display-mode:standalone){html{height:100vh}}
+/* Opened from the Home Screen, an iPhone starts the page too short by the height of the clock, and only stretches it for a page of 100vh.
+   It answers "fullscreen" or "standalone" depending on the manifest, so both count. */
+@media(display-mode:standalone),(display-mode:fullscreen){html{height:100vh}}
+html.homescreen{height:100vh}
+@media(orientation:portrait){html.homescreen{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}} /* below the blur that iOS 26 lays under the clock */
 :root{padding-bottom:0} /* the game runs down behind the bar at the bottom of an iPhone */
 #tmain #tfull{position:absolute;right:max(14px,calc(env(safe-area-inset-right,0px)/var(--z,1)));top:12px;width:auto;margin:0;padding:7px 13px;font-size:13px;box-shadow:2px 2px 0 var(--ink)}
 #fsys .cfoot{justify-content:flex-end}
