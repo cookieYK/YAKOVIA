@@ -8,6 +8,7 @@
 // and a few plain requests:
 //   POST /name   {name, own} takes a name for the character with that private key, letting go of its old one. An empty name only lets go
 //   POST /friends {own, name, at, act, to} says where that character is and gives back their friends and requests (see Names)
+//   POST /card   {own, card} keeps the page others see when they look this character up; {find} gives back the page of the character with that name
 //   POST /count  adds to the counts on the private stats page, which is at /stats (see stats.js)
 import { DurableObject } from "cloudflare:workers";
 import { stats } from "./stats.js";
@@ -21,6 +22,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
 const tidy = v => [...(typeof v === "string" ? v.slice(0, 100).replace(/[\p{C}\p{Zl}\p{Zp}\p{M}]/gu, "").trim() : "")].slice(0, 14).join("");
 const nameKey = v => tidy(v).normalize("NFKC").toLowerCase().replace(/\s/g, "");
 const PLACE = /^([A-Z]{5}|world-[1-9]\d?|solo)$/, AWAY_AFTER = 80 * 1000, MOST_FRIENDS = 50, ASKS_PER_MINUTE = 20, LOOKS_PER_MINUTE = 240;
+const CARD_BYTES = 1500, FINDS_PER_MINUTE = 40, CARDS_PER_MINUTE = 20;
 const NOBODY = "adventurer", OWN = /^[a-f0-9]{32}$/, NAMES_PER_MINUTE = 40;
 
 const newCode = () => [...crypto.getRandomValues(new Uint32Array(5))].map(n => LETTERS[n % LETTERS.length]).join("");
@@ -47,6 +49,18 @@ export default {
       if (text.length < 500) try { m = JSON.parse(text); } catch {}
       if (!m || typeof m.own !== "string" || !OWN.test(m.own)) return reply({ error: "bad request" }, 400);
       const got = await env.NAMES.getByName("all").friends({ own: m.own, name: m.name, at: m.at, act: m.act, to: m.to }, request.headers.get("CF-Connecting-IP") || "");
+      return got === null ? reply({ error: "slow down" }, 429) : reply(got);
+    }
+    if (path === "/card") {
+      if (request.method !== "POST") return reply({ error: "post only" }, 405);
+      const text = await request.text();
+      let m = null;
+      if (text.length < CARD_BYTES + 300) try { m = JSON.parse(text); } catch {}
+      const from = request.headers.get("CF-Connecting-IP") || "", names = env.NAMES.getByName("all");
+      let got;
+      if (m && typeof m.find === "string") got = await names.find(m.find, from);
+      else if (m && typeof m.own === "string" && OWN.test(m.own) && m.card && typeof m.card === "object" && !Array.isArray(m.card)) got = await names.keep(m.own, m.name, m.card, from);
+      else return reply({ error: "bad request" }, 400);
       return got === null ? reply({ error: "slow down" }, 429) : reply(got);
     }
     if (path === "/count") {
@@ -93,9 +107,13 @@ export class Names extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS shown (own TEXT PRIMARY KEY, name TEXT NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS friends (a TEXT NOT NULL, b TEXT NOT NULL, state INTEGER NOT NULL, PRIMARY KEY (a, b))");
     this.sql.exec("CREATE INDEX IF NOT EXISTS friends_b ON friends (b)");
+    // cards: what anyone sees when they look a character up. Levels, dungeons, what they wear. Never where they are
+    this.sql.exec("CREATE TABLE IF NOT EXISTS cards (own TEXT PRIMARY KEY, card TEXT NOT NULL)");
     this.places = new Map(); // where everyone is right now. Only ever kept in memory
     this.looked = new Map();
     this.asked = new Map();
+    this.found = new Map();
+    this.kept = new Map();
     this.from = 0;
   }
 
@@ -120,6 +138,7 @@ export class Names extends DurableObject {
       // the character is gone, and so are its friendships
       this.sql.exec("DELETE FROM friends WHERE a = ? OR b = ?", own, own);
       this.sql.exec("DELETE FROM shown WHERE own = ?", own);
+      this.sql.exec("DELETE FROM cards WHERE own = ?", own);
       this.places.delete(own);
     }
     if (key) this.sql.exec("INSERT INTO names (key, own) VALUES (?, ?)", key, own);
@@ -127,7 +146,36 @@ export class Names extends DurableObject {
   }
 
   minute(now) {
-    if (now - this.from > 60000) { this.from = now; this.asked.clear(); this.looked.clear(); }
+    if (now - this.from > 60000) { this.from = now; this.asked.clear(); this.looked.clear(); this.found.clear(); this.kept.clear(); }
+  }
+
+  // true the first `most` times a minute for this address
+  allow(map, from, most) {
+    this.minute(Date.now());
+    const n = (map.get(from) || 0) + 1;
+    map.set(from, n);
+    return n <= most;
+  }
+
+  // only a character that holds a name has a card, and only its own private key can change it
+  keep(own, name, card, from) {
+    if (!this.allow(this.kept, from, CARDS_PER_MINUTE)) return null;
+    const mine = this.sql.exec("SELECT key FROM names WHERE own = ?", own).toArray()[0];
+    if (!mine) return { need: "name" };
+    const text = JSON.stringify(card), neat = tidy(name);
+    if (text.length > CARD_BYTES) return { ok: false };
+    if (neat && nameKey(neat) === mine.key && this.nameOf(own) !== neat) this.sql.exec("INSERT INTO shown (own, name) VALUES (?1, ?2) ON CONFLICT (own) DO UPDATE SET name = ?2", own, neat);
+    this.sql.exec("INSERT INTO cards (own, card) VALUES (?1, ?2) ON CONFLICT (own) DO UPDATE SET card = ?2 WHERE card <> ?2", own, text);
+    return { ok: true };
+  }
+
+  // the private key stays here: whoever asks gets the name and the card
+  find(name, from) {
+    if (!this.allow(this.found, from, FINDS_PER_MINUTE)) return null;
+    const key = nameKey(name), own = key && key !== NOBODY ? this.holder(key) : null;
+    if (!own) return { name: "" };
+    const row = this.sql.exec("SELECT card FROM cards WHERE own = ?", own).toArray()[0];
+    return { name: this.nameOf(own), card: row ? JSON.parse(row.card) : null };
   }
 
   nameOf(own) {
