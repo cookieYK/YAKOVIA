@@ -590,7 +590,7 @@ function plateArmor(o,body,head,arms,legs,glow){const E=o.E||0;
  FIT.shield(o,arms[0])}
 // the same shapes laid out on their own, for icons and drops
 function gearModel(set,slot,soul){const g=new THREE.Group(),o={hair:0x2a1e58,glow:0x5ff5e0,["a"+slot]:set,souls:soul&&{[slot]:soul}},body=joint(g,0,0,0),head=joint(g,0,.56,.01),arms=[-1,1].map(k=>joint(g,k*.27,.53,0)),legs=[-.11,.11].map(x=>joint(g,x,.22,0));
- plateArmor(o,body,head,arms,legs,o.glow);leatherGear(o,body,head,arms,legs,o.glow);wizardGear(o,body,head,arms,legs,o.glow);crystalGear(o,body,head,arms,legs,o.glow);ashGear(o,body,head,arms,legs,o.glow);SOUL.at();capeOn(o,body,[]);if(o.ahat==="santa")YULE.hat(head);const b=new THREE.Box3().setFromObject(g),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()),t=new THREE.Group(),k=.44/Math.max(s.x,s.y,s.z);g.position.sub(c);t.add(g);t.scale.setScalar(k);t.rotation.y=slot==="boots"?-.35:slot==="cape"?Math.PI+.5:0;return t}
+ plateArmor(o,body,head,arms,legs,o.glow);leatherGear(o,body,head,arms,legs,o.glow);wizardGear(o,body,head,arms,legs,o.glow);crystalGear(o,body,head,arms,legs,o.glow);ashGear(o,body,head,arms,legs,o.glow);SOUL.at();capeOn(o,body,[]);if(o.ahat==="santa")YULE.hat(head);if(soul)SOUL.wrap(g);const b=new THREE.Box3().setFromObject(g),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()),t=new THREE.Group(),k=.44/Math.max(s.x,s.y,s.z);g.position.sub(c);t.add(g);t.scale.setScalar(k);t.rotation.y=slot==="boots"?-.35:slot==="cape"?Math.PI+.5:0;return t}
 // a flat shape with bevelled edges. plane "xz" lies along the blade, "zy" stands in the plane of a bow, "xy" faces front
 const cuts=new Map();
 function cutGeo(pts,thick,bevel,plane,hole,grow=0){const key=JSON.stringify([pts,thick,bevel,plane,hole,grow]);if(cuts.has(key))return cuts.get(key);const path=(P,S)=>{const s=new S();P.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath&&s.closePath();return s},s=path(pts,THREE.Shape);if(hole)s.holes.push(path(hole,THREE.Path));
@@ -725,7 +725,7 @@ function makeHuman(o){const E=o.E=o.stubby||o.achest==="wizard"||o.achest==="ash
  const weapon=makeWeapon(o.weapon,glow);let grip=null;const motes=[];if(weapon){weapon.position.y-=E;arms[1].add(weapon);for(let i=0;i<Math.floor((o.rank||0)/3)*2;i++){const c=o.weapon==="sword3"?0xc77dff:SPELLS[o.weapon].hue,q=gem3(c,.026,.026,.05);weapon.add(q);motes.push(q)}const arm=baseOf(o.weapon);if(arm==="sword")weapon.scale.setScalar(1.22);if(arm!=="crossbow")grip=part(arms[1],.1,.055,.045,.035,-.19-E,arm==="bow"?.14:.125,skin)}
  const rig=new THREE.Group();[...g.children].forEach(c=>rig.add(c));g.add(rig);
  if(weapon){if(grip)grip.visible=false;stow({weapon,kind:baseOf(o.weapon),body,grip,caped:!!CAPES[o.acape]})}
- const shade_=contact();g.add(shade_);{const q=SOUL.four(o);if(q)SOUL.aura(g,q)}
+ const shade_=contact();g.add(shade_);{if(o.souls)SOUL.wrap(g);const q=SOUL.four(o);if(q)SOUL.aura(g,q)}
  if(o.shield)arms[0].rotation.order="XZY";
  g.userData={hooded:!!HOODED[o.ahat],skirt:o.skirt,shield:o.shield?1:0,stride:o.skirt?.46:WORN[o.achest]?.88:1,bulk:WORN[o.achest]?.07:0,E,caped:!!CAPES[o.acape],shade:shade_,weapon,grip,brows,mouth,flaps,out:0,kind:baseOf(o.weapon),armId:o.weapon,motes,rig,legs,arms,head,body,eyes,tail,wisp,t:Math.random()*5};return g}
 const EMOTES={hop:.9,wave:1.8,wiggle:1.8,dance:3.2,spin:1};
@@ -3117,7 +3117,7 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
 const NOTES=[
  ["0.4.11",
   "New music in The Howling Deep. Dark bells and a choir follow you through its halls, and the drums and bass drop the moment a fight starts.",
-  "Cerberus has his own song. A war horn opens it as you step into the pit, then the beat drops.","iPhone home screen app: the dark bars at the top and bottom are gone. The game now fills the whole screen, and the map and buttons sit clear of the clock."],
+  "Cerberus has his own song. A war horn opens it as you step into the pit, then the beat drops.","Duststone is now Mossy Stone: old ruin bricks with moss growing over them. Drakonite is now dark dragon scales with fire glowing between them. Armor that already has one inside changes too.","iPhone home screen app: the dark bars at the top and bottom are gone. The game now fills the whole screen, and the map and buttons sit clear of the clock."],
  ["0.4.10",
   "Merry Christmas! Snow has fallen on both towns, there is a huge tree in The Retreat, and lights hang from every roof. The event runs until January 6.",
   "Santa needs you. His sleigh stands in the square of The Retreat and eight presents fell off. Five shine with a golden light around town, and enemies in the dungeons have the other three. Bring them all back and the Santa hat is yours to keep, also after Christmas. You wear it in your hat slot, and it adds damage with any weapon.",
