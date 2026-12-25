@@ -811,7 +811,7 @@ const wear=()=>{const o={};for(const k of WORN_ON)o["a"+k]=gear.worn[k]||"none";
 const matches=(slot,style)=>gear.worn[slot]&&SETS[gear.worn[slot]].style===style;
 const gearDamage=style=>(matches("hat",style)?[0,.08,.12,.16][tierOf("hat")]:0)+(matches("chest",style)?[0,.04,.06,.08][tierOf("chest")]:0)+(STYLE[gear.worn.weapon]===style?boostOf(gear.worn.weapon):0)+(capeOf(gear.worn)||{dmg:0}).dmg+INFUSE.dmg();
 const HP=20; // health is shown as points: one hit on normal takes 20
-const hearts=()=>5+tierOf("chest")+tierOf("pants")+(capeOf(gear.worn)||{hearts:0}).hearts+INFUSE.more(),pace=()=>[1,1.06,1.09,1.12][tierOf("boots")];
+const hearts=()=>5+tierOf("chest")+tierOf("pants")+(capeOf(gear.worn)||{hearts:0}).hearts+INFUSE.more()+HOUSE.meal(),pace=()=>[1,1.06,1.09,1.12][tierOf("boots")];
 const statOf=(slot,set)=>slot==="cape"?capeStat(set):(set&&SETS[set].tier===3?{hat:"+16% damage",chest:"+60 health, +8% damage",pants:"+60 health",boots:"+12% speed"}:set&&SETS[set].tier?{hat:"+12% damage",chest:"+40 health, +6% damage",pants:"+40 health",boots:"+9% speed"}:{hat:"+8% damage",chest:"+20 health, +4% damage",pants:"+20 health",boots:"+6% speed"})[slot];
 const trains=id=>{const w=valOf(id);return(boostOf(w)?"+"+Math.round(boostOf(w)*100)+"% damage. ":"")+"Trains "+SKILL[STYLE[w]]+". "+(TRAIT[w]?TRAIT[w]+" ":"")+spellText(w)};
 // how you look is separate from what you wear: looks never change your stats
@@ -2434,7 +2434,7 @@ let sqBox=null,wildMat=null,wildLit=null,glowHeap=null;const youAt={value:new TH
 function lit(...a){const h=heap;heap=glowHeap;bulk(...a);heap=h}
 // whatever stands between you and the camera is drawn as a fine mesh, so trees never hide you
 function seeThrough(m){m.onBeforeCompile=s=>{s.uniforms.youAt=youAt;s.uniforms.seeOn=seeOn;s.vertexShader="uniform vec3 youAt;varying vec3 vHere,vYou;\n"+s.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\nvHere=mvPosition.xyz;vYou=(viewMatrix*vec4(youAt,1.)).xyz;");
- s.fragmentShader="uniform float seeOn;varying vec3 vHere,vYou;\n"+s.fragmentShader.replace("void main() {","void main() {\nif(seeOn>.5&&vHere.z>vYou.z+.55){float off=length(vHere.xy-vYou.xy*(vHere.z/vYou.z));vec2 q=mod(floor(gl_FragCoord.xy),2.);if(off<1.25&&q.x!=q.y)discard;if(off<.95&&q.x>.5)discard;}")};return m}
+ s.fragmentShader="uniform float seeOn;varying vec3 vHere,vYou;\n"+s.fragmentShader.replace("void main() {","void main() {\nif(seeOn>.5&&vHere.z>vYou.z+.55){float off=length(vHere.xy-vYou.xy*(vHere.z/vYou.z));vec2 q=mod(floor(gl_FragCoord.xy),2.);float wide=seeOn>1.5?.62:1.;if(off<1.25*wide&&q.x!=q.y)discard;if(off<.95*wide&&q.x>.5)discard;}")};return m}
 function pourInto(g,make){if(!sqBox){sqBox=new THREE.BoxGeometry(1,1,1);sqBox.boundingSphere=new THREE.Sphere(new THREE.Vector3(SQ/2,2,SQ/2),SQ*1.2);wildMat=seeThrough(new THREE.MeshLambertMaterial({color:0xffffff}));wildLit=seeThrough(new THREE.MeshBasicMaterial({color:0xffffff}))}
  const a=[],b=[],was=heap,c=new THREE.Color();heap=intoList(a);glowHeap=intoList(b);make();heap=was;
  apart([...a,...b.map(([q,k])=>[q,"g"+k])]);for(const[l,m]of[[a,wildMat],[b,wildLit]]){if(!l.length)continue;const o=new THREE.InstancedMesh(sqBox,m,l.length);l.forEach(([q,k],i)=>{o.setMatrixAt(i,q);o.setColorAt(i,c.setHex(k))});if(m===wildMat)o.castShadow=o.receiveShadow=true;g.add(o)}const l=[];for(const[q,k]of b)shine(l,q,k);if(l.length)g.add(LOOK.glows(l))}
@@ -2746,17 +2746,17 @@ const PIECES={
 for(const k of TROPHY.LIST)PIECES[TROPHY.idOf(k)]={name:TROPHY.NAME[k],cat:"trophy",lv:1,xp:40,cost:{[TROPHY.idOf(k)]:1},desc:"Hangs on a wall behind it, or stands on a post."};
 HOUSE.addPieces(PIECES); // furniture and things for indoors: lib/house.js
 for(const k in PIECES){const p=PIECES[k];p.w=p.w||1;p.d=p.d||1;p.lay=p.lay??1}
-const MAXBEDS=l=>4+2*l;
+const MAXBEDS=l=>4+2*l+(HOUSE.has("garden")?4:0);
 let home=null;try{home=JSON.parse(localStorage.getItem("dghome"))}catch(e){}
 // clans come later: this is the shape their data will take, and the clan homestead gate reads it
 let clan=null;const CLAN_MAX=6;
 const saveHome=()=>{try{if(home)localStorage.setItem("dghome",JSON.stringify(home));else localStorage.removeItem("dghome")}catch(e){}};
 const cLvl=()=>levelOf(craftXp);
 // a new homestead comes with a workbench, a chest, four beds and enough to get going
-function newHome(){const it=(k,x,y,r=0)=>({k,x,y,r});home={v:1,land:[0],items:[{...it("bench",22,0),in:1},{...it("chest",24,1,3),in:1},it("crop",13,23),it("crop",14,23),it("crop",13,24),it("crop",14,24),it("lantern",7,24),it("flower",6,22),it("flower",12,22),...[26,25,24,23].flatMap(y=>[it("path",9,y),it("path",10,y)])],best:{bench:1,chest:1,crop:4,path:8,lantern:1,flower:2},cut:{},seed:"redberry"};
+function newHome(){const it=(k,x,y,r=0)=>({k,x,y,r});home={v:1,land:[0],items:[it("bench",5,23),{...it("chest",32,1,3),in:1},it("crop",13,23),it("crop",14,23),it("crop",13,24),it("crop",14,24),it("lantern",7,24),it("flower",6,22),it("flower",12,22),...[26,25,24,23].flatMap(y=>[it("path",9,y),it("path",10,y)])],best:{bench:1,chest:1,crop:4,path:8,lantern:1,flower:2},cut:{},seed:"redberry"};
  for(const[k,n]of[["wood",12],["stone",8],["s_redberry",6]])bank[k]=(bank[k]||0)+n;saveHome();saveVault()}
 // what opens up at a given Crafting level
-function unlocksAt(l){return[...HOUSE.STAGE.filter(p=>l>1&&p.lv===l).map(p=>p.name+" plans"),...LAND.filter(p=>p.lv===l).map(p=>p.name),...Object.values(PIECES).filter(p=>p.lv===l&&p.cat!=="trophy").map(p=>p.name),...Object.values(CROPS).filter(c=>c.lv===l).map(c=>c.name+" seeds"),...BREWS.filter(b=>b[1]===l).map(b=>nameOf(b[0])),...MAKE.filter(m=>m[1]===l).map(m=>nameOf(m[0])),...(l===REFORGE[0]?["Better weapons"]:[])]}
+function unlocksAt(l){return[...HOUSE.STAGE.filter(p=>l>1&&p.lv===l).map(p=>p.name+" plans"),...HOUSE.KINDS.map(k=>HOUSE.TYPE[k]).filter(p=>l>1&&p.lv===l).map(p=>p.name+" for your house"),...LAND.filter(p=>p.lv===l).map(p=>p.name),...Object.values(PIECES).filter(p=>p.lv===l&&p.cat!=="trophy").map(p=>p.name),...Object.values(CROPS).filter(c=>c.lv===l).map(c=>c.name+" seeds"),...BREWS.filter(b=>b[1]===l).map(b=>nameOf(b[0])),...MAKE.filter(m=>m[1]===l).map(m=>nameOf(m[0])),...(l===REFORGE[0]?["Better weapons"]:[])]}
 function gainCraft(n){n=Math.round(HOUSE.bonus(n));const was=cLvl();craftXp=Math.max(craftXp,Math.min(craftXp+n,need(CAP)));try{localStorage.setItem("dgcraft",craftXp)}catch(e){}const now=cLvl();if(now>was){const u=[];for(let l=was+1;l<=now;l++)u.push(...unlocksAt(l));if(atHouse())signs();levelUp("Crafting "+now,u.length?"Level up! New: "+u.slice(0,3).join(", ")+(u.length>3?" and more":""):"",0xffc857)}return now>was}
 function gather_(k,n){bank[k]=(bank[k]||0)+n}
 // ---- the shape of each piece, as boxes on its own square ----
@@ -2802,12 +2802,12 @@ function pieceModel(k){const g=new THREE.Group();shapeOf(k,k==="crop"?{s:"redber
 // ---- where things are ----
 const spanOf=(k,r)=>{const p=PIECES[k];return r%2?[p.d,p.w]:[p.w,p.d]},midOf=(k,x,y,r)=>{const[w,d]=spanOf(k,r),G=plot();return[G.x+x+w/2,G.z+y+d/2]};
 // the yard and the rooms of the house each have a grid of their own; what stands indoors carries in:1
-const atHouse=()=>!!lobby&&(lobby.place==="home"||lobby.place==="house"),indoors=()=>!!lobby&&lobby.place==="house",PLOT=[{x:GX,z:GZ,w:GW,d:GD},{x:HOUSE.GX,z:-HOUSE.DEEP,w:40,d:HOUSE.DEEP}],plot=()=>PLOT[indoors()?1:0],hereNow=i=>!!i.in===indoors()&&!(build&&build.move===i);
+const atHouse=()=>!!lobby&&(lobby.place==="home"||lobby.place==="house"),indoors=()=>!!lobby&&lobby.place==="house",PLOT=[{x:GX,z:GZ,w:GW,d:GD},{x:HOUSE.GX,z:-HOUSE.DEEP,w:HOUSE.WIDE,d:HOUSE.DEEP}],plot=()=>PLOT[indoors()?1:0],hereNow=i=>!!i.in===indoors()&&HOUSE.sees(i)&&!(build&&build.move===i);
 // lay: 0 lies on the floor, 1 stands on it, 2 hangs on the wall above. A trophy hangs whenever it can
 const layAt=(k,x,y,r)=>indoors()&&TROPHY.of(k)&&HOUSE.hangs(x,y,r)?2:PIECES[k].lay;
 const covers=(it,x,y)=>{const[w,d]=spanOf(it.k,it.r);return x>=it.x&&x<it.x+w&&y>=it.y&&y<it.y+d},itemAt=(x,y,lay)=>home.items.find(i=>hereNow(i)&&layAt(i.k,i.x,i.y,i.r)===lay&&covers(i,x,y));
 const landAt=(x,y)=>LAND.findIndex(({a})=>x>=a[0]&&x<a[1]&&y>=a[2]&&y<a[3]),mine=(x,y)=>home.land.includes(landAt(x,y));
-const aid=(it,k)=>home.items.some(o=>o.k===k&&Math.max(Math.abs(o.x-it.x),Math.abs(o.y-it.y))<=3);
+const aid=(it,k)=>it.in?k==="well":home.items.some(o=>o.k===k&&!o.in&&Math.max(Math.abs(o.x-it.x),Math.abs(o.y-it.y))<=3);
 const growth=it=>it.s?Math.min(1,(Date.now()-it.t)/1000*(aid(it,"well")?1.35:1)/CROPS[it.s].secs):0,stageOf=it=>{const g=growth(it);return g>=1?3:g>=.6?2:g>=.2?1:0};
 const leftOf=it=>Math.max(1,Math.ceil((1-growth(it))*CROPS[it.s].secs/(aid(it,"well")?1.35:1))),clockText=s=>s>=60?Math.floor(s/60)+"m "+String(s%60).padStart(2,"0")+"s":s+"s";
 // smelting runs on the clock: n is ore loaded, t when it started
@@ -2867,7 +2867,7 @@ const reach=(x,z,r)=>{const p=P.m.position;return Math.hypot(p.x+Math.sin(P.m.ro
 function findUse(){let best=null,bd=.95;const tryIt=(d,o)=>{if(d<bd){bd=d;best=o}};
  HOUSE.uses(tryIt);
  for(const it of home.items){if(!!it.in!==indoors())continue;const p=PIECES[it.k];if(!["bench","chest","smelter","blast","cauldron","crop"].includes(it.k))continue;const[X,Z]=midOf(it.k,it.x,it.y,it.r),d=reach(X,Z,Math.max(p.w,p.d)*.5);if(it.k!=="crop"){tryIt(d,{at:[X,Z],text:p.name,go:()=>openStation(it,{bench:"craft",chest:"bank",cauldron:"brew"}[it.k]||"smelt",[X,Z])});continue}
-  const near=home.items.filter(o=>o.k==="crop"&&Math.max(Math.abs(o.x-it.x),Math.abs(o.y-it.y))<=1),ripe=near.filter(o=>stageOf(o)===3),empty=near.filter(o=>!o.s);
+  const near=home.items.filter(o=>o.k==="crop"&&!!o.in===!!it.in&&Math.max(Math.abs(o.x-it.x),Math.abs(o.y-it.y))<=1),ripe=near.filter(o=>stageOf(o)===3),empty=near.filter(o=>!o.s);
   tryIt(d-.12,ripe.length?{at:[X,Z],text:"Harvest"+(ripe.length>1?" "+ripe.length:""),go:()=>harvest(ripe)}:empty.length&&!it.s?{at:[X,Z],text:"Plant",go:()=>openStation(it,"seeds",[X,Z])}:it.s?{off:true,text:clockText(leftOf(it))}:null)}
  if(indoors())return best;
  NODES.forEach(([kind,x,z,l],i)=>{if(!home.land.includes(l))return;const n=NODE[kind],left=Math.ceil((home.cut[i]-Date.now())/1000);tryIt(reach(x,z,.5),left>0?{off:true,text:clockText(left)}:{at:[x,z],text:n.verb,go:()=>{task={t:0,i,n,x,z,hit:0};P.m.rotation.y=Math.atan2(x-P.m.position.x,z-P.m.position.z)}})});
@@ -2892,8 +2892,10 @@ function homeTick(dt){if((homeT-=dt)<0){homeT=.5;if(homeSig()!==lobby.sig)drawHo
  if(build)buildTick()}
 // ---- building ----
 let build=null;const floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
-function startBuild(){if(!atHouse()||build||trip||HOUSE.busy()||menu())return;task=null;if(P.sit)stand();const inn=indoors(),m=build_[inn?1:0];build={cat:m.cat,k:m.k,r:0,aim:null,ghost:null,key:"",inn};$("stage").classList.add("building");$("build").hidden=false;if(lobby.gridLines)lobby.gridLines.visible=true;SFX.play("book");drawBuild();drawBar()}
-const build_=[{cat:"work",k:"bench"},{cat:"living",k:"hearth"}],piecesIn=c=>Object.keys(PIECES).filter(k=>PIECES[k].cat===c&&HOUSE.allowed(k,indoors()));
+function startBuild(){if(!atHouse()||build||trip||HOUSE.busy()||menu())return;task=null;if(P.sit)stand();const inn=indoors(),m=build_[inn?1:0];build={cat:m.cat,k:m.k,r:0,aim:null,ghost:null,key:"",inn};if(inn){HOUSE.focus();if(m.at!==HOUSE.hereR()){m.at=HOUSE.hereR();build.cat="room";build.k=piecesIn("room")[0]}fitPiece()}$("stage").classList.add("building");$("build").hidden=false;if(lobby.gridLines)lobby.gridLines.visible=true;SFX.play("book");drawBuild();drawBar()}
+const build_=[{cat:"work",k:"bench"},{cat:"room",k:"hearth"}],piecesIn=c=>Object.keys(PIECES).filter(k=>HOUSE.catOf(k,indoors())===c&&HOUSE.allowed(k,indoors()));
+// a piece that belongs in another room makes way for one that fits this one
+function fitPiece(){if(HOUSE.allowed(build.k,true))return;const C=HOUSE.cats(true);if(!C.some(c=>c[0]===build.cat))build.cat=C.find(c=>c[0]!=="style")[0];build.k=piecesIn(build.cat)[0]}
 function endBuild(){if(!build)return;if(build.ghost)world.remove(build.ghost);const was=build;if(was.move)[was.cat,was.k]=was.from;Object.assign(build_[was.inn?1:0],{cat:was.cat,k:was.k});build=null;if(was.move)drawHome();$("stage").classList.remove("building");$("build").hidden=true;if(lobby&&lobby.gridLines)lobby.gridLines.visible=false;SFX.play("book_shut")}
 const capped=k=>k==="crop"&&home.items.filter(i=>i.k==="crop").length>=MAXBEDS(cLvl());
 function whyNot(k,x,y,r){const p=PIECES[k],[w,d]=spanOf(k,r),inn=indoors(),G=plot(),lay=layAt(k,x,y,r),moving=build&&build.move,short=()=>{const miss=moving?[]:Object.keys(p.cost).filter(c=>stock(c)<p.cost[c]);return miss.length?"Need "+miss.map(c=>p.cost[c]-stock(c)+" more "+nameOf(c).toLowerCase()).join(", "):""};
@@ -2902,7 +2904,7 @@ function whyNot(k,x,y,r){const p=PIECES[k],[w,d]=spanOf(k,r),inn=indoors(),G=plo
  if(lay===1&&!p.walk){const[X,Z]=midOf(k,x,y,r),q=P.m.position;if(Math.abs(q.x-X)<w/2+.26&&Math.abs(q.z-Z)<d/2+.26)return"You are standing here"}return short()}
 function aimCell(){const[w,d]=spanOf(build.k,build.r);let X,Z;if(build.aim)[X,Z]=build.aim;else{const p=P.m.position,a=P.m.rotation.y;X=p.x+Math.sin(a)*(.8+w/2);Z=p.z+Math.cos(a)*(.8+d/2)}const c=(v,n)=>Math.max(0,Math.min(n-1,v));const G=plot();return[c(Math.floor(X-G.x-(w-1)/2),G.w),c(Math.floor(Z-G.z-(d-1)/2),G.d),X,Z]}
 const ghostMats=[0x7dffe0,0xff5d7a].map(c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.42,depthWrite:false}));
-function buildTick(){const[ix,iz]=input();if(Math.hypot(ix,iz)>.12&&!mouseAim)build.aim=null;const[x,y]=aimCell(),tro=TROPHY.of(build.k),sty=PIECES[build.k].style;if(build.x!==x||build.y!==y){if(tro)build.r=TROPHY.turnTo(x,y,build.r);else if(PIECES[build.k].lay===2)build.r=HOUSE.turnTo(x,y,build.r)}const why=whyNot(build.k,x,y,build.r),hung=tro&&TROPHY.hungAt(x,y,build.r),key=build.k+build.r+(hung?"h":"")+(sty?HOUSE.roomAt(x):"");build.x=x;build.y=y;build.why=why;
+function buildTick(){const[ix,iz]=input();if(Math.hypot(ix,iz)>.12&&!mouseAim)build.aim=null;if(indoors()&&!build.move&&HOUSE.focus()){fitPiece();build.said=null;build.there=undefined;drawBuild()}const[x,y]=aimCell(),tro=TROPHY.of(build.k),sty=PIECES[build.k].style;if(build.x!==x||build.y!==y){if(tro)build.r=TROPHY.turnTo(x,y,build.r);else if(PIECES[build.k].lay===2)build.r=HOUSE.turnTo(x,y,build.r)}const why=whyNot(build.k,x,y,build.r),hung=tro&&TROPHY.hungAt(x,y,build.r),key=build.k+build.r+(hung?"h":"")+(sty?HOUSE.roomAt(x):"");build.x=x;build.y=y;build.why=why;
  if(build.key!==key){if(build.ghost)world.remove(build.ghost);const g=build.ghost=new THREE.Group(),[w,d]=spanOf(build.k,build.r);const inner=new THREE.Group();if(sty)HOUSE.roomGhost(x,g,ghostMats[0]);else{shapeOf(build.k,build.move?{...build.move,...(tro?{...TROPHY.state(tro,x,y,build.r),high:indoors()}:{}),link:null,stage:build.k==="crop"?stageOf(build.move):0}:build.k==="crop"?{x:0,y:0}:tro?{...TROPHY.state(tro,x,y,build.r),high:indoors()}:null,(w,h,d,x,y,z,c,gl,ry=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ghostMats[0]);m.position.set(x,y,z);m.rotation.y=ry;inner.add(m)});if(!PIECES[build.k].link)inner.rotation.y=build.r*Math.PI/2;const base=new THREE.Mesh(new THREE.PlaneGeometry(w*.96,d*.96),ghostMats[0]);base.rotation.x=-Math.PI/2;base.position.y=.13;g.add(inner,base)}world.add(g);build.key=key;build.bad=null}
  const[X,Z]=midOf(build.k,x,y,build.r);if(!sty)build.ghost.position.set(X,.01,Z);const bad=!!why;if(build.bad!==bad){build.bad=bad;build.ghost.traverse(o=>{if(o.isMesh)o.material=ghostMats[bad?1:0]})}
  const there=build.move||sty?null:itemAt(x,y,2)||itemAt(x,y,1)||itemAt(x,y,0)||null;if(build.there!==there||build.said!==why){build.there=there;build.said=why;$("bwhy").textContent=build.move?why||"Pick a new spot for it":there?PIECES[there.k].name+" is here. Move it or take it up":why||(sty?"Changes the whole room":indoors()?"Tap a spot to aim, or walk":"Tap a square to aim, or walk");$("bwhy").className=why&&!there?"no":"";$("bput").disabled=bad;$("bdel").disabled=!there;$("bmove").disabled=!there&&!build.move;$("bmove").textContent=build.move?"Cancel":"Move"}}
@@ -2980,7 +2982,7 @@ function iconRig(){const r=LOOK.finish(new THREE.WebGLRenderer({antialias:true,a
 function itemIcons(){if(icons)return SOUL.dress(icons,iconRig);icons={};const rig=iconRig(),{c}=rig,snap=(key,m)=>{icons[key]=rig.snap(m,key)};
  for(const[k]of ITEMS)snap(k,itemModel(k));for(const set in SETS)for(const slot in SLOTS)snap("gear:"+set+":"+slot,itemModel("gear:"+set+":"+slot));for(const k in CAPES)snap("gear:"+k+":cape",itemModel("gear:"+k+":cape"));
  for(const w of ALL_ARMS){const m=makeWeapon(w,0x5ff5e0);m.position.set(0,0,0);if(baseOf(w)==="crossbow")m.rotation.set(Math.PI/2,0,0);else if(baseOf(w)!=="staff")m.rotation.y=Math.PI/2;snap("weapon:"+w,m)}
- for(const k in SPELLS)if(baseOf(k)==="staff")icons["spell:"+k]=COMFY.spellPic(k);else snap("spell:"+k,spellIcon(k));for(const k in PETS)snap("pet:"+k,PETS[k].make());c.position.set(.75,.75,1.05);c.lookAt(0,0,0);for(const k in PIECES)snap("piece:"+k,pieceModel(k));HOUSE.STAGE.forEach((q,i)=>snap("stage:"+i,HOUSE.model(i)));
+ for(const k in SPELLS)if(baseOf(k)==="staff")icons["spell:"+k]=COMFY.spellPic(k);else snap("spell:"+k,spellIcon(k));for(const k in PETS)snap("pet:"+k,PETS[k].make());c.position.set(.75,.75,1.05);c.lookAt(0,0,0);for(const k in PIECES)snap("piece:"+k,pieceModel(k));HOUSE.STAGE.forEach((q,i)=>snap("stage:"+i,HOUSE.model("stage:"+i)));for(const k of HOUSE.KINDS)snap("room:"+k,HOUSE.model("room:"+k));HOUSE.MEAL.forEach((q,i)=>snap("meal:"+i,HOUSE.model("meal:"+i)));
  rig.end();return SOUL.dress(icons,iconRig)}
 // the backpack is what you carry; everything else you own that isn't worn sits in the bank
 const PACK=20;let pack={},sel=null,tab="bank",note="";try{Object.assign(pack,JSON.parse(localStorage.getItem("dgpack")))}catch(e){}
@@ -3102,10 +3104,13 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
 const NOTES=[
  ["0.4.10",
   "A real house. There is now a cabin standing on your homestead, and you can walk in through the front door. Anything that was in its way has been moved inside, moved over or paid back.",
-  "Five sizes. Read the plans on the sign by the door to grow the cabin into a cottage, a house, a manor and a grand manor. Each step adds a room: bedroom, workshop, trophy hall and garden room.",
-  "Things that work. Sit by the fire, change into the outfit on an armor stand, hang your weapons, watch the fish you have caught swim in the tank, and pick a song on the music box.",
+  "Five sizes. Read the plans on the sign by the door to grow the cabin into a cottage, a house, a manor with an upstairs and a grand manor. Each step makes space for more rooms.",
+  "You choose the rooms. Walk up to a boarded-up doorway and pick what to build there. The cabin has space for three: bedroom, workshop and kitchen are open from the start. The pet den, garden room, trophy hall, armory and soul chamber need a higher Crafting level.",
+  "Every room has its own furniture. Beds go in the bedroom, the smelter in the workshop, armor stands in the armory. Open Build in a room to see what fits. You can take a room down again on the house plans and get everything back.",
+  "Cook the fish you catch on the kitchen stove. A meal gives you more health for a while, in dungeons too.",
+  "Things that work. Sit by the fire, change into the outfit on an armor stand, hang your weapons, watch the fish you have caught swim in the tank, infuse armor in your own soul chamber, and pick a song on the music box.",
   "Sleep in your bed until night or morning. You wake up rested, with 10% more XP for 15 minutes.",
-  "Townsfolk drop by, and pets you leave at home get a bed of their own.",
+  "Townsfolk drop by, and pets you leave at home sleep in the pet den.",
   "Every room can have its own walls and floor, with paintings, lamps, shelves and a clock to hang up.",
   "Building is easier. Move picks a piece up with everything in it and puts it down somewhere else. That is F on a keyboard and LB on a controller."],
  ["0.4.9",
@@ -3241,7 +3246,7 @@ function showBag(){const ic=itemIcons();
  else{const d=row(),lab=document.createElement("span");lab.textContent="Bind to";d.append(lab);for(let i=0;i<4;i++)btn(d,String(i+1),()=>{const was=bar.indexOf(id);if(was>=0)bar[was]=bar[i];bar[i]=id;saveVault();say(nameOf(id)+" bound to slot "+(i+1))})}}
 function after(worn){lastHaul=null;saveVault();if(worn){refit();P.m.rotation.y=.6}showVault()}
 function showVault(){const ic=itemIcons();
- $("vtitle").textContent={craft:"Crafting bench",shop:"The merchant",bank:"Your vault",brew:"Cauldron",smelt:stationAt&&stationAt.it?PIECES[stationAt.it.k].name:"Smelter",seeds:"Plant seeds",clan:"Clan homestead",jobs:"Bounty board",infuse:"Infusion station",house:"House plans"}[tab];$("vault").classList.toggle("wide",tab!=="bank"&&tab!=="clan");$("vault").classList.toggle("bank",tab==="bank");$("vault").classList.toggle("soulst",tab==="infuse");const own=["brew","smelt","seeds","clan","jobs","infuse","house"].includes(tab);$("homeView").hidden=!own;$("bankView").hidden=tab!=="bank";$("craftView").hidden=tab!=="craft";$("shopView").hidden=tab!=="shop";
+ $("vtitle").textContent={craft:"Crafting bench",shop:"The merchant",bank:"Your vault",brew:"Cauldron",smelt:stationAt&&stationAt.it?PIECES[stationAt.it.k].name:"Smelter",seeds:"Plant seeds",room:"Build a room",cook:"Stove",clan:"Clan homestead",jobs:"Bounty board",infuse:"Infusion station",house:"House plans"}[tab];$("vault").classList.toggle("wide",tab!=="bank"&&tab!=="clan");$("vault").classList.toggle("bank",tab==="bank");$("vault").classList.toggle("soulst",tab==="infuse");const own=["brew","smelt","seeds","clan","jobs","infuse","house","room","cook"].includes(tab);$("homeView").hidden=!own;$("bankView").hidden=tab!=="bank";$("craftView").hidden=tab!=="craft";$("shopView").hidden=tab!=="shop";
  if(tab==="craft"){showCraft();return}if(tab==="shop"){showShop();return}if(tab==="jobs"){JOBS.show($("homeView"));return}if(tab==="infuse"){INFUSE.show($("homeView"));return}if(own){showStation();return}
  showBank()}
 // crafting is its own skill: making things earns XP, and better recipes need a higher level
@@ -3253,7 +3258,7 @@ const pay=c=>{for(const k in c)if(c[k])spend(k,c[k])};
 const shop_={cat:{},sel:{}};let sv=null;
 // the big turning model in the window: armor is shown on you, everything else on its own
 function windowModel(id,soul){let m;if(id.startsWith("gear:")){const[set,slot]=parts(id);m=makeHuman(heroOf({...myLook,hideHat:false,acc:slot==="hat"?"none":myLook.acc},{worn:{...gear.worn,weapon:null,[slot]:set},soul:soul?{...gear.soul,[ownKey(id)]:soul}:gear.soul}));m.userData.wisp.visible=false}
- else if(id.startsWith("weapon:")){m=makeWeapon(valOf(id),0x5ff5e0);m.position.set(0,0,0);const k=baseOf(valOf(id));if(k==="crossbow")m.rotation.set(-.6,0,0);else m.rotation.set(-1.1,0,0)}else m=id.startsWith("piece:")?pieceModel(id.slice(6)):id.startsWith("stage:")?HOUSE.model(+id.slice(6)):itemModel(id);
+ else if(id.startsWith("weapon:")){m=makeWeapon(valOf(id),0x5ff5e0);m.position.set(0,0,0);const k=baseOf(valOf(id));if(k==="crossbow")m.rotation.set(-.6,0,0);else m.rotation.set(-1.1,0,0)}else m=id.startsWith("piece:")?pieceModel(id.slice(6)):/^(stage|room|meal):/.test(id)?HOUSE.model(id):itemModel(id);
  const box=new THREE.Box3().setFromObject(m),s=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3()),turn=new THREE.Group(),fit=(id.startsWith("gear:")?1.18:.95)/Math.max(s.x,s.y,s.z);m.position.sub(c);turn.add(m);turn.scale.setScalar(fit);turn.position.y=.12;turn.hero=id.startsWith("gear:")?m:null;return turn}
 function showWindow(box,id,soul){if(!sv){const r=LOOK.finish(new THREE.WebGLRenderer({antialias:true,alpha:true}));r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(150,150);const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(30,1,.1,20);c.position.set(0,.55,2.7);c.lookAt(0,.06,0);sc.add(new THREE.HemisphereLight(0xfff4e0,0x3a2450,.95));const l=new THREE.DirectionalLight(0xffffff,.7);l.position.set(2,3,3);sc.add(l);
   const st=new THREE.Mesh(new THREE.CylinderGeometry(.56,.62,.1,28),new THREE.MeshLambertMaterial({color:0x8a5a33}));st.position.y=-.52;const rim=new THREE.Mesh(new THREE.CylinderGeometry(.585,.585,.03,28),new THREE.MeshBasicMaterial({color:0xffc857}));rim.position.y=-.5;sc.add(st,rim);r.domElement.setAttribute("aria-hidden","true");sv={r,sc,c,m:null,id:null}}
@@ -3298,7 +3303,7 @@ function showShop(){const items=[],coins=stock("coin"),ding=()=>{SFX.play("coins
  store($("shopView"),"shop",{cats:[["buy","Buy"],["seeds","Seeds"],["sell","Sell"]],items,empty:"You have nothing to sell yet. Bring back loot from a dungeon.",top:(el,mk)=>{const p=mk("div","purse","",el),i=new Image();i.src=itemIcons().coin;i.alt="";p.append(i);mk("b","",coins+" coins",p);mk("p","says",shopNote||"\u201cGot anything from down there? I pay in coin.\u201d",el);shopNote=""}})}
 // ---------- homestead stations ----------
 function showStation(){const el=$("homeView"),lvl=cLvl(),it=stationAt&&stationAt.it;
- if(tab==="house"){HOUSE.plans(el);return}
+ if(tab==="house"){HOUSE.plans(el);return}if(tab==="room"){HOUSE.choose(el);return}if(tab==="cook"){HOUSE.cook(el);return}
  if(tab==="brew")store(el,"brew",{top:levelBar,items:BREWS.map(([k,req,gain,cost,n])=>({id:k,name:nameOf(k),tag:gain+" XP",low:lvl<req?req:0,desc:DRINKS[k].desc+(n>1?" Makes "+n+".":""),cost,acts:[1,5].map(m=>{const c={};for(const i in cost)c[i]=cost[i]*m;return{t:"Brew "+m*n,sub:"+"+gain*m+" XP",off:!can(c),go:()=>{pay(c);addPotion(n*m,k);crafted(n*m+" "+nameOf(k).toLowerCase(),gain*m);after()}}})}))});
  else if(tab==="seeds")store(el,"seeds",{top:levelBar,items:Object.keys(CROPS).map(k=>{const c=CROPS[k],n=stock("s_"+k);return{id:n||lvl>=c.lv?"s_"+k:"s_"+k,name:c.name,n:n||0,tag:clockText(c.secs),low:lvl<c.lv?c.lv:0,desc:"Ready in "+clockText(c.secs)+". "+(n?"You have "+n+" seeds.":"No seeds. The merchant sells them."),acts:[{t:"Plant",sub:"all empty beds here",off:!n,go:()=>{const m=plant(k);closeVault();say(m+" "+c.name+" planted")}}]}})});
  else if(tab==="smelt"&&it){const[secs,max]=SMELT[it.k],done=smelted(it),left=(it.n||0)-done,wait=left?Math.ceil(secs-((Date.now()-it.t)/1000-done*secs)):0,space=max-(it.n||0),load=m=>({t:"Load "+m,sub:m+" ore, "+m+" wood",off:m<1||m>space||!can({iron:m,wood:m}),go:()=>{pay({iron:m,wood:m});if(!left){it.t=Date.now()-done*secs*1000}it.n=(it.n||0)+m;SFX.play("fire_up");saveVault();saveHome();drawHome();showVault()}});
@@ -3763,7 +3768,7 @@ function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,
    lamp.position.set(at.x,2.1,at.z+.6);lamp.intensity=INFUSE.bright()*(lobby?.5:.72)+Math.sin(now/130)*.06+J.flash;lobby?WEATHER.sunAt(sun.position,at):sun.position.set(at.x-4,11,at.z+5);sun.target.position.set(at.x,0,at.z);moteAt.value.set(tx-Math.sin(now/4000),0,tz)}
   motes.position.set(Math.sin(now/4000),Math.sin(now/2300)*.25,0);
   WEATHER.tick(dt,motes,moteAt.value);FOLK.tick(dt);if(fallen)dropCam();if(swoop&&lobby)glideCam(dt,view==="close"&&!titled?pcam:cam);if(!titled)RITE.cam(view==="close"?pcam:cam);
-  seeOn.value=P&&!titled&&!win&&!RITE.near()&&(camFree||(lobby&&(lobby.place!=="home"||HOUSE.behind())))?1:0;if(P)youAt.value.set(P.m.position.x,.7+P.m.position.y,P.m.position.z);
+  seeOn.value=P&&!titled&&!win&&!RITE.near()&&(camFree||(lobby&&(lobby.place!=="home"||HOUSE.behind())))?indoors()?2:1:0;if(P)youAt.value.set(P.m.position.x,.7+P.m.position.y,P.m.position.z);
   const lens=view==="close"&&!titled&&!(fallen&&!fallen.beam)?pcam:cam;liftWorld(dt,lens,[lamp,sun,sun.target,motes]);WEATHER.lift();LOOK.time.value=dome.u.time.value=now/1000;dome.u.hor.value.copy(scene.fog.color);if(lobby)dome.u.low.value.copy(scene.fog.color);ren.render(scene,lens);dropWorld()});
  const st=$("stage");let ox=0,oy=0;const pad=$("pad"),knob=$("knob");
  st.addEventListener("pointerdown",e=>{if(titled||(!playing&&!lobby)||menu()||e.target.closest("#queue,#end,#vault,#bag,#bar,#build")||e.target.tagName==="BUTTON")return;
