@@ -36,8 +36,7 @@ struct Obstacle { float x0, x1, z0, z1, h; }; int obstacles(Obstacle* o);
 enum Over { PLAYING, FELL, WON }; extern int over; extern float overT, winT, bossIntro;   // over: the results are showing. winT: dancing before they do
 inline bool inRun() { return !over && winT <= 0; }
 void hitCrate(int i, float dmg); void hitWall(float x, float z, float r, float dmg);
-enum Sound { S_LEVEL, S_RARE, S_NO, S_EQUIP, S_DRINK, S_ICE, S_BOOM, S_ORB, S_CASTBIG, S_BOW, S_XBOW, S_CAST, S_SWING, S_SWINGBIG, S_CRUMBLE, S_ROAR, S_HIT, S_HURT, S_COIN, S_PICK, S_JUMP, S_ROLL, S_CHEST, S_CLEAR, S_TAP, S_WIN, S_FELL, S_GATE, S_FOE, S_SPLAT, SOUNDS };
-void sfx(int what);
+#include "sound.h"
 
 // ---------- stage.cpp: what never moves ----------
 struct Lamp { float x, z; };

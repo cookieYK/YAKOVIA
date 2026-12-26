@@ -23,6 +23,7 @@ struct Save {                                                 // grows only at t
   uint32_t bank[64], xp[8], stat[16]; uint16_t pack[64];
   uint8_t owned[ITEMS], bag[ITEMS];                           // gear: yours at all, and with you
   uint8_t up[16], worn[8], bar[4], tier[8]; char name[16];
+  uint8_t music, sound, spare[2];                             // how quiet: 0 full, 3 off
 };
 extern Save me; extern bool saveSoon;
 struct Haul { uint32_t mat[8], xp[SKILLS]; uint8_t found[24]; int foundN; };   // what this run has brought so far
@@ -33,6 +34,7 @@ inline bool isWeapon(int i) { return i >= SWORD && i <= BOW3; }
 inline bool isGear(int i) { return i >= SWORD; }
 inline int gearId(int set, int slot) { return GEAR0 + set * 4 + slot; }
 inline int setOf(int i) { return (i - GEAR0) / 4; }
+inline bool isMetal(int i) { if (isWeapon(i)) return i == SWORD || i == SWORD2; const int s = setOf(i); return i >= GEAR0 && i < CAPE_MIRE && (s == BRONZE || s == IRONSET || s == CRYSTALSET); }
 int slotOf(int i); int tierOf(int i); int styleOf(int i);     // -1: any
 int baseOf(int i);
 inline int weapon() { return me.worn[WEAPON]; }

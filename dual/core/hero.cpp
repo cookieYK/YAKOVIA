@@ -23,18 +23,18 @@ static void slideOff(float dt) {
 }
 void heroHurt(float kx, float kz) {
   if (P.down > 0 || P.inv > 0 || P.roll > 0 || P.safe > 0 || climb.on || !inRun()) return; int blow = 1 + tierHurt(D.tier) - (armorPieces() > 3 ? 1 : 0); if (blow < 1) blow = 1;
-  P.hp -= blow; sfx(S_HURT); P.inv = 1.1f; shake = .45f; stop_ = .09f; combo = 0; P.chain = 0; P.hurtT = .25f; { char t[8]; snprintf(t, sizeof t, "-%d", blow * 20); num(P.x, 1.4f + P.y, P.z, t, 0xff5d7a, 2); }
+  P.hp -= blow; sfx(S_hurt); P.inv = 1.1f; shake = .45f; stop_ = .09f; combo = 0; P.chain = 0; P.hurtT = .25f; { char t[8]; snprintf(t, sizeof t, "-%d", blow * 20); num(P.x, 1.4f + P.y, P.z, t, 0xff5d7a, 2); }
   const float l = len2(kx, kz); if (l > .01f) { P.vx += kx / l * 5; P.vz += kz / l * 5; }
-  if (P.hp <= 0) { P.down = 2.2f; P.swing = 0; P.hit = false; P.spin = 0; say("You fell", 2.2f); sfx(S_FELL); }
+  if (P.hp <= 0) { P.down = 2.2f; P.swing = 0; P.hit = false; P.spin = 0; say("You fell", 2.2f); }
 }
 static void crack(float x, float z, float dmg) {              // the hidden wall gives a little
-  const int d = here().hideD, dz = DIRS[d][1]; for (int i = 0; i < 9; i++) bit(x, .4f, z, 2.4f, STONE[i & 3], .15f, 3); shake = fmaxf(shake, .12f); sfx(S_CRUMBLE);
+  const int d = here().hideD, dz = DIRS[d][1]; for (int i = 0; i < 9; i++) bit(x, .4f, z, 2.4f, STONE[i & 3], .15f, 3); shake = fmaxf(shake, .12f); sfxAt(S_crumble, x, z);
   if ((st[cur].crack += dmg >= 4 ? 2 : 1) >= 4) { openHidden(D, cur); stageAgain(cur); shake = .35f; for (int i = 0; i < 24; i++) bit(dz ? chance(-1.4f, 1.4f) : x, chance(.1f, 1), dz ? z : chance(-1.4f, 1.4f), 2.6f, STONE[i & 3], .22f, 3); say("You found a secret room"); }
 }
 static bool crackAt(float px, float pz, float& x, float& z) { const Room& r = here(); const int d = r.hideD; if (d < 0 || r.doors[d] >= 0) return false; const int dx = DIRS[d][0], dz = DIRS[d][1]; const float k = r.mouth[d] + .44f; x = dz ? clampf(px, -1.35f, 1.35f) : dx * k; z = dz ? dz * k : clampf(pz, -1.35f, 1.35f); return true; }
 void hitWall(float px, float pz, float r, float dmg) { float x, z; if (crackAt(px, pz, x, z) && len2(x - px, z - pz) < r + .3f) crack(x, z, dmg); }
 void hitCrate(int i, float dmg) {
-  Crate& c = here().crates[i]; for (int k = 0; k < 9; k++) bit(c.x, .4f, c.z, 2.6f, k % 3 ? 0x8a664c : 0xb58a62, .14f, 3); sfx(S_CRUMBLE); if ((c.hp -= dmg) > 0) { c.wob = .3f; return; } c.on = false; me.stat[5]++; shake = fmaxf(shake, .12f);
+  Crate& c = here().crates[i]; for (int k = 0; k < 9; k++) bit(c.x, .4f, c.z, 2.6f, k % 3 ? 0x8a664c : 0xb58a62, .14f, 3); if ((c.hp -= dmg) > 0) { c.wob = .3f; sfxAt(S_crate, c.x, c.z); return; } sfxAt(S_crate_break, c.x, c.z); c.on = false; me.stat[5]++; shake = fmaxf(shake, .12f);
   const int w = chance() < .08f * tierOdds(D.tier) ? findWeapon(false) : 0; const float q = chance(); drop(w ? w : q < .15f ? HEART : q < .27f ? POTION : q < .8f ? COIN : GEL, c.x, c.z);
 }
 static void land() {                                          // the moment a swing connects
@@ -46,7 +46,7 @@ static void land() {                                          // the moment a sw
   cutShots(P.x, P.z, reach, P.hold, arc); cutArrows(P.x, P.z, reach, P.hold, arc);
   Room& r = here(); for (int i = 0; i < r.crateN; i++) { const Crate& c = r.crates[i]; const float dx = c.x - P.x, dz = c.z - P.z, d = len2(dx, dz); if (!c.on || d > reach + .4f || (d >= .7f && fabsf(turnBy(atan2f(dx, dz) - P.hold)) > arc)) continue; any = true; hitCrate(i, dmg); }
   float x, z; if (crackAt(P.x, P.z, x, z)) { const float far = len2(x - P.x, z - P.z); if (far < reach && (far < .6f || fabsf(turnBy(atan2f(x - P.x, z - P.z) - P.hold)) <= arc)) { any = true; crack(x, z, dmg); } }
-  if (slam) { wave(P.x, P.z, reach, 0xffc857); if (shake < .15f) shake = .15f; }
+  if (slam) { sfx(S_boom, .6f, 1.35f); wave(P.x, P.z, reach, 0xffc857); if (shake < .15f) shake = .15f; }
   const int step = dash ? 0 : m - CHAIN[base()]; P.chain = any && step < 2 ? step + 1 : 0; P.chainT = 2.2f;   // a miss starts the combo over
 }
 static float assist(float a, bool still) {                    // lean toward whoever is nearly in line
@@ -61,11 +61,11 @@ void heroTick(float dt, const Input& in) {
   { const float c = cosf(yaw), s = sinf(yaw), x = ix * c + iz * s, z = -ix * s + iz * c; ix = x; iz = z; }
   const bool moving = len > .15f; if (!moving) ix = iz = 0; else { P.faceX = ix; P.faceZ = iz; }
   if (in.attack) P.want = .3f; if (in.roll) P.wantRoll = .3f; if (in.jump) P.wantJump = .14f;
-  if (in.lock) lockI = lockI >= 0 ? -1 : nearest(); if (lockI >= 0 && (!foes[lockI].on || foes[lockI].hp <= 0)) lockI = nearest();
-  if (P.wantRoll > 0 && P.rollCd <= 0 && hover() < .3f) { P.wantRoll = 0; P.roll = ROLL; P.rollCd = .95f; P.swing = P.spin = 0; P.hit = false; sfx(S_ROLL); for (int i = 0; i < 4; i++) bit(P.x, P.y + .1f, P.z, 1.2f, 0x9aa7ab, .12f, 1); }
-  if (P.wantJump > 0 && !P.air && P.roll <= 0) { P.wantJump = 0; P.vy = HOP; P.air = true; sfx(S_JUMP); }
+  if (in.lock) { sfx(lockI >= 0 ? S_unlock : S_lock); lockI = lockI >= 0 ? -1 : nearest(); } if (lockI >= 0 && (!foes[lockI].on || foes[lockI].hp <= 0)) lockI = nearest();
+  if (P.wantRoll > 0 && P.rollCd <= 0 && hover() < .3f) { P.wantRoll = 0; P.roll = ROLL; P.rollCd = .95f; P.swing = P.spin = 0; P.hit = false; sfx(S_roll); for (int i = 0; i < 4; i++) bit(P.x, P.y + .1f, P.z, 1.2f, 0x9aa7ab, .12f, 1); }
+  if (P.wantJump > 0 && !P.air && P.roll <= 0) { P.wantJump = 0; P.vy = HOP; P.air = true; sfx(S_jump); }
   P.floor = floorAt(P.x, P.z, P.y, P.air ? .3f : .08f); if (!P.air && P.y > P.floor + .01f) { P.air = true; P.vy = 0; }
-  if (P.air) { P.y += P.vy * dt; P.vy -= FALL * dt; if (P.vy < 0 && P.y <= P.floor) { P.y = P.floor; P.air = false; for (int i = 0; i < 4; i++) bit(P.x, P.y + .05f, P.z, 1.4f, 0x9aa7ab, .1f, .8f); } }
+  if (P.air) { P.y += P.vy * dt; P.vy -= FALL * dt; if (P.vy < 0 && P.y <= P.floor) { P.y = P.floor; P.air = false; sfx(P.y > .3f ? S_step_wood : S_step_stone, .9f); sfx(S_land, fminf(1, .3f - P.vy * .1f)); for (int i = 0; i < 4; i++) bit(P.x, P.y + .05f, P.z, 1.4f, 0x9aa7ab, .1f, .8f); } }
   slideOff(dt); const float pace = (P.boots ? 4.6f : SPEED) * paceOf() * (P.swift > 0 ? 1.25f : 1) * (P.mired > 0 ? .58f : 1);
   const float ox = P.x, oz = P.z;
   if (P.roll > 0) { const float l = sqrtf(P.faceX * P.faceX + P.faceZ * P.faceZ) + 1e-6f, v = 7.2f * (1.35f - .7f * (1 - P.roll / ROLL)); P.vx = P.faceX / l * v; P.vz = P.faceZ / l * v; P.after = .4f; }
@@ -76,7 +76,7 @@ void heroTick(float dt, const Input& in) {
   const int kind = base(); const bool melee = kind <= SWORDS;
   if ((P.want > 0 || in.attackHeld) && P.cd <= 0 && P.roll <= 0 && !(P.volleyAt > 0 && flying())) {   // a shot still in the air decides what comes next
     const bool dash = P.after > 0 && kind == SWORDS; const int m = dash ? DASH : CHAIN[kind] + P.chain; const bool fin = !dash && P.chain == 2; P.move = m; P.dur = P.swing = MOVES[m].dur * (P.rapid ? .75f : 1); P.cd = fmaxf(CD[kind] * (P.rapid ? .55f : 1), P.dur * (fin ? 1.08f : .96f)); P.hitT = P.dur * MOVES[m].at; P.hit = true; P.hold = aim; P.want = 0; P.after = 0; P.chainT = 2.2f; bladeN = 0;
-    if (melee) sfx(fin ? S_SWINGBIG : S_SWING);
+    if (melee) sfx(kind == FISTS ? S_punch : fin ? S_swing_big : dash ? S_swing_dash : S_swing, 1, kind == FISTS && fin ? .75f : 1); else if (kind == BOWS) sfx(S_draw, 1, clampf(.26f / P.hitT, .7f, 2));
   }
   if (in.spell) castSpell();
   if ((P.chainT -= dt) <= 0) P.chain = 0;
@@ -90,7 +90,8 @@ void heroTick(float dt, const Input& in) {
   P.swing -= dt; const bool fight = P.swing > 0; P.ready = fight ? .4f : P.ready - dt;
   const float to = P.roll > 0 ? atan2f(P.faceX, P.faceZ) : fight ? P.hold : lockI >= 0 ? aim : moving ? atan2f(ix, iz) : P.ready > 0 ? P.hold : P.ry;
   P.ry += turnBy(to - P.ry) * (P.roll > 0 ? 1 : fminf(1, dt * (fight ? 34 : 16)));
-  const float mx = P.x - ox, mz = P.z - oz, sp = dt > 0 ? sqrtf(mx * mx + mz * mz) / dt : 0; P.sp += (fminf(9, sp) - P.sp) * (1 - expf(-dt * 12)); P.step += dt * clampf(P.sp * 4.8f, 6, 22);
+  const float mx = P.x - ox, mz = P.z - oz, sp = dt > 0 ? sqrtf(mx * mx + mz * mz) / dt : 0; P.sp += (fminf(9, sp) - P.sp) * (1 - expf(-dt * 12)); const float was = P.step; P.step += dt * clampf(P.sp * 4.8f, 6, 22);
+  if (P.sp > .6f && !P.air && P.roll <= 0 && floorf(P.step / PI_ + .5f) != floorf(was / PI_ + .5f)) { const float k = .42f + .4f * fminf(1, P.sp / 4.4f); sfx(P.y > .3f ? S_step_wood : S_step_stone, k); static bool other; if ((other = !other) && (isMetal(me.worn[CHEST_]) || isMetal(me.worn[PANTS]) || isMetal(me.worn[BOOTS]))) sfx(S_armor, .7f * k); }
 }
 struct Pose { V3 at, rot, sc; V3 head, arm[2], leg[2], armAt[2], to[2]; float legY[2], big[2], pull; bool reach[2], gripOn, nocked; M grip; };   // to: where a hand has to be. grip: where the weapon is, inside the body
 float ez(char e, float t) { return e == 'o' ? 1 - (1 - t) * (1 - t) * (1 - t) : e == 'x' ? 1 - (1 - t) * (1 - t) * (1 - t) * (1 - t) : e == 'l' ? t : t * t * (3 - 2 * t); }

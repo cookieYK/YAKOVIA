@@ -1,0 +1,22 @@
+// Makes the pack of sounds and music for the two-screen game: node sounds.js <file to write>
+// The sounds are worked out by ../../lib/sound.js, the same as in the web game, and the music comes from ../../music. Needs ffmpeg
+"use strict";const fs=require("fs"),path=require("path"),{execFileSync}=require("child_process"),root=path.join(__dirname,"../.."),out=process.argv[2];if(!out)throw"Give a file to write";
+const src=fs.readFileSync(root+"/lib/sound.js","utf8"),kit=(0,eval)("("+src.slice(src.indexOf("function soundKit"),src.indexOf("// ---- playing them"))+")")(),head=fs.readFileSync(root+"/dual/core/sound.h","utf8");
+let seed=20;Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};   // the same pack every time
+const list=n=>{const l=head.replace(/\\\n/g," ").match(new RegExp("#define "+n+"_LIST\\(X\\) (.*)"))[1];return[...l.matchAll(/X\((\w+)\)/g)].map(m=>m[1])};
+const STEP=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767],TURN=[-1,-1,-1,-1,2,4,6,8];
+// four bits a sample
+function pack4(d,v,i){const q=new Uint8Array(d.length);let err=0,pow=1;for(let n=0;n<d.length;n++){const s=STEP[i];let e=d[n]-v,c=0;if(e<0){c=8;e=-e}let u=s;if(e>=u){c|=4;e-=u}u>>=1;if(e>=u){c|=2;e-=u}u>>=1;if(e>=u)c|=1;let w=s>>3;if(c&4)w+=s;if(c&2)w+=s>>1;if(c&1)w+=s>>2;v=Math.max(-32768,Math.min(32767,v+(c&8?-w:w)));i=Math.max(0,Math.min(88,i+TURN[c&7]));q[n]=c;err+=(d[n]-v)**2;pow+=d[n]**2}q.snr=10*Math.log10(pow/(err+1));return q}
+// to another rate, with what would not fit taken out first
+function resample(d,from,to){const r=from/to,n=d.length/r|0,o=new Float32Array(n),half=16,fc=Math.min(1,to/from)*.94;for(let i=0;i<n;i++){const c=i*r,a=Math.ceil(c-half*r),b=Math.floor(c+half*r);let s=0,w=0;for(let k=a;k<=b;k++){const x=k-c,t=x*fc,g=(t===0?1:Math.sin(Math.PI*t)/(Math.PI*t))*(.5+.5*Math.cos(Math.PI*x/(half*r+1)));w+=g;if(k>=0&&k<d.length)s+=d[k]*g}o[i]=s/w}return o}
+const int=d=>Int16Array.from(d,v=>Math.max(-32000,Math.min(32000,v*32000|0))),heads=[],data=[];let at=0,worst=[99,""];
+const entry=(name,samples,rate,vol,first,kind,step,bytes,snr)=>{heads.push({name,samples,rate,vol,first,kind,step,at});data.push(bytes);at+=bytes.length;if(snr<worst[0])worst=[snr,name]};
+const halves=q=>{const b=new Uint8Array(q.length+1>>1);q.forEach((c,i)=>b[i>>1]|=c<<(i&1)*4);return b};
+const FX=22050,MUSIC=24000;
+for(const n of list("SOUND")){if(!kit.S[n])throw"No sound called "+n;const takes=Math.min(3,kit.S[n][0]);for(let i=0;i<takes;i++){const d=int(resample(kit.make(n,i),kit.SR,FX)),q=pack4(d,0,0);entry(n,d.length,FX,Math.round(kit.S[n][2]*1000),0,0,0,halves(q),q.snr)}}
+for(const n of list("LOOP")){const d=int(resample(kit.makeLoop(n),kit.SR,16000)),q=pack4(d,d[0],30);entry(n,d.length,16000,Math.round(kit.LOOPS[n][1]*1000),d[0],1,30,halves(q),q.snr)}
+// where each song starts over is in index.html
+const page=fs.readFileSync(root+"/index.html","utf8");for(const n of list("SONG")){const len=+page.match(new RegExp("[{,\\s]"+n+":\\{len:([\\d.]+)"))[1],raw=execFileSync("ffmpeg",["-v","error","-i",root+"/music/"+n+".mp3","-af","atrim=start=0.25:duration="+len,"-ar",""+MUSIC,"-ac","2","-f","s16le","-"],{maxBuffer:1<<28}),s=new Int16Array(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length)),N=Math.min(s.length/2,Math.round(len*MUSIC)),L=new Int16Array(N),R=new Int16Array(N);for(let i=0;i<N;i++){L[i]=s[i*2];R[i]=s[i*2+1]}
+ if(Math.abs(N-len*MUSIC)>50)throw n+" is shorter than it should be";const a=pack4(L,0,20),b=pack4(R,0,20),m=new Uint8Array(N);for(let i=0;i<N;i++)m[i]=a[i]|b[i]<<4;entry(n,N,MUSIC,1000,0,2,20,m,Math.min(a.snr,b.snr))}
+const top=8+heads.length*32,h=Buffer.alloc(top);h.write("YKS1",0,"latin1");h.writeUInt32LE(heads.length,4);heads.forEach((e,i)=>{const p=8+i*32;h.write(e.name,p,16,"latin1");h.writeUInt32LE(e.at+top,p+16);h.writeUInt32LE(e.samples,p+20);h.writeUInt16LE(e.rate,p+24);h.writeUInt16LE(e.vol,p+26);h.writeInt16LE(e.first,p+28);h[p+30]=e.kind;h[p+31]=e.step});
+fs.writeFileSync(out,Buffer.concat([h,...data]));console.log(heads.length+" sounds, "+((top+at)/1048576).toFixed(1)+" MB. Roughest: "+worst[1]+", "+worst[0].toFixed(0)+" dB");

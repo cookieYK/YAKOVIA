@@ -24,6 +24,12 @@ struct Frame {                                                // where to draw t
   Camera cam;
 };
 
+// Sound. Give it the pack made by tools/sounds.js, which has to stay in memory, and how many samples a second to make: 24000 is what the music is made for.
+// Then ask coreAudio for the next stretch of stereo whenever there is room for more. It may run on a thread of its own
+bool coreSound(const void* pack, int bytes, float rate);
+void coreAudio(int16_t* out, int frames);
+extern bool coreQuiet;                                        // set it when the device cannot make a sound, and the game says so
+
 enum { ROOM_SLOTS = 6, ROOM_VERTS = 26000, SOLID_VERTS = 42000, CLEAR_VERTS = 12000, TOP_VERTS = 14000, BOT_VERTS = 36000 };
 
 // Rooms are built ahead of you, a little each frame, into these six buffers. One is never rewritten within two frames of being drawn

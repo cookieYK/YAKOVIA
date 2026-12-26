@@ -4,11 +4,11 @@ A native version for devices with two screens, starting with the Nintendo 3DS. T
 browser, so this one is written again in C++.
 
 **This is a test build:** all of The Stairwell with its boss, every weapon and its spell, armor, chests, levels, potions, your bag,
-harder difficulties and saving. No sound, towns, other dungeons or online play yet.
+harder difficulties, saving, sound and music. No towns, other dungeons or online play yet.
 
 - `core/`: the game, both screens included. It knows nothing about any device: it takes buttons and time, and gives back coloured triangles.
   `dungeon` plans the floors, `stage` builds the rooms, `hero`, `foes`, `boss`, `shots` and `fx` are what moves in them,
-  `kit` is what you own (gear, levels, loot, the save), `art` is how things look, `hud` is the writing and the lower screen, and `game` ties them together
+  `kit` is what you own (gear, levels, loot, the save), `art` is how things look, `sound` plays the sounds and music, `hud` is the writing and the lower screen, and `game` ties them together
 - `3ds/`: the thin layer that puts those triangles on a 3DS
 - `host/check.sh <folder>`: plays six whole dungeons on a computer, checks them and saves pictures of both screens
 - `host/same.js`: opens the web game and checks that a dungeon number gives exactly the same dungeon in both
@@ -39,10 +39,12 @@ Homebrew Launcher. Or copy `yakovia.3dsx` into the `3ds` folder of the SD card.
 
 Your save is `3ds/yakovia-save.bin` on the SD card. It is only on this console: it is not the one from the web game.
 
+**No sound?** The 3DS needs a copy of its own sound program on the SD card. Run the DSP1 homebrew app once, then start Yakovia again. The Run page says so when it is missing.
+
 ## Building
 
 With devkitPro's `3ds-dev` packages (or its `devkitpro/devkitarm` Docker image), run `make` in `3ds/`, then copy
-`yakovia.3dsx` to `download/`.
+`yakovia.3dsx` to `download/`. It also needs Node.js and ffmpeg, to pack the sounds and music (`tools/sounds.js`).
 
 ## Bringing it to another device
 

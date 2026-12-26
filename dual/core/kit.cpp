@@ -44,7 +44,7 @@ float toNext(uint32_t v) { const int l = levelOf(v); return l >= CAP ? 1 : (floa
 int totalLevel() { return (int)((levelOf(me.xp[0]) + levelOf(me.xp[1]) + levelOf(me.xp[2])) / 1.2f); }
 void gainXp(int k, float a) {
   int n = (int)(a + .5f); if (n < 1) n = 1; const int top = need(CAP) - (int)me.xp[k]; if (n > top) n = top; if (n <= 0) return; const int was = levelOf(me.xp[k]); me.xp[k] += n; haul.xp[k] += n; if (xpShown <= 0 || xpSkill != k) xpSum = 0; xpSkill = k; xpSum += n; xpShown = 3.2f;
-  const int now = levelOf(me.xp[k]); if (now > was) { char s[48]; snprintf(s, sizeof s, "%s level %d", SKILL[k], now); say(s, 3); wave(P.x, P.z, 1.4f, TINT[k], .7f); for (int i = 0; i < 16; i++) bit(P.x, .6f, P.z, 2, TINT[k], .1f, 5); sfx(S_LEVEL); saveSoon = true; }
+  const int now = levelOf(me.xp[k]); if (now > was) { char s[48]; snprintf(s, sizeof s, "%s level %d", SKILL[k], now); say(s, 3); wave(P.x, P.z, 1.4f, TINT[k], .7f); for (int i = 0; i < 16; i++) bit(P.x, .6f, P.z, 2, TINT[k], .1f, 5); sfx(S_level); saveSoon = true; }
 }
 int levelFor(int i) { static const int L[4] = {0, 1, 15, 30}; return isGear(i) ? L[tierOf(i)] : 1; }
 bool canWear(int i) { const int s = styleOf(i); return levelFor(i) < 2 || s < 0 || levelOf(me.xp[s]) >= levelFor(i); }
@@ -70,16 +70,16 @@ void put(int i, int n) { if (i < 1 || i >= 64) return; const int m = n < spare(i
 static void changed(int before) { const int more = heartsMax() - before; P.max += more; P.hp = P.hp < 1 ? P.hp : P.hp > P.max ? P.max : P.hp; heroArm(); saveSoon = true; }
 void keepGear(int i) {                                        // yours for good. On at once if that place is empty
   me.owned[i] = 1; if (haul.foundN < 24) haul.found[haul.foundN++] = i; const int k = slotOf(i); const bool on = !me.worn[k] && canWear(i); char s[80]; if (on) { const int before = heartsMax(); me.worn[k] = i; const int more = heartsMax() - before; changed(before); P.hp += more; } else if (room(i)) me.bag[i] = 1;
-  if (isWeapon(i)) autobind(i); snprintf(s, sizeof s, "%s %s", nameOf(i), on ? "equipped" : me.bag[i] ? "found" : "went to your bank"); say(s, 3); sfx(S_RARE); saveSoon = true;
+  if (isWeapon(i)) autobind(i); snprintf(s, sizeof s, "%s %s", nameOf(i), on ? "equipped" : me.bag[i] ? "found" : "went to your bank"); say(s, 3); sfx(S_gear); saveSoon = true;
 }
-void wear(int i) { if (!canWear(i)) { char s[48]; snprintf(s, sizeof s, "Needs %s %d", SKILL[styleOf(i) & 3], levelFor(i)); say(s); sfx(S_NO); return; } const int k = slotOf(i), old = me.worn[k], before = heartsMax(); me.bag[i] = 0; me.worn[k] = i; if (old) me.bag[old] = 1; changed(before); sfx(S_EQUIP); }
-void unwear(int k) { const int i = me.worn[k]; if (!i) return; if (!room(i)) { say("Your bag is full"); sfx(S_NO); return; } const int before = heartsMax(); me.worn[k] = 0; me.bag[i] = 1; changed(before); sfx(S_EQUIP); }
+void wear(int i) { if (!canWear(i)) { char s[48]; snprintf(s, sizeof s, "Needs %s %d", SKILL[styleOf(i) & 3], levelFor(i)); say(s); sfx(S_no); return; } const int k = slotOf(i), old = me.worn[k], before = heartsMax(); me.bag[i] = 0; me.worn[k] = i; if (old) me.bag[old] = 1; changed(before); sfx(isMetal(i) ? S_wear_metal : S_wear_cloth); }
+void unwear(int k) { const int i = me.worn[k]; if (!i) return; if (!room(i)) { say("Your bag is full"); sfx(S_no); return; } const int before = heartsMax(); me.worn[k] = 0; me.bag[i] = 1; changed(before); sfx(isMetal(i) ? S_wear_metal : S_wear_cloth); }
 static int heals(int i) { switch (i) { case MINNOW: case PERCH: return 1; case POTION: case KOI: return 2; case EEL: return 3; case PIKE: case MOONFIN: return 4; case GREATER: case RAINEEL: return 5; } return 0; }
 bool useItem(int i) {
   if (!i) return false; if (isGear(i)) { if (me.worn[slotOf(i)] == i) return false; if (!me.bag[i]) { say("That is in your bank"); return false; } wear(i); return true; }
-  const int h = heals(i); if (!h && i != SWIFT && i != MIGHT) { say("Used for crafting"); return false; } if (!me.pack[i]) { say("None left"); sfx(S_NO); return false; } if (!inRun()) { say("Save it for a run"); return false; } if (P.down > 0 || P.potT > 0) return false;
+  const int h = heals(i); if (!h && i != SWIFT && i != MIGHT) { say("Used for crafting"); return false; } if (!me.pack[i]) { say("None left"); sfx(S_no); return false; } if (!inRun()) { say("Save it for a run"); return false; } if (P.down > 0 || P.potT > 0) return false;
   if (h && P.hp >= P.max) { say("Health is full"); return false; } if ((i == SWIFT && P.swift > 0) || (i == MIGHT && P.might > 0)) { say("Already working"); return false; }
-  me.pack[i]--; P.potT = h ? 4 : .8f; saveSoon = true; sfx(S_DRINK); if (h) { const int g = h < P.max - P.hp ? h : P.max - P.hp; P.hp += g; char s[16]; snprintf(s, sizeof s, "+%d", g * 20); num(P.x, 1.3f + P.y, P.z, s, 0x8dff7a, 2); } else { (i == SWIFT ? P.swift : P.might) = 45; say(i == SWIFT ? "Faster feet for 45 seconds" : "Harder hits for 45 seconds"); wave(P.x, P.z, .9f, hueOf(i)); } return true;
+  me.pack[i]--; P.potT = h ? 4 : .8f; saveSoon = true; sfx(h ? S_drink : S_buff); if (!h) sfx(S_drink, .7f); if (h) { const int g = h < P.max - P.hp ? h : P.max - P.hp; P.hp += g; char s[16]; snprintf(s, sizeof s, "+%d", g * 20); num(P.x, 1.3f + P.y, P.z, s, 0x8dff7a, 2); } else { (i == SWIFT ? P.swift : P.might) = 45; say(i == SWIFT ? "Faster feet for 45 seconds" : "Harder hits for 45 seconds"); wave(P.x, P.z, .9f, hueOf(i)); } return true;
 }
 // ---------- what turns up ----------
 int findWeapon(bool first) { (void)first; int l[4], n = 0; for (int i = SWORD; i <= STAFF; i++) if (!me.owned[i] && !lying(i)) l[n++] = i; return n ? l[(int)(chance() * n) % n] : NONE; }

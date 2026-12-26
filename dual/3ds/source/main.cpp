@@ -8,6 +8,8 @@
 #include "../../core/core.h"
 #include "flat_shbin.h"
 
+void audioStart(); void audioStop();                          // audio.cpp
+
 #define CLEAR_TOP 0x071218FF
 #define TRANSFER (GX_TRANSFER_FLIP_VERT(0) | GX_TRANSFER_OUT_TILED(0) | GX_TRANSFER_RAW_COPY(0) | GX_TRANSFER_IN_FORMAT(GX_TRANSFER_FMT_RGBA8) | GX_TRANSFER_OUT_FORMAT(GX_TRANSFER_FMT_RGB8) | GX_TRANSFER_SCALING(GX_TRANSFER_SCALE_NO))
 
@@ -147,6 +149,8 @@ int main() {
 	static u8 saved[8192];
 	coreInit((u32)osGetTime(), screens, rooms, saved, load(saved, sizeof saved));
 
+	audioStart();
+
 	Perf perf = {60, 0, 0};
 	u64 last = svcGetSystemTick();
 	int n = 0;
@@ -209,6 +213,7 @@ int main() {
 		perf.gpuMs += (C3D_GetDrawingTime() - perf.gpuMs) * 0.1f;
 	}
 	keep(true);
+	audioStop();
 	shaderProgramFree(&program);
 	DVLB_Free(code);
 	C3D_Fini();

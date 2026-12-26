@@ -16,7 +16,7 @@ static void crates(float x, float z, float r, float dmg) { Room& q = here(); for
 void chill(Foe& f, float secs, bool hard) { if (f.hp <= 0) return; f.chill = fmaxf(f.chill, secs); if (hard && f.kind != FELLA) f.frozen = fmaxf(f.frozen, secs); }
 static void burn(Foe& f, float dmg, int id) { if (f.lit > clock_ + .5f) return; f.lit = clock_ + 1.6f; for (int i = 1; i < 4; i++) { Later* l = soon(L_BURN, .45f * i, .01f, 0, 0); if (l) { l->n = &f - foes; l->dmg = dmg * .14f; l->id = id; } } }
 int blast(float x, float z, float r, float dmg, int style, uint32_t c) {
-  int n = 0; wave(x, z, r, c, .4f); for (int i = 0; i < 12; i++) bit(x + chance(-.3f, .3f), .3f, z + chance(-.3f, .3f), 3.4f, c, .15f, 3.5f); for (int i = 0; i < MAXFOES; i++) { Foe& f = foes[i]; if (!f.on || f.hp <= 0 || f.y > 1.7f || len2(f.x - x, f.z - z) >= r + f.r) continue; n++; const float a = atan2f(f.x - x, f.z - z); strike(f, dmg, sinf(a) * 1.5f, cosf(a) * 1.5f, true, style); } crates(x, z, r, dmg); sfx(c == 0x8fe8ff ? S_ICE : S_BOOM); return n;
+  int n = 0; wave(x, z, r, c, .4f); for (int i = 0; i < 12; i++) bit(x + chance(-.3f, .3f), .3f, z + chance(-.3f, .3f), 3.4f, c, .15f, 3.5f); for (int i = 0; i < MAXFOES; i++) { Foe& f = foes[i]; if (!f.on || f.hp <= 0 || f.y > 1.7f || len2(f.x - x, f.z - z) >= r + f.r) continue; n++; const float a = atan2f(f.x - x, f.z - z); strike(f, dmg, sinf(a) * 1.5f, cosf(a) * 1.5f, true, style); } crates(x, z, r, dmg); if (c == 0x8fe8ff) sfxAt(S_ice, x, z); else if (c == 0xb78bff || c == 0x5ff5e0) { sfxAt(c == 0x5ff5e0 ? S_gem_big : S_arc_big, x, z); sfxAt(S_boom, x, z, .8f, .8f); } else { sfxAt(S_boom, x, z, .62f, 1.25f); if (c == 0xff8a3a || c == 0xff9a3c) sfxAt(S_fire, x, z, .6f); } return n;
 }
 static void volleyHit(Shot& s) { if (!s.volley || struck_[s.volley]) return; struck_[s.volley] = true; if (!s.fin) { P.chain = P.chain < 2 ? P.chain + 1 : 2; P.chainT = 2.6f; } }
 bool flying() { for (int i = 0; i < SHOTS; i++) if (shots[i].on && shots[i].volley == volleyN && volleyN && !struck_[volleyN] && !shots[i].fin) return true; return false; }
@@ -32,12 +32,12 @@ void fire(int step, float aim, float power, float tx, float tz) {
   else if (step == ORBS) for (int s = -1; s < 2; s += 2) { Shot* q = G.go(s * .5f, 1.6f, s * .2f); if (q) q->curve = -s * 2.6f; }
   else if (step == BLAST) { Shot* q = G.go(0, 4, 0); if (q) { q->blast = 1.5f * wide; q->blastDmg = 6 * bo; q->size = 2; } shake = fmaxf(shake, .16f); P.vx -= sinf(aim) * 5; P.vz -= cosf(aim) * 5; }
   else { const bool rain = step == RAIN; Later* l = soon(rain ? L_RAIN : L_METEOR, rain ? .12f : 0, rain ? .34f : .55f, tx, tz); if (l) { l->r = (rain ? 1.7f : 2) * wide; l->dmg = (rain ? 9 : 8) * bo; l->id = id; markerFor(tx, tz, l->r, .5f, rain ? id == BOW2 ? 0x8fe8ff : id == BOW3 ? 0xff8a3a : 0x8dff7a : 0xb78bff); } }
-  if (fin) P.chain = 0; else P.volleyAt = .35f; sfx(st == MAGIC ? step == METEOR ? S_CASTBIG : S_ORB : baseOf(id) == BOWS ? S_BOW : S_XBOW);
+  if (fin) P.chain = 0; else P.volleyAt = .35f; if (st == MAGIC) sfx(id == STAFF2 && !fin ? S_gem_go : fin ? S_cast_big : S_cast, 1, fin ? .82f : 1); else sfx(baseOf(id) == BOWS ? S_loose : S_crossbow, 1, fin ? .82f : 1); if (step == RAIN) sfxAt(S_rain, tx, tz); if (step == METEOR) { sfxAt(S_fall, tx, tz); sfxAt(S_arc_call, tx, tz); }
 }
 // ---------- spells ----------
 bool castSpell() {
-  const int id = weapon(); if (!id || P.roll > 0 || P.down > 0) return false; const int k = spellRank(id), at = id - SWORD; if (P.cds[at] > 0) { sfx(S_NO); return false; } const Spell& S = SPELLS[at]; P.cds[at] = S.cd * (1 - .08f * (k - 1));
-  static const uint8_t FIN[BASES] = {UPPER, SLAM, RAIN, BLAST, METEOR}; P.move = FIN[baseOf(id)]; P.dur = P.swing = moveDur(P.move); P.hit = false; P.after = 0; P.cd = P.dur; P.chain = 0; P.hold = P.aim; num(P.x, 1.5f + P.y, P.z, S.name, S.hue, 1); sfx(S_CAST); for (int i = 0; i < 12; i++) bit(P.x, .2f, P.z, 1.5f, S.hue, .1f, 4);
+  const int id = weapon(); if (!id || P.roll > 0 || P.down > 0) return false; const int k = spellRank(id), at = id - SWORD; if (P.cds[at] > 0) { sfx(S_no, .6f); return false; } const Spell& S = SPELLS[at]; P.cds[at] = S.cd * (1 - .08f * (k - 1));
+  static const uint8_t FIN[BASES] = {UPPER, SLAM, RAIN, BLAST, METEOR}; P.move = FIN[baseOf(id)]; P.dur = P.swing = moveDur(P.move); P.hit = false; P.after = 0; P.cd = P.dur; P.chain = 0; P.hold = P.aim; num(P.x, 1.5f + P.y, P.z, S.name, S.hue, 1); sfx(styleOf(id) == MAGIC ? S_arc_charge : S_cast_big, 1, styleOf(id) == MELEE ? .85f : id == STAFF2 ? 1.2f : 1); for (int i = 0; i < 12; i++) bit(P.x, .2f, P.z, 1.5f, S.hue, .1f, 4);
   Later* l = soon(L_CAST, 0, id == SWORD ? .05f : P.dur * moveAt(P.move), 0, 0); if (l) { l->id = id; l->n = k; l->a = P.aim; l->dmg = boost(styleOf(id)) * (P.power ? 2 : 1) * (P.might > 0 ? 1.3f : 1); } return true;
 }
 static void cast(const Later& l) {
@@ -51,7 +51,7 @@ static void cast(const Later& l) {
     case BOW3: for (int i = 0; i < 2 + k; i++) if ((s = send(HOUND, x, z, a + (i - (1 + k) / 2.f) * .5f, 7.5f, 4 * bo, id))) { s->r = .35f; s->pierce = true; s->home = 5; s->life = 2.4f; } break;
     case CROSSBOW: for (int i = 0; i < 5 + 2 * k; i++) if ((s = send(BOLT_, x, z, a + (i / (4 + 2.f * k) - .5f) * 1.15f, 14, 2.4f * bo, id))) s->pierce = true; break;
     case CROSSBOW2: if ((s = send(BOLT_, x, z, a, 10, 3 * bo, id))) { s->r = .25f; s->size = 2.2f; s->end = 2; s->blast = 1.8f + .2f * k; s->blastDmg = 4 * bo; s->mini = true; } break;
-    case STAFF: wave(P.x, P.z, 2.6f, hue, .5f); for (int i = 0; i < 8 + 2 * k; i++) { const float q = a + i * 6.283f / (8 + 2 * k); if ((s = send(ORB_, P.x + sinf(q) * .4f, P.z + cosf(q) * .4f, q, 7, 3.4f * bo, id))) s->curve = 1.5f; } sfx(S_CASTBIG); break;
+    case STAFF: wave(P.x, P.z, 2.6f, hue, .5f); for (int i = 0; i < 8 + 2 * k; i++) { const float q = a + i * 6.283f / (8 + 2 * k); if ((s = send(ORB_, P.x + sinf(q) * .4f, P.z + cosf(q) * .4f, q, 7, 3.4f * bo, id))) s->curve = 1.5f; } sfx(S_arc_big, 1.1f); break;
     case STAFF2: for (int i = 0; i < 3 + 2 * k; i++) { Later* q = soon(L_GEM, 0, .42f + i * .09f, 0, 0); if (q) { q->a = i * 6.283f / (3 + 2 * k); q->dmg = 1.8f * bo; q->n = i; } } break;
   }
 }
@@ -88,13 +88,13 @@ void shotsTick(float dt) {
       case L_CAST: if (P.down <= 0) cast(l); break;
       case L_RAIN: { const uint32_t c = l.id == BOW2 ? 0x8fe8ff : l.id == BOW3 ? 0xff8a3a : 0x8dff7a; blast(l.x, l.z, l.r, l.dmg, st, c); if (l.id != BOW) for (int k = 0; k < MAXFOES; k++) if (foes[k].on && len2(foes[k].x - l.x, foes[k].z - l.z) < l.r + foes[k].r) { if (l.id == BOW2) chill(foes[k], 3, false); else burn(foes[k], l.dmg * .44f, l.id); } break; }
       case L_METEOR: blast(l.x, l.z, l.r, l.dmg, st, l.id == STAFF2 ? 0x5ff5e0 : 0xb78bff); shake = fmaxf(shake, .24f); break;
-      case L_SPIN: { wave(P.x, P.z, l.r, 0xffc857, .22f); for (int k = 0; k < MAXFOES; k++) if (foes[k].on && foes[k].hp > 0 && len2(foes[k].x - P.x, foes[k].z - P.z) < l.r + foes[k].r) { const float a = atan2f(foes[k].x - P.x, foes[k].z - P.z); strike(foes[k], l.dmg, sinf(a) * .8f, cosf(a) * .8f, false, MELEE); } crates(P.x, P.z, l.r, 9); cutShots(P.x, P.z, l.r, 0, 9); sfx(S_SWING); break; }
-      case L_WAVE: { Shot* s = send(CRESCENT, l.x, l.z, l.a, 9, l.dmg, SWORD2); if (s) { s->r = .75f; s->pierce = s->big = true; s->life = 2.2f; } sfx(S_SWINGBIG); break; }
-      case L_SPIKE: spikes(l.x, l.z, l.n % 2 ? 0x7a3fd0 : 0xc77dff, 1.1f); for (int k = 0; k < MAXFOES; k++) if (foes[k].on && foes[k].hp > 0 && cut_[k] < 2 && len2(foes[k].x - l.x, foes[k].z - l.z) < .85f + foes[k].r) { cut_[k]++; strike(foes[k], l.dmg, sinf(l.a), cosf(l.a), false, MELEE); } crates(l.x, l.z, .9f, 9); sfx(S_CRUMBLE); break;
+      case L_SPIN: { wave(P.x, P.z, l.r, 0xffc857, .22f); for (int k = 0; k < MAXFOES; k++) if (foes[k].on && foes[k].hp > 0 && len2(foes[k].x - P.x, foes[k].z - P.z) < l.r + foes[k].r) { const float a = atan2f(foes[k].x - P.x, foes[k].z - P.z); strike(foes[k], l.dmg, sinf(a) * .8f, cosf(a) * .8f, false, MELEE); } crates(P.x, P.z, l.r, 9); cutShots(P.x, P.z, l.r, 0, 9); sfx(S_swing_dash, .9f); break; }
+      case L_WAVE: { Shot* s = send(CRESCENT, l.x, l.z, l.a, 9, l.dmg, SWORD2); if (s) { s->r = .75f; s->pierce = s->big = true; s->life = 2.2f; } sfx(S_swing_big); break; }
+      case L_SPIKE: spikes(l.x, l.z, l.n % 2 ? 0x7a3fd0 : 0xc77dff, 1.1f); for (int k = 0; k < MAXFOES; k++) if (foes[k].on && foes[k].hp > 0 && cut_[k] < 2 && len2(foes[k].x - l.x, foes[k].z - l.z) < .85f + foes[k].r) { cut_[k]++; strike(foes[k], l.dmg, sinf(l.a), cosf(l.a), false, MELEE); } crates(l.x, l.z, .9f, 9); sfxAt(S_crumble, l.x, l.z, .8f, .8f + l.n * .05f); break;
       case L_POWDER: blast(l.x, l.z, l.r, l.dmg, RANGE, 0xff9a3c); shake = fmaxf(shake, .4f); break;
-      case L_GEM: { const float t = l.dur, a = l.a + t * 4 + t * t * 5, x = P.x + sinf(a) * 1.1f, z = P.z + cosf(a) * 1.1f; const int f = nearFoe(x, z, 0); Shot* s = send(GEMSHOT, x, z, f >= 0 ? atan2f(foes[f].x - x, foes[f].z - z) : P.aim, 10, l.dmg, STAFF2); if (s) { s->home = 6; s->life = 1.4f; s->size = 1.1f; } sfx(S_ORB); break; }
+      case L_GEM: { const float t = l.dur, a = l.a + t * 4 + t * t * 5, x = P.x + sinf(a) * 1.1f, z = P.z + cosf(a) * 1.1f; const int f = nearFoe(x, z, 0); Shot* s = send(GEMSHOT, x, z, f >= 0 ? atan2f(foes[f].x - x, foes[f].z - z) : P.aim, 10, l.dmg, STAFF2); if (s) { s->home = 6; s->life = 1.4f; s->size = 1.1f; } sfx(S_gem_go, .8f); break; }
       case L_BURN: { Foe& f = foes[(int)l.n]; if (f.on && f.hp > 0) { for (int k = 0; k < 4; k++) bit(f.x, .4f, f.z, 1, k % 2 ? 0xffc25a : 0xff7a2a, .1f, 2); strike(f, l.dmg, 0, 0, false, st); } break; }
-      case L_ROCK: wave(l.x, l.z, 1.05f, 0xffb35a); for (int k = 0; k < 9; k++) bit(l.x, .3f, l.z, 3, STONE[k & 3], .18f, 3.4f); shake = fmaxf(shake, .12f); sfx(S_CRUMBLE); if (nearMe(l.x, l.z, 1.05f)) heroHurt(P.x - l.x, P.z - l.z); break;
+      case L_ROCK: wave(l.x, l.z, 1.05f, 0xffb35a); for (int k = 0; k < 9; k++) bit(l.x, .3f, l.z, 3, STONE[k & 3], .18f, 3.4f); shake = fmaxf(shake, .12f); sfxAt(S_crumble, l.x, l.z, 1.2f); sfxAt(S_boom, l.x, l.z, .45f, 1.4f); if (nearMe(l.x, l.z, 1.05f)) heroHurt(P.x - l.x, P.z - l.z); break;
     }
   }
 }

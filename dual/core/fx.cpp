@@ -24,9 +24,9 @@ void shootArrow(float x, float z, float dx, float dz) { for (int i = 0; i < ARRO
 void cutArrows(float x, float z, float r, float a, float arc) { for (int i = 0; i < ARROWS; i++) if (arrows[i].life > 0 && len2(arrows[i].x - x, arrows[i].z - z) < r && fabsf(turnBy(atan2f(arrows[i].x - x, arrows[i].z - z) - a)) <= arc) { arrows[i].life = 0; bit(arrows[i].x, .5f, arrows[i].z, 1.6f, 0xe9d2a8, .06f, 1.5f); } }
 static void take(Drop& d) {
   d.on = false; const int i = d.what; char s[24]; if (isGear(i)) { if (me.owned[i]) return; keepGear(i); wave(P.x, P.z, 1, hueOf(i)); return; }
-  if (i == HEART) { if (P.hp < P.max) P.hp++; num(P.x, 1.3f + P.y, P.z, "+20", 0x8dff7a, 2); sfx(S_PICK); return; }
-  if (i >= RAPID && i <= MAXHP) { if (i == RAPID) P.rapid = true; else if (i == POWER) P.power = true; else if (i == TRIPLE) P.triple = true; else if (i == BOOTS_) P.boots = true; else { P.max++; P.hp++; } snprintf(s, sizeof s, "%s", nameOf(i)); say(s, 3); wave(P.x, P.z, 1.2f, hueOf(i)); sfx(S_RARE); return; }
-  if (i <= CORE) haul.mat[i] += d.n; else put(i, d.n); snprintf(s, sizeof s, "+%d", d.n); num(P.x, 1.3f + P.y, P.z, s, hueOf(i), 1); if (i >= CORE) { char q[40]; snprintf(q, sizeof q, d.n > 1 ? "%s x%d" : "%s", nameOf(i), d.n); say(q); } sfx(i == COIN ? S_COIN : S_PICK);
+  if (i == HEART) { if (P.hp < P.max) P.hp++; num(P.x, 1.3f + P.y, P.z, "+20", 0x8dff7a, 2); sfx(S_heart); return; }
+  if (i >= RAPID && i <= MAXHP) { if (i == RAPID) P.rapid = true; else if (i == POWER) P.power = true; else if (i == TRIPLE) P.triple = true; else if (i == BOOTS_) P.boots = true; else { P.max++; P.hp++; } snprintf(s, sizeof s, "%s", nameOf(i)); say(s, 3); wave(P.x, P.z, 1.2f, hueOf(i)); sfx(S_buff); return; }
+  if (i <= CORE) haul.mat[i] += d.n; else put(i, d.n); snprintf(s, sizeof s, "+%d", d.n); num(P.x, 1.3f + P.y, P.z, s, hueOf(i), 1); if (i >= CORE) { char q[40]; snprintf(q, sizeof q, d.n > 1 ? "%s x%d" : "%s", nameOf(i), d.n); say(q); } sfx(i == COIN ? S_coin : i == GEL ? S_gel : i == CLOTH ? S_cloth : i == CORE ? S_core : i == POTION || i == GREATER ? S_potion : i <= CORE ? S_metal : S_buff);
 }
 static Drop* free_() { for (int i = 0; i < DROPS; i++) if (!drops[i].on) return &drops[i]; for (int i = 0; i < DROPS; i++) if (drops[i].what <= CLOTH) { take(drops[i]); return &drops[i]; } return 0; }
 void toss(int item, int n, float x0, float z0, float x, float z, float wait) { if (!item) return; if (!fits(x, z, .1f, true)) tuck(x, z, .2f); Drop* o = free_(); if (o) { const Drop d = {x, z, 0, x0, z0, wait, item, n, true, isGear(item)}; *o = d; } }

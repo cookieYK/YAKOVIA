@@ -11,4 +11,5 @@ web/dist/
 
 # 3DS build output; the copy players scan is dual/download/yakovia.3dsx
 dual/3ds/build/
+dual/3ds/romfs/
 dual/3ds/yakovia.*
