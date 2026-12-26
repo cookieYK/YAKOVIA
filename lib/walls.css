@@ -145,4 +145,4 @@ button.goal{cursor:pointer}button.goal:active{translate:0 2px}#bag .goal.pad{out
 #mlist .bite>*{align-items:center}#mlist .bite .bx{flex:1;min-width:0;display:grid}#mlist .bite small{white-space:normal}
 .fwho .ftitle{display:inline-block;margin:0 0 3px;padding:0 8px 2px;border-radius:3px;font:italic 800 13px/1.35 var(--head);color:#2a1204;background:var(--c);box-shadow:0 0 0 2px #3b2614}
 /* sideways phones: beside the map, clear of the buttons under it */
-.short.tight #pinjob{top:max(8px,env(safe-area-inset-top));right:calc(max(12px,calc(env(safe-area-inset-right,0px)/var(--z,1))) + 114px)}
+@media(max-height:430px) and (min-aspect-ratio:1/1){#pinjob,.tight #pinjob,.short.tight #pinjob{top:38px;right:calc(max(12px,calc(env(safe-area-inset-right,0px)/var(--z,1))) + 122px)}#stage.lobbying #pinjob{top:9px}}
