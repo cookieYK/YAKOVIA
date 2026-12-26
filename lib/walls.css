@@ -143,3 +143,6 @@ button.goal{cursor:pointer}button.goal:active{translate:0 2px}#bag .goal.pad{out
 .goal,.goal *,.tbtn small,.tbtn b{text-transform:none}
 .short.tight #pinjob{padding:3px 5px;gap:1px 5px}.short.tight #pinjob i svg{width:14px;height:14px}.short.tight #pinjob u{height:11px}.short.tight #pinjob u em{line-height:11px}
 #mlist .bite>*{align-items:center}#mlist .bite .bx{flex:1;min-width:0;display:grid}#mlist .bite small{white-space:normal}
+.fwho .ftitle{display:inline-block;margin:0 0 3px;padding:0 8px 2px;border-radius:3px;font:italic 800 13px/1.35 var(--head);color:#2a1204;background:var(--c);box-shadow:0 0 0 2px #3b2614}
+/* sideways phones: beside the map, clear of the buttons under it */
+.short.tight #pinjob{top:max(8px,env(safe-area-inset-top));right:calc(max(12px,calc(env(safe-area-inset-right,0px)/var(--z,1))) + 114px)}

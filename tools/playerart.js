@@ -23,6 +23,7 @@ const types = { html: "text/html", js: "text/javascript", css: "text/css", woff2
       skills: [["Strength", "melee"], ["Range", "range"], ["Magic", "magic"], ["Woodcutting", "wood"], ["Mining", "mine"], ["Crafting", "craft"], ["Fishing", "fish"]].map(([n, k]) => [k, n, thin(artOf(n))]),
       dungeons: Object.keys(DUNGEONS).filter(open_).map(k => [k, DUNGEONS[k].name, thin(JOBS.draw(k))]),
       stones: Object.fromEntries(Object.entries(SOUL.STONES).map(([k, s]) => [k, [s.name, "#" + s.c[k === "nether" || k === "obsid" || k === "drake" || k === "cinder" || k === "infin" ? 2 : 0].toString(16).padStart(6, "0")]])),
+      titles: Object.fromEntries(Object.keys(TITLES.T).map(k => [k, [TITLES.name(k), TITLES.hue(k)]])),
     }, rude: RUDE.source };
   }, CELL);
   await b.close();

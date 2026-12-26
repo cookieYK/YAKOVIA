@@ -120,6 +120,7 @@ export class Growth {
     if (hidden(name)) return { name: "" };
     if (!got) return { name, card: null };
     const card = JSON.parse(got.card), now = row(card), t = today(), days = this.sql.exec("SELECT day, was, now FROM growth WHERE own = ? ORDER BY day", own).toArray(), places = {}, gained = {};
+    if (card.w && (typeof card.w.pn !== "string" || hidden(card.w.pn))) delete card.w.pn; // what they call their pet
     this.all();
     for (const by of [...Object.keys(BOARDS), "week"]) { const i = this.board(by).findIndex(p => p.own === own); if (i >= 0) places[by] = i + 1; }
     for (const [k, n] of [["day", 1], ["week", 7], ["month", 30], ["year", 365]]) {
