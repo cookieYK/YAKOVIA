@@ -4,8 +4,8 @@
 #ifdef __FAST_MATH__
 #error "dungeon.cpp needs exact numbers: build it with -fno-fast-math"
 #endif
-const Spec SPEC[KINDS] = {{5, .36f, 1.35f, .7f, .8f, 1.2f, 1, 0, false}, {13, .62f, .95f, 1.05, 2, 1.4f, .5f, 6, false}, {13, .36f, 1.3f, 1.5f, .8f, .9f, 1, 0, true}, {9, .36f, 1.6f, 1.5f, 1.2f, 1.2f, 1, 0, true}, {5, .38f, 2.5f, .95f, .2f, .3f, 1, 0, false}, {20, .66f, 0, 1.35f, 2.6f, 1, 0, 99, false}};
-static const double CD0[KINDS] = {.8, 2, .8, 1.2, .2, 2.6};
+const Spec SPEC[KINDS] = {{5, .36f, 1.35f, .7f, .8f, 1.2f, 1, 0, false}, {13, .62f, .95f, 1.05, 2, 1.4f, .5f, 6, false}, {13, .36f, 1.3f, 1.5f, .8f, .9f, 1, 0, true}, {9, .36f, 1.6f, 1.5f, 1.2f, 1.2f, 1, 0, true}, {5, .38f, 2.5f, .95f, .2f, .3f, 1, 0, false}, {20, .66f, 0, 1.35f, 2.6f, 1, 0, 99, false}, {190, .85f, .9f, 3.2f, 1.1f, 0, 0, 99, true}};
+static const double CD0[KINDS] = {.8, 2, .8, 1.2, .2, 2.6, 0};
 double Dice::operator()() { a += 0x6D2B79F5u; uint32_t t = (a ^ a >> 15) * (1 | a); t = (t + (t ^ t >> 7) * (61 | t)) ^ t; return (t ^ t >> 14) / 4294967296.; }
 static Dice rnd;
 static int rand_(int n) { return rnd.n(n); }
@@ -115,14 +115,14 @@ void Carver::carve(int kind) {
     if (far && (!solid || R() < .4)) { const Spot s = {(int8_t)x, (int8_t)z}; r.spots[r.spotN++] = s; }
   }
 }
-static int roll(int floor) {                                            // what grade of chest
-  const double l = 0 * .5 + floor * 1.6, w[4] = {40 / (1 + .3 * l), 34, 19 * (1 + .22 * l), 7 * (1 + .36 * l)}; double k = rand_(10000) / 10000. * (((w[0] + w[1]) + w[2]) + w[3]); for (int i = 0; i < 4; i++) if ((k -= w[i]) < 0) return i; return 0;
+static int roll(int floor, int tier) {                                            // what grade of chest
+  const double l = (tier - 1) * .5 + floor * 1.6, w[4] = {40 / (1 + .3 * l), 34, 19 * (1 + .22 * l), 7 * (1 + .36 * l)}; double k = rand_(10000) / 10000. * (((w[0] + w[1]) + w[2]) + w[3]); for (int i = 0; i < 4; i++) if ((k -= w[i]) < 0) return i; return 0;
 }
 static void shapeAll(Dungeon& d) {
   uint8_t bag[12]; int n = 0;
   for (int i = 0; i < d.n; i++) {
     Room& r = d.rooms[i]; const bool corner = r.stairs || r.type == START, tight = r.type == CHEST; int k = ARENA;
-    if (tight) { const int g = roll(r.floor); r.grade = r.secret && g < 1 ? 1 : g; }
+    if (tight) { const int g = roll(r.floor, d.tier); r.grade = r.secret && g < 1 ? 1 : g; }
     if (r.type != BOSS) for (;;) {
       if (!n) { memcpy(bag, BAG, 12); n = 12; for (int q = n; q-- > 1;) { const int j = rand_(q + 1); const uint8_t t = bag[q]; bag[q] = bag[j]; bag[j] = t; } }
       int q = 0; for (; q < n; q++) { const int s = bag[q]; if (corner ? s == CAVE || s == OCTAGON || s == RUIN || s == TWIN : tight ? s == CAVE || s == OCTAGON || s == CROSS || s == RUIN : true) break; }
@@ -150,9 +150,9 @@ static void big(Room& r) {
 }
 static const char* const SQUADS[4][4][2] = {{{"sss", 0}, {"sso", 0}, {"ss", "sss"}, {"so", "sss"}}, {{"ssb", 0}, {"bao", 0}, {"ssa", "bo"}, {"sb", "ssa"}}, {{"zza", 0}, {"zbo", 0}, {"za", "zs"}, {"zs", "oo"}}, {{"zzab", 0}, {"zzoa", 0}, {"zza", "zb"}, {"bo", "zza"}}};
 static int kindOf(char c) { return c == 's' ? JELLY : c == 'b' ? BIGJELLY : c == 'z' ? SHAMBLER : c == 'a' ? GOBLIN : c == 'o' ? BOMB : NEST; }
-static void people(Room& r, Dice& luck) {
+static void people(Room& r, Dice& luck, int tier) {
   for (const char* c = r.waves[0]; *c; c++) {
-    Born f; memset(&f, 0, sizeof f); f.kind = kindOf(*c); f.cd = .5 + luck() * CD0[f.kind] * 1.2; f.side = luck() < .5 ? -1 : 1; f.hp = SPEC[f.kind].hp; f.r = SPEC[f.kind].r; int x, z, tries = 0; bool again;
+    Born f; memset(&f, 0, sizeof f); f.kind = kindOf(*c); f.cd = .5 + luck() * CD0[f.kind] * 1.2; f.side = luck() < .5 ? -1 : 1; f.hp = floor(SPEC[f.kind].hp * (1 + .25 * (tier - 1)) + .5); f.r = SPEC[f.kind].r; int x, z, tries = 0; bool again;
     do { x = z = 1; const int i = luck.n(r.spotN); if (r.spotN) { x = r.spots[i].x; z = r.spots[i].z; } again = false; if (tries++ < 60) {
       if (tries < 30) for (int j = 0; j < r.foeN; j++) if (hypot((double)r.foes[j].x - x, (double)r.foes[j].z - z) < 2) again = true;
       if (inStairs(r, x, z)) again = true; for (int j = 0; j < r.crateN; j++) if (r.crates[j].x == x && r.crates[j].z == z) again = true; for (int j = 0; j < r.foeN; j++) if (r.foes[j].x == x && r.foes[j].z == z) again = true; } } while (again);
@@ -166,7 +166,8 @@ static void fill(Dungeon& d, int i, Dice& luck) {
   if (r.champ) { r.waves[0][0] = "zbo"[luck.n(2)]; strcpy(r.waves[0] + 1, luck.n(2) ? "sa" : "ss"); }
   else if (r.nest) { static const char* const N[3] = {"sz", "sa", "sso"}; r.waves[0][0] = 'n'; strcpy(r.waves[0] + 1, N[luck.n(3)]); }
   else { const char* const* q = SQUADS[r.type - SLIME][luck.n(4)]; strcpy(r.waves[0], q[0]); if (q[1]) { strcpy(r.waves[1], q[1]); r.waveN = 2; } }
-  r.planned = strlen(r.waves[0]) + strlen(r.waves[1]); people(r, luck);
+  { const int more = (d.tier - 1) / 2; for (int k = 0; k < (more < 3 ? more : 3); k++) { char* w = r.waves[k % r.waveN]; const int e = strlen(w); w[e] = "zao"[k % 3]; w[e + 1] = 0; } }   // harder runs have more in each room
+  r.planned = strlen(r.waves[0]) + strlen(r.waves[1]); people(r, luck, d.tier);
   if (r.champ) { Born& f = r.foes[0]; f.champ = true; f.name = luck.n(4); f.hp = floor(f.hp * 2.6 + .5); f.r *= 1.2f; }
 }
 static void furnish(Dungeon& d, int i) {
@@ -176,7 +177,7 @@ static void furnish(Dungeon& d, int i) {
   for (int t = 0; r.crateN < n && t < 200; t++) { int x = 0, z = 0; const int k = luck.n(r.spotN); if (r.spotN) { x = r.spots[k].x; z = r.spots[k].z; } bool bad = inStairs(r, x, z) || (iabs(x) < 2 && iabs(z) < 2) || !x || !z; for (int j = 0; j < r.crateN; j++) if (r.crates[j].x == x && r.crates[j].z == z) bad = true; if (bad) continue; const Crate c = {(float)x, (float)z, 2, 0, true}; r.crates[r.crateN++] = c; }
   fill(d, i, luck);
 }
-void planDungeon(Dungeon& d, uint32_t seed) { memset(&d, 0, sizeof d); d.seed = seed; rnd = Dice(seed); generate(d); hide(d); shapeAll(d); for (int i = 0; i < d.n; i++) furnish(d, i); }
+void planDungeon(Dungeon& d, uint32_t seed, int tier) { memset(&d, 0, sizeof d); d.seed = seed; d.tier = tier; rnd = Dice(seed); generate(d); hide(d); shapeAll(d); for (int i = 0; i < d.n; i++) furnish(d, i); }
 void openHidden(Dungeon& d, int i) {
   Room& r = d.rooms[i]; const int w = r.hideD; if (w < 0 || r.doors[w] >= 0) return; r.doors[w] = r.hideRoom; d.rooms[(int)r.hideRoom].found = true; const int dx = DIRS[w][0], dz = DIRS[w][1]; for (int k = r.mouth[w] + 1; k <= SIDE; k++) for (int s = -1; s < 2; s++) r.cells[cellI(AT(k, s))] = PASSAGE;
 }

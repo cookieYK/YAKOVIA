@@ -4,6 +4,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/stat.h>
 #include "../../core/core.h"
 #include "flat_shbin.h"
 
@@ -78,7 +79,25 @@ static void scene(C3D_RenderTarget* to, const Frame& f, const Buf* rooms, const 
 	draw(f.top);
 }
 
+// your save, on the SD card. The new one is written beside the old one first, so losing power never costs both
+#define SAVE "sdmc:/3ds/yakovia-save.bin"
+#define FRESH "sdmc:/3ds/yakovia-save.new"
+static int readAll(const char* path, void* to, int most) { FILE* f = fopen(path, "rb"); if (!f) return 0; const int n = fread(to, 1, most, f); fclose(f); return n; }
+static int load(void* to, int most) { int n = readAll(SAVE, to, most); if (!coreSaveOk(to, n)) n = readAll(FRESH, to, most); return n; }
+static void keep(bool leaving) {
+	int n;
+	const void* p = coreSave(&n, leaving);
+	if (!p) return;
+	FILE* f = fopen(FRESH, "wb");
+	if (!f) return;
+	const bool ok = fwrite(p, 1, n, f) == (size_t)n;
+	if (fclose(f) || !ok) return;
+	remove(SAVE);
+	rename(FRESH, SAVE);
+}
+
 int main() {
+	mkdir("sdmc:/3ds", 0777);
 	osSetSpeedupEnable(true);                                 // full speed on a New 3DS, nothing on the others
 	gfxInitDefault();
 	gfxSet3D(true);                                           // the slider on the side; a 2DS just shows the left picture
@@ -125,7 +144,8 @@ int main() {
 	Mtx_OrthoTilt(&flatTop, 0.0f, 400.0f, 240.0f, 0.0f, 0.0f, 1.0f, true);
 	Mtx_OrthoTilt(&flatBot, 0.0f, 320.0f, 240.0f, 0.0f, 0.0f, 1.0f, true);
 
-	coreInit((u32)osGetTime(), screens, rooms);
+	static u8 saved[8192];
+	coreInit((u32)osGetTime(), screens, rooms, saved, load(saved, sizeof saved));
 
 	Perf perf = {60, 0, 0};
 	u64 last = svcGetSystemTick();
@@ -145,8 +165,11 @@ int main() {
 		in.mx = c.dx / 150.0f;
 		in.my = c.dy / 150.0f;
 		in.turn = (held & KEY_DRIGHT ? 1.0f : 0.0f) - (held & KEY_DLEFT ? 1.0f : 0.0f);
-		in.attack = down & (KEY_Y | KEY_X | KEY_R);
-		in.attackHeld = held & (KEY_Y | KEY_X | KEY_R);
+		in.attack = down & (KEY_Y | KEY_R);
+		in.attackHeld = held & (KEY_Y | KEY_R);
+		in.spell = down & KEY_X;
+		in.drink = down & KEY_DUP;
+		in.swap = down & KEY_DDOWN;
 		in.roll = down & KEY_B;
 		in.jump = down & KEY_A;
 		in.lock = down & KEY_L;
@@ -156,6 +179,7 @@ int main() {
 		n ^= 1;
 		coreTick(dt, in);
 		coreDraw(f, perf);
+		keep(false);
 		for (int i = 0; i < ROOM_SLOTS; i++) if (rooms[i].fresh) { send(rooms[i]); rooms[i].fresh = false; }
 		send(f.solid); send(f.clear); send(f.top); send(f.bot);
 		perf.cpuMs += ((float)((svcGetSystemTick() - now) * 1000.0 / SYSCLOCK_ARM11) - perf.cpuMs) * 0.1f;
@@ -184,6 +208,7 @@ int main() {
 		C3D_FrameEnd(0);
 		perf.gpuMs += (C3D_GetDrawingTime() - perf.gpuMs) * 0.1f;
 	}
+	keep(true);
 	shaderProgramFree(&program);
 	DVLB_Free(code);
 	C3D_Fini();

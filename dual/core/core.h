@@ -11,6 +11,7 @@ struct Input {
   float turn;                                                 // camera, -1 to 1
   bool attack, roll, jump, lock;                              // true on the frame it goes down
   bool attackHeld;
+  bool spell, drink, swap;                                    // the weapon's spell, the first potion on the quick bar, the next weapon you carry
   bool tap; int tx, ty;                                       // new touch on the lower screen, in its pixels
 };
 struct Perf { float fps, cpuMs, gpuMs; };                     // measured by the device, shown on the lower screen
@@ -23,9 +24,12 @@ struct Frame {                                                // where to draw t
   Camera cam;
 };
 
-enum { ROOM_SLOTS = 6, ROOM_VERTS = 26000, SOLID_VERTS = 42000, CLEAR_VERTS = 12000, TOP_VERTS = 9000, BOT_VERTS = 18000 };
+enum { ROOM_SLOTS = 6, ROOM_VERTS = 26000, SOLID_VERTS = 42000, CLEAR_VERTS = 12000, TOP_VERTS = 14000, BOT_VERTS = 36000 };
 
 // Rooms are built ahead of you, a little each frame, into these six buffers. One is never rewritten within two frames of being drawn
-void coreInit(uint32_t seed, Screens s, Buf rooms[ROOM_SLOTS]);
+bool coreSaveOk(const void* save, int saveN);
+// save, saveN: what coreSave gave last time, or 0
+void coreInit(uint32_t seed, Screens s, Buf rooms[ROOM_SLOTS], const void* save = 0, int saveN = 0);
 void coreTick(float dt, const Input& in);
 void coreDraw(Frame& f, const Perf& p);
+const void* coreSave(int* n, bool leaving = false);           // ask every frame: something to write to storage now, or 0. leaving: whatever is not written yet

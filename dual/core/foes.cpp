@@ -7,11 +7,11 @@ int alive() { int n = 0; for (int i = 0; i < MAXFOES; i++) if (foes[i].on && foe
 void foesClear() { memset(foes, 0, sizeof foes); trailIn = -1; }
 const char* champName(const Foe& f) { static const char* const N[4] = {"Gloop", "Old Grub", "Mudjaw", "Snaggle"}; return N[f.name & 3]; }
 Foe* foeAdd(int kind, float x, float z, float born) {
-  for (int i = 0; i < MAXFOES; i++) if (!foes[i].on) { Foe& f = foes[i]; memset(&f, 0, sizeof f); f.on = true; f.kind = kind; f.hp = f.max = SPEC[kind].hp; f.r = SPEC[kind].r; f.x = f.x0 = x; f.z = f.z0 = z; f.born = f.bornIn = born; f.cd = .7f + chance() * 1.3f; f.side = chance() < .5f ? -1 : 1; f.t = chance(0, 3); f.ry = chance(0, 6.3f); return &f; }
+  for (int i = 0; i < MAXFOES; i++) if (!foes[i].on) { Foe& f = foes[i]; memset(&f, 0, sizeof f); f.on = true; f.kind = kind; f.hp = f.max = floorf(SPEC[kind].hp * tierHp(D.tier, kind == FELLA) + .5f); f.r = SPEC[kind].r; f.x = f.x0 = x; f.z = f.z0 = z; f.born = f.bornIn = born; f.cd = .7f + chance() * 1.3f; f.side = chance() < .5f ? -1 : 1; f.t = chance(0, 3); f.ry = chance(0, 6.3f); return &f; }
   return 0;
 }
 void foesEnter() {
-  foesClear(); const Room& r = here(); RoomState& s = st[cur]; if (s.done) return; s.last = 0; s.waveT = -1; s.kids = 0;
+  foesClear(); bossClear(); const Room& r = here(); RoomState& s = st[cur]; if (s.done) return; if (r.type == BOSS) { Foe* f = foeAdd(FELLA, 0, 0, 0); if (f) { f->cd = 1.1f; f->ry = atan2f(P.x, P.z); } } s.last = 0; s.waveT = -1; s.kids = 0;
   for (int i = 0; i < r.foeN; i++) { const Born& b = r.foes[i]; Foe* f = foeAdd(b.kind, b.x, b.z, 0); if (!f) break; f->champ = b.champ; f->name = b.name; f->hp = f->max = b.hp; f->r = b.r; f->cd = b.cd; f->side = b.side; f->t = b.t; f->ry = b.ry; if (!fits(f->x, f->z, f->r, false)) tuck(f->x, f->z, f->r); f->x0 = f->x; f->z0 = f->z; s.last++; }
 }
 static int kindOf(char c) { return c == 's' ? JELLY : c == 'b' ? BIGJELLY : c == 'z' ? SHAMBLER : c == 'a' ? GOBLIN : c == 'o' ? BOMB : NEST; }
@@ -40,17 +40,22 @@ static void begin(Foe& f, int act) {
   const int me = &f - foes; const float reach = 3.2f, dx = P.x - f.x, dz = P.z - f.z, d = len2(dx, dz); unmark(me); f.act = act; f.at = 0; f.n = 0; f.again = false; f.face = atan2f(dx, dz); f.vx = f.vz = 0; f.ax = P.x; f.az = P.z; f.y = 0; if (act == POUNCE) { const float l = fminf(reach, d); f.ax = f.x + sinf(f.face) * l; f.az = f.z + cosf(f.face) * l; }
 }
 static void burst(Foe& f, uint32_t c, int n) { for (int i = 0; i < n; i++) bit(f.x, .35f, f.z, 3, c, .15f, 3.4f); }
-static uint32_t hue(const Foe& f) { static const uint32_t C[KINDS] = {0x6fdc6a, 0x4f9dff, 0x8fb87a, 0x8fb87a, 0xff8a4a, 0x6fdc6a}; return C[f.kind]; }
+static uint32_t hue(const Foe& f) { static const uint32_t C[KINDS] = {0x6fdc6a, 0x4f9dff, 0x8fb87a, 0x8fb87a, 0xff8a4a, 0x6fdc6a, 0x7fa86c}; return C[f.kind]; }
+static const uint8_t STYLE_[KINDS] = {MAGIC, MAGIC, MELEE, RANGE, MAGIC, MAGIC, MELEE};
 static void died(Foe& f, bool blew) {
   const int me = &f - foes; f.dead = .001f; f.act = NOTHING; unmark(me); kills++; if (!blew) burst(f, hue(f), 12); wave(f.x, f.z, 1, hue(f)); if (blew) { f.on = false; }
   if (f.kind == BIGJELLY) for (int k = -1; k < 2; k += 2) { float x = f.x + k * .55f, z = f.z + (chance() - .5f) * .6f; tuck(x, z, .36f); Foe* q = foeAdd(JELLY, x, z, .25f); if (q) q->cd = fmaxf(q->cd, .9f); }
-  if (f.champ) { for (int i = 0; i < 4; i++) drop(0, f.x, f.z); drop(1, f.x, f.z); char s[40]; snprintf(s, sizeof s, "%s is down", champName(f)); say(s); } else if (chance() < .2f) drop(0, f.x, f.z);
+  ::me.stat[2]++; saveSoon = true; if (f.kind == FELLA) { bossWon(); shake = .6f; for (int i = 0; i < MAXFOES; i++) if (&foes[i] != &f && foes[i].on && foes[i].hp > 0) { foes[i].hp = 0; foes[i].dead = .001f; foes[i].act = NOTHING; unmark(i); } return; }
+  const float odds = tierOdds(D.tier); int g; drop(STYLE_[f.kind] == MAGIC ? GEL : CLOTH, f.x, f.z); if (chance() < .05f) drop(POTION, f.x - .3f, f.z + .2f); if (chance() < .2f) drop(COIN, f.x + .3f, f.z);
+  if (chance() < (f.champ ? .45f : SPEC[f.kind].human ? .07f : .02f) * odds && (g = findGear())) drop(g, f.x - .35f, f.z); if (chance() < (f.champ ? .25f : .03f) * odds && (g = findWeapon(false))) drop(g, f.x + .35f, f.z);
+  if (f.champ) { for (int i = 0; i < 4; i++) drop(COIN, f.x + cosf(i * 1.6f) * .7f, f.z + sinf(i * 1.6f) * .7f); drop(HEART, f.x, f.z + .5f); char s[40]; snprintf(s, sizeof s, "%s is down", champName(f)); say(s); }
 }
-void strike(Foe& f, float dmg, float kx, float kz, bool big) {
-  if (f.hp <= 0) return; const Spec& s = SPEC[f.kind]; f.hp -= dmg; f.flash = .14f; f.kx += kx * 3 * s.mass; f.kz += kz * 3 * s.mass; combo++; stop_ = big ? .06f : .035f; if (big && shake < .2f) shake = .2f;
-  char t[12]; snprintf(t, sizeof t, "%d", (int)(dmg * 10 + .5f)); num(f.x + chance(-.2f, .2f), s.top + .25f, f.z, t, big ? 0xffc857 : 0xffffff, big ? 3 : 2); for (int i = 0; i < 6; i++) bit(f.x, .4f, f.z, 2.6f, 0xbffff6);
+void strike(Foe& f, float dmg, float kx, float kz, bool big, int style) {
+  if (f.hp <= 0) return; const Spec& s = SPEC[f.kind]; const int own = STYLE_[f.kind]; float e = 1; if (style >= 0) { if ((style + 1) % 3 == own) e = 1.5f; else if ((own + 1) % 3 == style) e = .7f; } dmg *= e; if (f.kind == FELLA && f.stun > 0) dmg *= 1.5f;   // melee beats range, range beats magic, magic beats melee
+  if (style >= 0) gainXp(style, fminf(dmg, f.hp) * (f.kind == FELLA ? 2.5f : 2.3f)); f.hp -= dmg; f.flash = .14f; f.kx += kx * 3 * s.mass; f.kz += kz * 3 * s.mass; combo++; stop_ = big ? .06f : .035f; if (big && shake < .2f) shake = .2f; const bool much = e > 1 || dmg >= 4.5f; sfx(S_HIT);
+  char t[12]; snprintf(t, sizeof t, "%d", (int)(dmg * 10 + .5f)); num(f.x + chance(-.2f, .2f), s.top + .25f, f.z, t, e < 1 ? 0xa79fc4 : much ? 0xffc857 : 0xffffff, much ? 3 : 2); for (int i = 0; i < 6; i++) bit(f.x, .4f, f.z, 2.6f, 0xbffff6);
   if (f.hp <= 0) { died(f, false); return; }
-  f.hurtFor += dmg; if (f.champ || s.poise >= 99 || f.act == FLINCH || (!s.poise && (f.grace > 0 || (f.act && f.at > .28f)))) return;   // too late to stop that one
+  if (f.kind == FELLA) return; f.hurtFor += dmg; if (f.champ || s.poise >= 99 || f.act == FLINCH || (!s.poise && (f.grace > 0 || (f.act && f.at > .28f)))) return;   // too late to stop that one
   if (s.poise) { if (f.hurtFor < s.poise || f.grace > 0) return; f.hurtFor = 0; } f.grace = s.poise ? 3 : 1.5f; begin(f, FLINCH);
 }
 // ---------- attacks ----------
@@ -61,11 +66,12 @@ static bool doing(Foe& f, float dt) {                         // true when it is
   switch (f.act) {
     case FLINCH: return t > .28f;
     case POUNCE: if (st_(f, 0, 0)) marker(me, f.ax, f.az, f.kind == BIGJELLY ? .95f : .6f, .97f); jump(f, .55f, .42f, .75f, dt); if (t > .8f && t < 1.02f && nearMe(f.x, f.z, f.r + .32f) && f.y < .6f && hover() < .45f) heroHurt(f.vx, f.vz); if (st_(f, 1, .97f)) for (int q = 0; q < 6; q++) bit(f.x, .08f, f.z, 2, hue(f), .1f, 1.4f); return t > 1.55f;
-    case LOB: if (st_(f, 0, .6f)) { lobGoo(f.x, f.z, f.ax, f.az, .75f); if (f.champ) for (int k = -1; k < 2; k += 2) lobGoo(f.x, f.z, f.ax + c * 1.7f * k, f.az - s * 1.7f * k, .9f); } return t > 1.1f;
+    case LOB: if (st_(f, 0, .6f)) { lobGoo(f.x, f.z, f.ax, f.az, .75f); if (f.champ || D.tier > 4) for (int k = -1; k < 2; k += 2) lobGoo(f.x, f.z, f.ax + c * 1.7f * k, f.az - s * 1.7f * k, .9f); } return t > 1.1f;
     case SWIPE: { const float w = .6f; if (st_(f, 0, .05f)) wedge(me, f.x + s * .5f, f.z + c * .5f, f.face, 1.55f, .85f, w - .05f); if (t > w * .75f && t < w + .12f) walkFoe(f.x, f.z, s * 4.2f * dt, c * 4.2f * dt, f.r); if (st_(f, 1, w + .05f) && nearMe(f.x, f.z, 1.6f) && hover() < .55f && (fabsf(turnBy(atan2f(P.x - f.x, P.z - f.z) - f.face)) < 1 || nearMe(f.x, f.z, .5f))) heroHurt(s, c); return t > w + .75f; }
     case SHOT: if (t < .7f) f.face = atan2f(P.x - f.x, P.z - f.z); if (st_(f, 0, 1)) shootArrow(f.x + s * .3f, f.z + c * .3f, sinf(f.face) * 8.6f, cosf(f.face) * 8.6f); return t > 1.35f;
     case SWELL: if (st_(f, 0, 0)) marker(me, f.x, f.z, 1.75f, 1.05f); f.flash = sinf(t * t * 26) > .2f ? .06f : 0; if (st_(f, 1, 1.05f)) { shake = fmaxf(shake, .2f); wave(f.x, f.z, 1.75f, 0xff9a3c); burst(f, 0xff9a3c, 16); burst(f, 0xffe08a, 6); if (nearMe(f.x, f.z, 1.75f)) heroHurt(P.x - f.x, P.z - f.z); for (int i = 0; i < MAXFOES; i++) { Foe& o = foes[i]; if (&o != &f && o.on && o.hp > 0 && len2(o.x - f.x, o.z - f.z) < 1.75f + o.r) strike(o, 6, 0, 0, false); } f.hp = 0; died(f, true); } return false;
     case BIRTH: if (st_(f, 0, .9f)) { st[cur].kids++; const float a = chance(0, 6.3f); float x = f.x + cosf(a) * 1.3f, z = f.z + sinf(a) * 1.3f; tuck(x, z, .36f); Foe* q = foeAdd(JELLY, x, z, .7f); if (q) q->cd = fmaxf(q->cd, .9f); burst(f, hue(f), 5); } return t > 1.2f;
+    default: break;
     case CALL: if (st_(f, 0, .1f)) { char n[48]; snprintf(n, sizeof n, "%s calls for help", champName(f)); say(n); shake = fmaxf(shake, .2f); } if (st_(f, 1, .8f)) for (int k = -1; k < 2; k += 2) { float x = f.x + c * 1.6f * k, z = f.z - s * 1.6f * k; tuck(x, z, .36f); Foe* q = foeAdd(JELLY, x, z, .7f); if (q) q->cd = fmaxf(q->cd, .9f); } return t > 1.1f;
   }
   return true;
@@ -77,12 +83,14 @@ static void orbit(Foe& f, float ux, float uz, float d, float far, float m, float
   const float v = SPEC[f.kind].sp * dt * m, w = far - d, x = f.x, z = f.z, tx = -uz * f.side - ux * k01(w) * 1.2f + ux * k01(-w) * 1.2f, tz = ux * f.side - uz * k01(w) * 1.2f + uz * k01(-w) * 1.2f; walkFoe(f.x, f.z, tx * v, tz * v, f.r); if (len2(f.x - x, f.z - z) < v * .25f && (f.turnT += dt) > .25f) { f.turnT = 0; f.side *= -1; }
 }
 static void foeTick(Foe& f, float dt) {
+  if (f.kind == FELLA) { bossTick(f, dt); return; } dt *= tierSpeed(D.tier);
+  if (f.dead <= 0 && f.frozen > 0) { f.frozen -= dt; f.chill -= dt; f.flash -= dt; return; } if (f.chill > 0) { f.chill -= dt; if (chance() < dt * 8) bit(f.x, .5f, f.z, .5f, 0xbff0ff, .07f, .8f); dt *= .5f; }
   { const float sp = len2(f.x - f.x0, f.z - f.z0) / fmaxf(.001f, dt); f.sp += (fminf(9, sp) - f.sp) * fminf(1, dt * 9); f.x0 = f.x; f.z0 = f.z; } f.t += dt; f.flash -= dt; f.grace -= dt; f.hurtFor = fmaxf(0, f.hurtFor - dt * 2);
   if (f.dead > 0) { f.dead += dt; if (f.dead > .42f) f.on = false; return; } if (f.born > 0) { f.born -= dt; return; }
   const Spec& s = SPEC[f.kind]; walkFoe(f.x, f.z, f.kx * dt, f.kz * dt, f.r); { const float k = expf(-dt * 9); f.kx *= k; f.kz *= k; }
   if (s.sp > 0) for (int j = 0; j < MAXFOES; j++) { const Foe& o = foes[j]; if (&o == &f || !o.on || o.hp <= 0) continue; const float dx = f.x - o.x, dz = f.z - o.z, d = len2(dx, dz), w = (f.r + o.r) * .95f; if (d < w && d > .001f) walkFoe(f.x, f.z, dx / d * (w - d) * dt * 7, dz / d * (w - d) * dt * 7, f.r); }
   const float dx = P.x - f.x, dz = P.z - f.z, d = len2(dx, dz) + 1e-5f, ux = dx / d, uz = dz / d; const bool clear = sees(f.x, f.z, P.x, P.z), awake = st[cur].live && P.down <= 0;
-  if (!f.act && awake) { f.cd -= dt; if (f.cd < 0 && (clear || f.kind == NEST)) { int k = 0; if (f.champ && !f.called && f.hp < f.max * .5f) { f.called = true; k = CALL; } else k = think(f, d); if (k && k != BIRTH && !f.champ) { int busy = 0; for (int j = 0; j < MAXFOES; j++) if (foes[j].on && foes[j].act > FLINCH && foes[j].act != BIRTH) busy++; if (busy >= 2) { k = 0; f.cd = .25f + chance() * .4f; } } if (k) begin(f, k); } }
+  if (!f.act && awake) { f.cd -= dt; if (f.cd < 0 && (clear || f.kind == NEST)) { int k = 0; if (f.champ && !f.called && f.hp < f.max * .5f) { f.called = true; k = CALL; } else k = think(f, d); if (k && k != BIRTH && !f.champ) { int busy = 0; for (int j = 0; j < MAXFOES; j++) if (foes[j].on && foes[j].act > FLINCH && foes[j].act != BIRTH) busy++; if (busy >= 2 + D.tier / 4) { k = 0; f.cd = .25f + chance() * .4f; } } if (k) begin(f, k); } }
   if (f.act) {
     f.at += dt; const int k = f.act; if (doing(f, dt) && f.on && f.act == k) { const bool more = f.champ && !f.again && k != FLINCH && k != CALL && k != BIRTH && chance() < .55f; f.act = NOTHING; f.y = 0; f.cd = k == FLINCH ? fminf(f.cd, .35f) : s.cd0 + chance() * s.cd1; if (more && d < 6) { begin(f, k); f.again = true; } }
     if (f.on && f.act) f.ry = f.act == BIRTH ? f.ry : f.face; return;
@@ -138,8 +146,9 @@ static void drawNest(Buf& b, Buf& c, const Foe& f, const M& root, float fade, fl
 }
 void drawFoes(Buf& b, Buf& c) {
   const Col black = {0, 0, 0}; for (int i = 0; i < MAXFOES; i++) {
-    const Foe& f = foes[i]; if (!f.on) continue; const float k = f.born > 0 ? smooth(1 - f.born / f.bornIn) : 1, die = f.dead > 0 ? smooth(f.dead / .42f) : 0, big = f.champ ? 1.3f : 1; if (!die) disc(c, f.x, .035f, f.z, (f.r + .19f) * k / (1 + f.y * .5f), black, .45f, 0);
+    const Foe& f = foes[i]; if (!f.on) continue; if (f.kind == FELLA) { drawFella(b, c, f, 2); continue; } const float k = f.born > 0 ? smooth(1 - f.born / f.bornIn) : 1, die = f.dead > 0 ? smooth(f.dead / .42f) : 0, big = f.champ ? 1.3f : 1; if (!die) disc(c, f.x, .035f, f.z, (f.r + .19f) * k / (1 + f.y * .5f), black, .45f, 0);
     const M root = mAt(f.x, f.y - (f.born > 0 && SPEC[f.kind].human ? .9f * (1 - k) : 0), f.z) * rotY(f.ry + (f.born > 0 ? f.born * 6 : 0)) * mScale(big, big, big); if (f.kind == NEST) drawNest(b, c, f, root, k, die); else if (SPEC[f.kind].human) drawPerson(b, c, f, root, k, die); else drawJelly(b, c, f, root, k, die);
+    if (f.frozen > 0 && !die) { const Paint ice = {0, black, .6f, .5f}; box(c, mAt(f.x, 0, f.z) * rotY(f.t), v3(f.r * 2.3f, SPEC[f.kind].top * .8f, f.r * 2.3f), v3(0, SPEC[f.kind].top * .4f, 0), hex(0x8fe8ff), ice); }
     if (f.act == SHOT && f.at < 1) { const float s = sinf(f.face), q = cosf(f.face), w = .045f + (f.at > .7f ? .025f : 0); float l = .6f; while (l < 9 && openAir(f.x + s * l, f.z + q * l)) l += .3f; const float a = f.at > .7f ? .8f : .3f + .2f * sinf(f.at * 20); quad(c, v3(f.x - q * w, .07f, f.z + s * w), v3(f.x + q * w, .07f, f.z - s * w), v3(f.x + s * l + q * w, .07f, f.z + q * l - s * w), v3(f.x + s * l - q * w, .07f, f.z + q * l + s * w), hex(0xff5d7a), k01(a)); quad(c, v3(f.x + s * l - q * w, .07f, f.z + q * l + s * w), v3(f.x + s * l + q * w, .07f, f.z + q * l - s * w), v3(f.x + q * w, .07f, f.z - s * w), v3(f.x - q * w, .07f, f.z + s * w), hex(0xff5d7a), k01(a)); }
   }
 }

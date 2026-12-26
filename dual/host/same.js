@@ -10,15 +10,15 @@ const { chromium } = require("playwright"), { execFileSync } = require("child_pr
   const b = await chromium.launch(), page = await b.newPage(), at = "http://127.0.0.1:" + web.address().port;
   await page.route("**", r => r.request().url().startsWith(at) ? r.continue() : r.abort());   // nothing here needs the internet
   await page.goto(at + "/"); await page.waitForFunction(() => typeof buildFloor === "function" && typeof world !== "undefined" && !!world);
-  const web_ = []; for (const seed of seeds) web_.push(await page.evaluate(seed => {
-    theme = DUNGEONS.ruins; dest = "ruins"; run = { seed, n: 1 }; tierOn = 1; lobby = null; const T = MOBS, l = rooms = plan(); cur = l[0]; lair = new THREE.Group(); const edges = l.map(r => r.edges.map(e => e.join()).join(";") + (r.edges.length ? ";" : ""));
+  const web_ = []; for (const [i, seed] of seeds.entries()) web_.push(await page.evaluate(([seed, tier]) => {   // each one at the next difficulty, 1 to 9
+    theme = DUNGEONS.ruins; dest = "ruins"; run = { seed, n: 1 }; tierOn = tier; lobby = null; const T = MOBS, l = rooms = plan(); cur = l[0]; lair = new THREE.Group(); const edges = l.map(r => r.edges.map(e => e.join()).join(";") + (r.edges.length ? ";" : ""));
     const kinds = ["jelly", "bigjelly", "shambler", "goblin", "bomb", "nest"], real = ren.compile; ren.compile = () => {}; const doors = l.map(r => r.doors.map(n => n ? n.i : -1)); const seen = [];
     // what stands in a room before the parts this version does not have yet are added
     const lay = ROOMS_.lay; ROOMS_.lay = (r, add) => { seen[r.i] = r.big.map(q => q[0].toFixed(1) + "," + q[1].toFixed(1) + ";").join("") + "|" + r.crates.map(c => c.x + "," + c.z + ";").join("") + "|" + ((r.waves || [])[0] || "") + "/" + ((r.waves || [])[1] || "") + "|" + r.foes.filter(f => f.kind).map(f => [kinds.indexOf(f.kind), +!!f.champ, f.m.position.x, f.m.position.z, f.hp, f.cd.toFixed(3), f.m.rotation.y.toFixed(3), f.t.toFixed(3), f.side].join() + ";").join(""); return lay(r, add); };
     try { for (const f of new Set(l.map(r => r.floor))) buildFloor(f); } finally { ROOMS_.lay = lay; ren.compile = real; }
     const out = seed + l.map((r, i) => "|" + [r.type, r.x, r.y, r.floor, r.deep, r.type === "chest" ? r.grade : 0, "" + +!!r.secret + (r.hide ? r.hide.d : -1)].join() + "|" + doors[i].join() + "," + (r.stairs ? [r.stairs.to, r.stairs.dir, r.stairs.s, r.stairs.room.i].join() : "") + "|" + [...r.cells].join("") + "|" + r.mouth.join() + "|" + edges[i] + "|" + seen[i]).join("");
     run = null; return out;
-  }, seed));
+  }, [seed, 1 + i % 9]));
   await b.close(); web.close();
   const ours = execFileSync(bin, seeds.map(String), { maxBuffer: 1e9 }).toString().trim().split("\n"); let bad = 0, rooms = 0;
   // the last digit of a printed number may round the other way
