@@ -10,8 +10,10 @@
 //   POST /friends {own, name, at, act, to} says where that character is and gives back their friends and requests (see Names)
 //   POST /card   {own, card} keeps the page others see when they look this character up; {find} gives back the page of the character with that name
 //   POST /count  adds to the counts on the private stats page, which is at /stats (see stats.js)
+//   GET  /players  the public player pages: look anyone up, rankings, and how players have grown (see players.js)
 import { DurableObject } from "cloudflare:workers";
 import { stats } from "./stats.js";
+import { players, Growth } from "./players.js";
 export { Stats } from "./stats.js";
 
 const PROTOCOL = 1, MAX_PLAYERS = 10, MAX_BYTES = 2000, MAX_PER_SECOND = 40, WORLDS = 20, EMPTY_FOR = 10 * 60 * 1000, SILENT_FOR = 20 * 1000;
@@ -72,6 +74,7 @@ export default {
       return ok === null ? reply({ error: "slow down" }, 429) : ok ? reply({ ok }) : reply({ error: "bad request" }, 400);
     }
     if (path === "/stats" || path.startsWith("/stats/")) return stats(request, env, path);
+    if (path === "/players" || path.startsWith("/players/")) return players(request, env, path);
     const room = path.match(/^\/room\/([A-Z]{5})$/), copy = path.match(/^\/world\/([1-9]\d?)$/);
     if (copy && +copy[1] > WORLDS) return reply({ error: "not found" }, 404);
     if (!room && !copy && path !== "/host" && path !== "/world") return reply({ error: "not found" }, 404);
@@ -109,6 +112,7 @@ export class Names extends DurableObject {
     this.sql.exec("CREATE INDEX IF NOT EXISTS friends_b ON friends (b)");
     // cards: what anyone sees when they look a character up. Levels, dungeons, what they wear. Never where they are
     this.sql.exec("CREATE TABLE IF NOT EXISTS cards (own TEXT PRIMARY KEY, card TEXT NOT NULL)");
+    this.growth = new Growth(this.sql, own => this.nameOf(own));
     this.places = new Map(); // where everyone is right now. Only ever kept in memory
     this.looked = new Map();
     this.asked = new Map();
@@ -139,6 +143,7 @@ export class Names extends DurableObject {
       this.sql.exec("DELETE FROM friends WHERE a = ? OR b = ?", own, own);
       this.sql.exec("DELETE FROM shown WHERE own = ?", own);
       this.sql.exec("DELETE FROM cards WHERE own = ?", own);
+      this.growth.forget(own);
       this.places.delete(own);
     }
     if (key) this.sql.exec("INSERT INTO names (key, own) VALUES (?, ?)", key, own);
@@ -162,9 +167,11 @@ export class Names extends DurableObject {
     if (!this.allow(this.kept, from, CARDS_PER_MINUTE)) return null;
     const mine = this.sql.exec("SELECT key FROM names WHERE own = ?", own).toArray()[0];
     if (!mine) return { need: "name" };
-    const text = JSON.stringify(card), neat = tidy(name);
+    let text = JSON.stringify(card);
+    const neat = tidy(name);
     if (text.length > CARD_BYTES) return { ok: false };
     if (neat && nameKey(neat) === mine.key && this.nameOf(own) !== neat) this.sql.exec("INSERT INTO shown (own, name) VALUES (?1, ?2) ON CONFLICT (own) DO UPDATE SET name = ?2", own, neat);
+    text = this.growth.record(own, card, text);
     this.sql.exec("INSERT INTO cards (own, card) VALUES (?1, ?2) ON CONFLICT (own) DO UPDATE SET card = ?2 WHERE card <> ?2", own, text);
     return { ok: true };
   }
@@ -176,6 +183,17 @@ export class Names extends DurableObject {
     if (!own) return { name: "" };
     const row = this.sql.exec("SELECT card FROM cards WHERE own = ?", own).toArray()[0];
     return { name: this.nameOf(own), card: row ? JSON.parse(row.card) : null };
+  }
+
+  // the public pages
+  page(name, from) {
+    if (!this.allow(this.found, from, FINDS_PER_MINUTE)) return null;
+    const key = nameKey(name), own = key && key !== NOBODY ? this.holder(key) : null;
+    return own ? this.growth.page(own) : { name: "" };
+  }
+
+  top(by, page, from) {
+    return this.allow(this.found, from, FINDS_PER_MINUTE) ? this.growth.top(by, page) : null;
   }
 
   nameOf(own) {

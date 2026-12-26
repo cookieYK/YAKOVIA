@@ -3130,6 +3130,7 @@ const NOTES=[
   "Hearts no longer trail behind you at full health. They wait where they fell until you need them",
   "The game remembers where you left off. Press Play and you stand where you last were: either town, the wilds, your homestead, even inside your house. If you left in the middle of a dungeon, you are at its door. Each character has their own place.",
   "Shadows now reach as far as your draw distance setting, all around you, instead of only a patch close by. They no longer shimmer at the edges when you walk.",
+  "Your page on the web: look up any named character, their levels, dungeons and gear, and see who ranks highest, at yakovia-rooms.yakovia.workers.dev/players.",
   "The sign when you enter a town or the wilds, the countdown before a dungeon, boss names and the victory banner are now built from the same purple brick and gold as the menus."],
  ["0.4.13",
   "Every menu now belongs to the same world: purple brick walls, gold banners and chunky stone buttons. The dungeon door, end of a run, map, bank, shops, your book, character screens and all the small ones.",
@@ -3773,7 +3774,12 @@ let above=0; // how far the picture reaches past the top of the stage
 // Everything measures against the stage, so the lens only opens upward while it draws
 function paint(lens){if(!above){ren.render(scene,lens);return}const st=$("stage"),W=st.clientWidth,H=st.clientHeight,v=lens.view&&lens.view.enabled?{...lens.view}:null;
  lens.setViewOffset(W,H,v?v.offsetX:0,(v?v.offsetY:0)-above,W,H+above);ren.render(scene,lens);if(v)lens.setViewOffset(v.fullWidth,v.fullHeight,v.offsetX,v.offsetY,v.width,v.height);else lens.clearViewOffset()}
-function init(){scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,90);
+// Opened with #hero, the game is only a window with one character in it: the player pages on the web show people with it. It draws whoever it is told to and does nothing else
+function heroWindow(){const st=document.createElement("style"),box=document.createElement("div");st.textContent="html,body{margin:0;height:100%;overflow:hidden;background:none!important}#hbox{position:fixed;inset:0;touch-action:pan-y;cursor:grab}#hbox canvas{display:block}";document.body.replaceChildren(st,box);box.id="hbox";let t=performance.now();
+ const fit=()=>{if(!pv)return;const W=innerWidth,H=innerHeight,k=W/H;pv.r.setSize(W,H);pv.c.aspect=k;const x=pv.c.position.x;pv.c.position.set(x,1.05,3.45*Math.max(1,.72/k));pv.c.lookAt(x,.64,0);pv.c.updateProjectionMatrix()};
+ addEventListener("message",e=>{if(e.source!==parent||!e.data||!e.data.hero)return;const o=cleanWho(e.data.hero),k=o.pet;pvTurn=0;preview(box,o.opts);pv.sc.background=SOCIAL.backdrop();if(k&&PETS[k]){const m=PETS[k].make();m.position.set(.62,0,.22);m.rotation.y=-.2;m.scale.multiplyScalar(.82);pv.m.add(m)}pv.c.position.x=k?.16:0;fit()});addEventListener("resize",fit);
+ (function go(){requestAnimationFrame(go);const n=performance.now(),dt=Math.min(.05,(n-t)/1000);t=n;clock+=dt;if(pv&&pv.m){animate(pv.m,dt,false,false,"walk");pv.m.rotation.y=pvTurn+Math.sin(clock*.6)*.4;pv.r.render(pv.sc,pv.c)}})();parent.postMessage("hero","*")}
+function init(){if(location.hash==="#hero"&&parent!==window){heroWindow();return}scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,.1,90);
  ren=LOOK.finish(new THREE.WebGLRenderer({antialias:true}));ren.localClippingEnabled=true;ren.setClearColor(0x071218);ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.setPixelRatio(Math.min(devicePixelRatio,3));$("stage").prepend(ren.domElement);
  hemi=new THREE.HemisphereLight(0x9fd8ff,0x2a1e34,.72);scene.add(hemi);const sun=moon=new THREE.DirectionalLight(0xbfdcff,.62);sun.position.set(-4,11,5);SHADE.begin(scene,sun);
  const lamp=new THREE.PointLight(0xffc998,.8,8,1.6);scene.add(lamp);INFUSE.lamp(lamp);

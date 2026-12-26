@@ -8,6 +8,7 @@ const SITE = "https://cookieyk.github.io/YAKOVIA/";
 fs.rmSync(dist, { recursive: true, force: true });
 for (const name of ["music", "lib"]) fs.cpSync(path.join(root, name), path.join(dist, name), { recursive: true });
 for (const name of ["web.js", "icon-180.png", "icon-512.png", "preview.jpg"]) fs.copyFileSync(path.join(__dirname, name), path.join(dist, name));
+fs.cpSync(path.join(__dirname, "players"), path.join(dist, "players"), { recursive: true }); // pictures for the player pages (server/src/players.js)
 fs.writeFileSync(path.join(dist, ".nojekyll"), "");
 
 const manifest = fs.readFileSync(path.join(root, "android", "AndroidManifest.xml"), "utf8");
@@ -50,7 +51,7 @@ const files = {};
 (function walk(dir) {
   for (const e of fs.readdirSync(path.join(dist, dir), { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
     const name = path.posix.join(dir, e.name);
-    if (e.isDirectory()) walk(name);
+    if (e.isDirectory()) { if (name !== "players") walk(name); }
     else if (!/^\.|LICENSE|preview/.test(e.name)) files[name] = crypto.createHash("sha256").update(fs.readFileSync(path.join(dist, name))).digest("hex").slice(0, 20);
   }
 })("");

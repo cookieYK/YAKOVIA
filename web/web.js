@@ -1,5 +1,6 @@
 // What the website adds to the game: full screen, updates, and fixes for how phone browsers behave.
 (() => {
+  if (location.hash === "#hero") { document.getElementById("wload")?.remove(); return; } // the player pages show one character in this window; nothing here is for them
   const VERSION = "__VERSION__", el = id => document.getElementById(id), root = document.documentElement;
   const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   const agent = navigator.userAgent, pad = /iPad/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1), apple = pad || /iPhone|iPod/.test(agent);
