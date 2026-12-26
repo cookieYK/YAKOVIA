@@ -3,11 +3,13 @@
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, ".."), OUT = process.argv[2] || path.join(ROOT, "lib", "worldmap.webp");
 const TYPES = { html: "text/html", js: "text/javascript", css: "text/css", woff2: "font/woff2", webp: "image/webp" };
-const SIDE = 360, DOTS = 6, TILE = 30; // the land is 360 steps wide; 6 dots to a step
+const SIDE = 400, DOTS = 6, TILE = 40; // the land is 400 steps wide; 6 dots to a step
 (async () => {
   const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), p = await b.newPage({ viewport: { width: 700, height: 700 } });
   p.on("pageerror", e => console.log("PAGEERROR", e.message));
   await p.route("**/*", r => { const u = new URL(r.request().url()); if (u.host !== "yakovia.invalid") return r.abort(); const f = path.join(ROOT, u.pathname.slice(1) || "index.html"); fs.existsSync(f) ? r.fulfill({ path: f, contentType: TYPES[f.split(".").pop()] || "audio/mpeg" }) : r.abort(); });
+  // taken in July, so there is no snow on it
+  await p.addInitScript(() => { const D = Date, off = new D(new D().getFullYear(), 6, 1) - D.now(); window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + off); } static now() { return D.now() + off; } }; });
   await p.goto("https://yakovia.invalid/"); await p.waitForTimeout(500);
   await p.evaluate(({ SIDE, DOTS, TILE }) => {
     enterAs(0); if (fallen) endDrop(); trip = null; openLobby("wild", [0, 4]); ren.setAnimationLoop(null);

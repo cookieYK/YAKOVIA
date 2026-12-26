@@ -2003,11 +2003,11 @@ function openLobby(place="hub",at){if(dying)upAgain();VISIT.arrive(place);const 
 // ---- the towns ----
 // The retreat is a castle town round a square; Gravemoor is a sunken village in the bones of a giant beast. Each has one dungeon, a portal to your homestead, a bank, a shop and a fire to sit at.
 // doors: buildings you can walk into. seats: x, z, facing, height. folk: where stand-ins wait, and which seat they are in
-const NORTH=-27.4,SOUTH=10.6,WIDE=18.6,CASTLE=-14,SHOP={x:-7,z:-5.4},VAULT={x:7,z:-5},GARDEN={x:-12.5,z:.1},BONEWEST=-16;
+const CASTLE=-28,YARD=CASTLE+14,NORTH=YARD-27.4,SOUTH=10.6,WIDE=27.6,SHOP={x:-12.5,z:-3.2},VAULT={x:12.5,z:-3.2},GARDEN={x:-21.6,z:-.2},FIRE={x:21.6,z:4.4},BONEWEST=-16; // YARD: the castle and all in it is drawn from here
 const TOWNS={
- hub:{board:[3.2,-4.75],stone:[-3.45,-8.7],name:"The retreat",about:"The slime dungeon",hint:"The slime dungeon is in the castle. Walk down the south road to the wilds",pot:[-5.7,.25],portal:{x:-14.8,z:-7.3},stop:{k:"ruins",x:0,z:-25,half:1.5,deep:4},
-  doors:[{k:"shop",x:-7,z:-4.15,stand:[-5.5,-3.3]},{k:"bank",x:7,z:-3.7,stand:[5.5,-2.9]}],folk:[[-1.9,3.4],[14.5,3.65,3],[-10.6,5.2],[3.3,.5],[2.5,-9.3],[2.6,-18.2]],
-  seats:[[12.1,5.95,Math.PI,.34],[12.9,5.95,Math.PI,.34],[14.5,3.65,-Math.PI/2,.34],[14.5,4.45,-Math.PI/2,.34],[10.5,3.65,Math.PI/2,.34],[10.5,4.45,Math.PI/2,.34],[-13.4,2.5,0,.4],[-11.6,2.5,0,.4]]},
+ hub:{board:[7.6,-9.1],stone:[12,-17.6],name:"The retreat",about:"The slime dungeon",hint:"The slime dungeon is in the castle. Walk down the south road to the wilds",pot:[-12.2,-17.7],portal:{x:-21.8,z:-16.3},stop:{k:"ruins",x:0,z:YARD-25,half:1.5,deep:4},
+  doors:[{k:"shop",x:SHOP.x,z:SHOP.z+1.25,stand:[SHOP.x+1.5,SHOP.z+2.1]},{k:"bank",x:VAULT.x,z:VAULT.z+1.3,stand:[VAULT.x-1.5,VAULT.z+2.1]}],folk:[[-2.3,3.6],[FIRE.x+2,FIRE.z-.35,3],[-19.6,5.6],[3.6,.3],[2.4,-11.4],[2.6,YARD-18.2]],
+  seats:[...[[-.4,1.95,Math.PI],[.4,1.95,Math.PI],[2,-.35,-Math.PI/2],[2,.45,-Math.PI/2],[-2,-.35,Math.PI/2],[-2,.45,Math.PI/2]].map(([x,z,r])=>[FIRE.x+x,FIRE.z+z,r,.34]),[GARDEN.x-.9,GARDEN.z+2.4,0,.4],[GARDEN.x+.9,GARDEN.z+2.4,0,.4]]},
  bone:{board:[-12.3,-2.9],stone:[13,-4],name:"Gravemoor",about:"The skeleton dungeon",hint:"The skeleton dungeon is in the giant skull. Walk down the west road to the wilds",pot:[-3.6,4.4],at:[-10.4,0],portal:{x:15.4,z:1.6},stop:{k:"crypt",x:12.5,z:-12,half:1.5,deep:4},
   doors:[{k:"shop",x:-8.8,z:-6.35,stand:[-7.3,-5.5]},{k:"bank",x:4.6,z:-7.9,stand:[3.1,-7.1]}],folk:[[8.4,-1.4],[9.4,6.5,2],[-10.6,-3.4],[9.8,-6.6]],
   seats:[[9,6.5,Math.PI,.34],[9.8,6.5,Math.PI,.34],[11.4,4.2,-Math.PI/2,.34],[11.4,5,-Math.PI/2,.34],[7.4,4.2,Math.PI/2,.34],[7.4,5,Math.PI/2,.34]]}};
@@ -2019,8 +2019,8 @@ const AIR={ // light from above, light off the ground, how much, sunlight, how m
  wild:[0xaebcf2,0x5a4a5c,.68,0xffdcae,.86,0x7a74c0,0x2c2f7c,0xf08a86,0xc8d0ff],hub:[0xb4b0ee,0x64465a,.66,0xffd2a2,.8,0x7566b4,0x2d2a78,0xf28c84,0xffd9b8],bone:[0x9cc6d4,0x3c4a50,.68,0xf0f4d8,.74,0x45707e,0x1c3452,0x6fb8a0,0xc0f4e4],
  home:[0xb8c0f4,0x5c5a58,.72,0xffe0b4,.86,0x7a74c0,0x2c2f7c,0xf08a86,0xd0d8ff]},LAMPS=4;
 // ground that belongs to a town, where the wilds put no trees or crags
-const inTown=(x,z)=>Math.abs(x)<28&&z<.4-EDGE||x>EDGE-.4&&z>-44&&z<15;
-const farFrom=(k,x,z)=>{const[a,b,c,d]=k==="hub"?[-30,30,-EDGE-61,-EDGE]:[EDGE,EDGE+47,-40,16];return Math.hypot(Math.max(a-x,0,x-b),Math.max(c-z,0,z-d))};
+const inTown=(x,z)=>Math.abs(x)<38&&z<.4-EDGE||x>EDGE-.4&&z>-44&&z<15;
+const farFrom=(k,x,z)=>{const[a,b,c,d]=k==="hub"?[-39,39,-EDGE-75,-EDGE]:[EDGE,EDGE+47,-40,16];return Math.hypot(Math.max(a-x,0,x-b),Math.max(c-z,0,z-d))};
 function buildLand(k){const top=world,g=new THREE.Group();g.userData.fixed=true;world=g;fx={flames:[],mist:[],lights:[],spin:[]};const l=k==="wild"?buildWild():k==="bone"?buildBone():buildWorld();heights(g,l.solids);l.lamps=[];g.traverse(o=>{if(o.isPointLight)l.lamps.push(o)});for(const o of l.lamps){o.parent.updateWorldMatrix(true,false);o.position.applyMatrix4(o.parent.matrixWorld);o.parent.remove(o)}
  l.g=g;l.fx=fx;l.others=[];l.staff=[];const T=TOWNS[k];if(T){l.staff=T.doors.map(q=>{const m=keeperModel(q.k),[x,z]=q.stand;m.position.set(x,0,z);g.add(m);l.solids.push([x-.2,x+.2,z-.18,z+.18,1.3]);return{m,wait:1+Math.random()*4,met:false,k:q.k}});l.open=open_(T.stop.k);if(!net)l.others=YULE.crowd(k,T.folk).map(([x,z,sit],i)=>{const opts={...LOOKS[i],...kit(Object.keys(KITS)[i%5])},m=makeHuman(opts);m.position.set(x,0,z);g.add(m);if(sit)seat(m,T.seats[sit-1]);return{m,opts,name:NAMES[i],home:[x,z],to:null,wait:Math.random()*3,sit}});YULE.fill(k,l,g);FOLK.fill(k,l,g)}
  world=top;world.add(g);return l}
@@ -2051,8 +2051,10 @@ function lampTick(x,z){const L=lobby,o=OFF[L.place],all=[];for(const k in L.land
 // static scenery is drawn in one batch per colour, so a big map stays light on a phone
 // the plan: every plaza is a place, and every walkway runs from the middle of one place to the next
 const paths=(P,l)=>l.map(([a,b,w])=>({a:P[a]||a,b:P[b]||b,w}));
-const PLAZAS={arrive:[0,1.6,3.6],garden:[-12.5,3.9,2.4],hearth:[12.5,4,2.6],vault:[7,-1.9,1.9],arms:[-7,-2.2,1.9],cross:[0,-7.6,2.1],crystal:[14.8,-7.2,2.1],court:[0,-19.4,3.6],home:[-14.8,-6.6,1.9],west:[-10.6,-20.6,2.2],east:[10.6,-20.6,2.2]};
-const WALKS=paths(PLAZAS,[["arrive","cross",2.5],["cross","court",2.5],["arrive","garden",1.7],["arrive","hearth",1.7],[[0,-2.8,1.2],"vault",1.5],[[0,-2.8,1.2],"arms",1.5],["cross","crystal",1.7],["cross","home",1.7],["court","west",1.7],["court","east",1.7]]);
+// Every part of town has ground of its own: the square you arrive on, the market and the bank on either side of it, the garden and the fire at the ends of that street;
+// the well and the notice board further up; then the tree, with the cauldron and the portal to the west and the Infusion Stone and the crystal to the east; and houses under the castle wall
+const PLAZAS={arrive:[0,1.6,4.4],market:[SHOP.x,1.3,3],vault:[VAULT.x,1.3,3],garden:[GARDEN.x,4.2,2.9],hearth:[FIRE.x,FIRE.z,3.1],well:[-7.6,-8.2,2.3],notice:[7.6,-8.1,2.3],tree:[0,-17,4.4],brew:[-12,-17,3],stones:[12,-17,3],home:[-21.8,-15.6,2.6],crystal:[21.8,-15.6,2.6],porchW:[-21.6,-6.3,1.5],porchE:[19.4,-6.3,1.5],court:[0,YARD-19.4,3.6],west:[-10.6,YARD-20.6,2.2],east:[10.6,YARD-20.6,2.2]};
+const WALKS=paths(PLAZAS,[["arrive","tree",2.7],["tree","court",2.7],["arrive","market",2.1],["arrive","vault",2.1],["market","garden",1.7],["vault","hearth",1.7],[[0,-8.2,1.3],"well",1.6],[[0,-8.2,1.3],"notice",1.6],["well","porchW",1.5],["notice","porchE",1.5],["tree","brew",1.9],["tree","stones",1.9],["brew","home",1.7],["stones","crystal",1.7],["court","west",1.7],["court","east",1.7]]);
 let heap=null,rise=0;const bulkM=new THREE.Object3D(); // rise: how high the ground is under what is being built
 function bulk(w,h,d,x,y,z,c,rx=0,ry=0,rz=0){bulkM.position.set(x,y+rise,z);bulkM.rotation.set(rx,ry,rz);bulkM.scale.set(w,h,d);bulkM.updateMatrix();if(!heap.has(c))heap.set(c,[]);heap.get(c).push(bulkM.matrix.clone())}
 // Two boxes with a side in the very same place flicker, because neither is in front. Everything built from boxes passes through here:
@@ -2291,13 +2293,13 @@ function buildWorld(){const add=o=>(world.add(o),o),solids=[],R=seeded(424),stop
  const solid=(x,z,w,d,h)=>solids.push([x-w,x+w,z-d,z+d,h]);
  // ground with the stair pits cut out of every layer
  const cover=paving(holes);
- blendLand("grass",LANDS.grass);cover(-52,52,-70,BORDER.hub,"land:grass",0);cover(-16.6,16.6,-30,CASTLE,"slab",.004);
+ blendLand("grass",LANDS.grass);cover(-61,61,YARD-70,BORDER.hub,"land:grass",0);cover(-16.6,16.6,YARD-30,CASTLE,"slab",.004);
  // walkways first, plazas laid over their ends
- walkways(WALKS,R,solid,(n,x,z)=>n===0&&Math.abs(z+2.8)<1.15||n===1&&z<CASTLE+1.6);
- cover(-1.35,1.35,4.2,BORDER.hub,"slab",.007);
+ walkways(WALKS,R,solid,(n,x,z)=>n===0&&Math.abs(z+8.2)<1.2||n===1&&z<CASTLE+1.6);
+ cover(-1.35,1.35,5.6,BORDER.hub,"slab",.007);
  // a doorstep the width of each stair joins it to the plaza in front
  cover(-1.75,1.75,stop.z,stop.z+1.3,"slab",.009);
- for(const k of[-1,1]){for(let z=5.6;z<BORDER.hub-1;z+=.95)bulk(.32,.28+R()*.1,.9,k*1.5,.14,z,0x6a6490,0,(R()-.5)*.06,0);
+ for(const k of[-1,1]){for(let z=6.5;z<BORDER.hub-1;z+=.95)bulk(.32,.28+R()*.1,.9,k*1.5,.14,z,0x6a6490,0,(R()-.5)*.06,0);
   for(let i=0;i<2;i++)bulk(.95-i*.08,.3,.95-i*.08,k*1.95,.15+i*.28,SOUTH-1.4,i%2?0x7a74a0:0x5d5784,0,i*.4,0);bulk(1.1,.16,1.1,k*1.95,.64,SOUTH-1.4,0x8a84b0,0,.3,0);solid(k*1.95,SOUTH-1.4,.5,.5)}
  Object.values(PLAZAS).forEach(([x,z,r],i)=>plaza(x,z,r,.016,i*.7));
  // the rune you arrive on
@@ -2306,13 +2308,13 @@ function buildWorld(){const add=o=>(world.add(o),o),solids=[],R=seeded(424),stop
  // gates
  keepTower(stop,R,solids,solid);
  // the rest of the courtyard: stone guards along the back wall and two quiet corners
- for(const k of[-1,1]){for(const x of[6.6,14.4]){sentinel(k*x,-26.6);solid(k*x,-26.6,.85,.75)}banner("ruins",k*10.6,2.1,-28.4,1.5,"#5ff5e0");bowl(k*10.6,-26.9);solid(k*10.6,-26.9,.5,.5);
-  bulk(1.1,.34,1.1,k*10.6,.17,-20.6,0x5d5784,0,.4,0);for(const[a,b,h,t]of[[0,0,1.15,0],[.24,.1,.75,-.4],[-.22,.08,.8,.4]])shard(k*10.6+a,-20.6+b,h,.16,0x8ffff0,t).position.y+=.3;solid(k*10.6,-20.6,.6,.6)}
+ for(const k of[-1,1]){for(const x of[6.6,14.4]){sentinel(k*x,YARD-26.6);solid(k*x,YARD-26.6,.85,.75)}banner("ruins",k*10.6,2.1,YARD-28.4,1.5,"#5ff5e0");bowl(k*10.6,YARD-26.9);solid(k*10.6,YARD-26.9,.5,.5);
+  bulk(1.1,.34,1.1,k*10.6,.17,YARD-20.6,0x5d5784,0,.4,0);for(const[a,b,h,t]of[[0,0,1.15,0],[.24,.1,.75,-.4],[-.22,.08,.8,.4]])shard(k*10.6+a,YARD-20.6+b,h,.16,0x8ffff0,t).position.y+=.3;solid(k*10.6,YARD-20.6,.6,.6)}
  // the castle: a curtain wall across the north of town with one open gate, and a courtyard behind it
  const S=[0x565080,0x625b8c,0x6f689a],wall=(x0,x1,z0,z1,h)=>curtain(x0,x1,z0,z1,h,S,R,solids);
- for(const k of[-1,1]){const a=(p,q)=>[Math.min(k*p,k*q),Math.max(k*p,k*q)];wall(...a(3.7,17.6),CASTLE-.45,CASTLE+.45,2.6);wall(...a(16.7,17.6),-29.4,CASTLE-.45,2.6);wall(...a(4.4,16.7),-29.4,-28.5,2.6);
+ for(const k of[-1,1]){const a=(p,q)=>[Math.min(k*p,k*q),Math.max(k*p,k*q)];wall(...a(3.7,17.6),CASTLE-.45,CASTLE+.45,2.6);wall(...a(17.6,WIDE+1.6),CASTLE-.45,CASTLE+.45,2.6);wall(...a(16.7,17.6),YARD-29.4,CASTLE-.45,2.6);wall(...a(4.4,16.7),YARD-29.4,YARD-28.5,2.6);turret(k*(WIDE+.6),CASTLE,1.9,3.9,S,0x6a3a86,R);
   turret(k*2.85,CASTLE,1.7,4,S,0x6a3a86,R);solid(k*2.85,CASTLE,.95,.95);glim(.3,.5,.08,k*2.85,1.9,CASTLE+.9,0xffc857);sentinel(k*4.85,CASTLE+1.55);solid(k*4.85,CASTLE+1.55,.85,.8);turret(k*17.1,CASTLE,1.9,3.9,S,0x6a3a86,R);
-  bowl(k*2.6,CASTLE+2.6);solid(k*2.6,CASTLE+2.6,.5,.5);bowl(k*4.7,-17.3);solid(k*4.7,-17.3,.5,.5)}
+  bowl(k*2.6,CASTLE+2.6);solid(k*2.6,CASTLE+2.6,.5,.5);bowl(k*4.7,YARD-17.3);solid(k*4.7,YARD-17.3,.5,.5)}
  bulk(4.2,.7,1.1,0,3.2,CASTLE,S[0]);bulk(4.2,.18,1.3,0,3.62,CASTLE,0x7a74a0);for(const x of[-1.4,0,1.4])bulk(.6,.45,1.2,x,3.92,CASTLE,0x7a74a0);for(let i=0;i<7;i++)bulk(.09,.5,.09,(i-3)*.52,2.7,CASTLE,0xaab4c8);
  for(const k of[-1,1])banner("ruins",k*2.85,3,CASTLE+.9,.95,"#ffc857");gateBack(CASTLE,"ruins","#ffc857",0xffc857);
  // the houses. Every front faces south, toward where you look from
@@ -2320,35 +2322,43 @@ function buildWorld(){const add=o=>(world.add(o),o),solids=[],R=seeded(424),stop
  bankHouse(VAULT.x,VAULT.z,R,solid);
  house(GARDEN.x,GARDEN.z,5.4,2.6,{wall:0x8d6f86,roof:0x7a3350,chimney:0xff7a3c,R});solid(GARDEN.x,GARDEN.z,2.7,1.3);
  // its garden: two benches and beds of flowers
- for(const x of[-13.4,-11.6]){bulk(1.1,.1,.4,x,.36,2.5,0x8a5a33);for(const k of[-1,1])bulk(.12,.34,.34,x+k*.42,.17,2.5,0x5a3a2a);bulk(1.1,.34,.08,x,.66,2.3,0x6b4632);solid(x,2.5,.55,.24)}
- for(const[x,z]of[[-14.6,5.6],[-10.5,5.9]]){bulk(1.5,.3,.7,x,.15,z,0x6b4632);bulk(1.36,.06,.56,x,.31,z,0x3a2a2a);for(let i=0;i<9;i++){const a=x-.55+(i%5)*.27,b=z-.14+(i>4)*.28;bulk(.05,.26,.05,a,.44,b,0x5a8a5c);add(cube(.14,.1,.14,a,.6,b,[0xff9ad8,0xffe27a,0x8ffff0,0xc79bff][i%4],1))}solid(x,z,.75,.35)}
- house(12.5,-.2,5.8,3,{wall:0x9a7f9e,roof:0x6a3a86,h:2.8,chimney:0xffb347,R});solid(12.5,-.2,2.9,1.5);
- [[-7.6,3.6,0x8c7bb0,0x4a4f96],[7.6,3.6,0x9a7f9e,0x7a3350],[-12.7,4.2,0x7f8cbc,0x6a3a86],[12.7,4.2,0x8c7bb0,0x2c6f78]].forEach(([x,w,a,b],i)=>{house(x,-11.6,w,2.4,{wall:a,roof:b,h:2.1+(i%2)*.3,chimney:i%2?0xffb347:null,R});solid(x,-11.6,w/2,1.2)});
- for(const k of[-1,1])for(const z of[-1.2,-5,-10.6]){lamppost(k*2.05,z);solid(k*2.05,z,.14,.14)}for(const[x,z]of[[-9.6,5.9],[9.2,6],[-16.6,-3.6],[11.6,-5.6]]){lamppost(x,z);solid(x,z,.14,.14)}
+ for(const x of[GARDEN.x-.9,GARDEN.x+.9]){const z=GARDEN.z+2.4;bulk(1.1,.1,.4,x,.36,z,0x8a5a33);for(const k of[-1,1])bulk(.12,.34,.34,x+k*.42,.17,z,0x5a3a2a);bulk(1.1,.34,.08,x,.66,z-.2,0x6b4632);solid(x,z,.55,.24)}
+ for(const[x,z]of[[-24.4,6.5],[-18.8,6.5],[-14.9,-20.5],[-9.2,-20.5]]){bulk(1.5,.3,.7,x,.15,z,0x6b4632);bulk(1.36,.06,.56,x,.31,z,0x3a2a2a);for(let i=0;i<9;i++){const a=x-.55+(i%5)*.27,b=z-.14+(i>4)*.28;bulk(.05,.26,.05,a,.44,b,0x5a8a5c);add(cube(.14,.1,.14,a,.6,b,[0xff9ad8,0xffe27a,0x8ffff0,0xc79bff][i%4],1))}solid(x,z,.75,.35)}
+ house(FIRE.x,.1,5.8,3,{wall:0x9a7f9e,roof:0x6a3a86,h:2.8,chimney:0xffb347,R});solid(FIRE.x,.1,2.9,1.5);
+ for(const[x,a,b]of[[-20.5,0x7f8cbc,0x2c6f78],[20.5,0x8d6f86,0x4a4f96]]){house(x,-8.7,4.6,2.4,{wall:a,roof:b,h:2.3,chimney:x<0?0xffb347:null,R});solid(x,-8.7,2.3,1.2)}
+ [[-7.4,3.6,0x8c7bb0,0x4a4f96],[7.4,3.6,0x9a7f9e,0x7a3350],[-13.6,3.6,0x7f8cbc,0x6a3a86],[13.6,3.6,0x8c7bb0,0x2c6f78],[-20.6,4.4,0x9a7f9e,0x2c6f78],[20.6,4.4,0x7f8cbc,0x7a3350]].forEach(([x,w,a,b],i)=>{house(x,CASTLE+3.4,w,2.4,{wall:a,roof:b,h:2.1+(i%2)*.3,chimney:i%2?0xffb347:null,R});solid(x,CASTLE+3.4,w/2,1.2)});
+ for(const k of[-1,1])for(const z of[-5,-11.4,-23.2]){lamppost(k*2.05,z);solid(k*2.05,z,.14,.14)}for(const[x,z]of[[-5.4,6],[5.4,6],[-17,4.3],[17,4.4],[-17.2,-14.6],[17.2,-14.6],[-14,-9.8],[14,-9.8]]){lamppost(x,z);solid(x,z,.14,.14)}
  // a well, a cart of hay, fences and stores, so the streets look lived in
- {const x=-4.6,z=5.9;for(let i=0;i<8;i++){const a=i*.785;bulk(.42,.6,.3,x+Math.cos(a)*.62,.3,z+Math.sin(a)*.62,S[i%3],0,-a+1.57,0)}bulk(.95,.04,.95,x,.36,z,0x2a5f96);for(const k of[-1,1])bulk(.12,1.7,.12,x+k*.72,.85,z,0x5a3a2a);for(let i=0;i<3;i++)bulk(1.9,.16,1.15-i*.36,x,1.75+i*.16,z,i%2?0x7a4a98:0x6a3a86);bulk(1.4,.09,.09,x,1.4,z,0x6b4632);bulk(.24,.24,.24,x+.1,1.05,z,0x8a5a33);solid(x,z,.85,.75)}
- {const x=5.2,z=6.1;bulk(1.7,.14,1,x,.62,z,0x6b4632);for(const k of[-1,1]){bulk(1.7,.34,.09,x,.82,z+k*.5,0x8a5a33);bulk(.6,.6,.1,x-.3,.34,z+k*.58,0x4a3038,0,0,.4);bulk(.6,.6,.1,x-.3,.34,z+k*.58,0x5a3a2a,0,0,1.18)}for(let i=0;i<5;i++)bulk(.6,.4,.7,x-.55+i*.28,.95+(i%2)*.16,z,i%2?0xc9a24a:0xb08c3a,0,R(),.1);bulk(1.1,.09,.09,x+1.3,.52,z,0x5a3a2a,0,0,-.3);solid(x,z,.95,.6)}
- for(const k of[-1,1])for(let i=0;i<6;i++){const x=k*(4.2+i*1.15),z=8.6;bulk(.14,.8,.14,x,.4,z,0x5a3a2a);if(i<5){bulk(1.15,.1,.08,x+k*.575,.62,z,0x6b4632);bulk(1.15,.1,.08,x+k*.575,.32,z,0x6b4632)}else solids.push([Math.min(k*4.1,x),Math.max(k*4.1,x),z-.1,z+.1])}
- for(const[x,z]of[[-10.9,-2.4],[9.9,-3.2],[15.9,1.9],[-15.6,.9],[-6.6,-17],[-7.3,-17.5],[7.1,-17]]){bulk(.56,.7,.56,x,.35,z,0x7a4f34,0,.4,0);bulk(.62,.08,.62,x,.16,z,0x3a3f52,0,.4,0);bulk(.62,.08,.62,x,.56,z,0x3a3f52,0,.4,0);solid(x,z,.3,.3)}
+ {const[x,z]=PLAZAS.well;for(let i=0;i<8;i++){const a=i*.785;bulk(.42,.6,.3,x+Math.cos(a)*.62,.3,z+Math.sin(a)*.62,S[i%3],0,-a+1.57,0)}bulk(.95,.04,.95,x,.36,z,0x2a5f96);for(const k of[-1,1])bulk(.12,1.7,.12,x+k*.72,.85,z,0x5a3a2a);for(let i=0;i<3;i++)bulk(1.9,.16,1.15-i*.36,x,1.75+i*.16,z,i%2?0x7a4a98:0x6a3a86);bulk(1.4,.09,.09,x,1.4,z,0x6b4632);bulk(.24,.24,.24,x+.1,1.05,z,0x8a5a33);solid(x,z,.85,.75)}
+ {const x=12.4,z=7;bulk(1.7,.14,1,x,.62,z,0x6b4632);for(const k of[-1,1]){bulk(1.7,.34,.09,x,.82,z+k*.5,0x8a5a33);bulk(.6,.6,.1,x-.3,.34,z+k*.58,0x4a3038,0,0,.4);bulk(.6,.6,.1,x-.3,.34,z+k*.58,0x5a3a2a,0,0,1.18)}for(let i=0;i<5;i++)bulk(.6,.4,.7,x-.55+i*.28,.95+(i%2)*.16,z,i%2?0xc9a24a:0xb08c3a,0,R(),.1);bulk(1.1,.09,.09,x+1.3,.52,z,0x5a3a2a,0,0,-.3);solid(x,z,.95,.6)}
+ for(const k of[-1,1])for(let i=0;i<13;i++){const x=k*(4.2+i*1.15),z=8.8;bulk(.14,.8,.14,x,.4,z,0x5a3a2a);if(i<12){bulk(1.15,.1,.08,x+k*.575,.62,z,0x6b4632);bulk(1.15,.1,.08,x+k*.575,.32,z,0x6b4632)}else solids.push([Math.min(k*4.1,x),Math.max(k*4.1,x),z-.1,z+.1])}
+ for(const[x,z]of[[-15.7,-2.6],[15.7,-2.6],[25.1,.4],[-25,.2],[-6.6,YARD-17],[-7.3,YARD-17.5],[7.1,YARD-17]]){bulk(.56,.7,.56,x,.35,z,0x7a4f34,0,.4,0);bulk(.62,.08,.62,x,.16,z,0x3a3f52,0,.4,0);bulk(.62,.08,.62,x,.56,z,0x3a3f52,0,.4,0);solid(x,z,.3,.3)}
  // rocks and bare trees round the edge
- for(const k of[-1,1]){for(let z=-32;z<11;z+=2.1)boulder(k*(20.2+R()*1.4),z+R(),1.5+R()*1.2,R);for(let z=-34;z<10;z+=3.6)boulder(k*(24+R()*3),z+R()*2,2.8+R()*2,R);
-  for(let i=0;i<9;i++)boulder(k*(2.9+i*1.9+R()*.6),SOUTH+1+R()*1.1,.6+R()*.5,R);
-  for(const[a,z,q]of[[17.6,1,.8],[17.8,-10.6,.8]]){boulder(k*a,z,q,R);solid(k*a,z,q*.7,q*.6)}
-  for(const[a,z,q]of[[17.4,6.6,1.15],[16.9,-10.2,1.1]]){deadTree(k*a,z,q,R);solid(k*a,z,.35,.35)}deadTree(k*15.4,-27.4,1.2,R);deadTree(k*21.5,-12,1.6,R);deadTree(k*6,-31.6,1.7,R);deadTree(k*14.5,-32,1.6,R)}
- for(let x=-22;x<=22;x+=2.7)boulder(x+R(),-32.4-R()*2,1.9+R()*1.7,R);for(let x=-30;x<=30;x+=5)boulder(x+R()*2,-39-R()*5,4+R()*3,R);
+ for(const k of[-1,1]){for(let z=YARD-32;z<11;z+=2.1)boulder(k*((z<CASTLE?20.2:WIDE+1.6)+R()*1.4),z+R(),1.5+R()*1.2,R);for(let z=YARD-34;z<10;z+=3.6)boulder(k*((z<CASTLE-2?24:WIDE+5.4)+R()*3),z+R()*2,2.8+R()*2,R);
+  for(let i=0;i<14;i++)boulder(k*(2.9+i*1.9+R()*.6),SOUTH+1+R()*1.1,.6+R()*.5,R);
+  for(const[a,z,q]of[[26.6,1,.8],[26.8,-20.6,.8]]){boulder(k*a,z,q,R);solid(k*a,z,q*.7,q*.6)}
+  for(const[a,z,q]of[[26.2,8.2,1.15],[25.9,-22.6,1.1],[16.2,-10.4,1],[5.4,-3.6,.95]]){deadTree(k*a,z,q,R);solid(k*a,z,.35,.35)}deadTree(k*15.4,YARD-27.4,1.2,R);deadTree(k*30.5,-12,1.6,R);deadTree(k*6,YARD-31.6,1.7,R);deadTree(k*14.5,YARD-32,1.6,R)}
+ for(let x=-22;x<=22;x+=2.7)boulder(x+R(),YARD-32.4-R()*2,1.9+R()*1.7,R);for(let x=-40;x<=40;x+=5)boulder(x+R()*2,YARD-39-R()*5,4+R()*3,R);
  // a cold stream down the west side
- const flow=add(new THREE.Mesh(new THREE.PlaneGeometry(1.5,17),new THREE.MeshBasicMaterial({color:0x4aa8f0,transparent:true,opacity:.62})));flow.rotation.set(-Math.PI/2,0,.1);flow.position.set(-17.9,.02,3.6);solids.push([-18.8,-17,-4.4,SOUTH,Infinity]);
- for(let i=0;i<16;i++){const m=add(new THREE.Mesh(new THREE.BoxGeometry(.1+R()*.5,.02,.05),new THREE.MeshBasicMaterial({color:0xc8f0ff,transparent:true,opacity:.7})));m.position.set(-17.9+(R()-.5)*1,.04,-3+R()*12);fx.spin.push({m,flow:1.1+R()*.8})}
- for(let i=0;i<14;i++)boulder(-17.9+(i%2?1.05:-1.05)+(R()-.5)*.4,-3+i*.98,.3+R()*.25,R);
+ const flow=add(new THREE.Mesh(new THREE.PlaneGeometry(1.5,17),new THREE.MeshBasicMaterial({color:0x4aa8f0,transparent:true,opacity:.62})));flow.rotation.set(-Math.PI/2,0,.1);flow.position.set(-26.9,.02,3.6);solids.push([-27.8,-26,-4.4,SOUTH,Infinity]);
+ for(let i=0;i<16;i++){const m=add(new THREE.Mesh(new THREE.BoxGeometry(.1+R()*.5,.02,.05),new THREE.MeshBasicMaterial({color:0xc8f0ff,transparent:true,opacity:.7})));m.position.set(-26.9+(R()-.5)*1,.04,-3+R()*12);fx.spin.push({m,flow:1.1+R()*.8})}
+ for(let i=0;i<14;i++)boulder(-26.9+(i%2?1.05:-1.05)+(R()-.5)*.4,-3+i*.98,.3+R()*.25,R);
  // the great crystal
  const[cx,cz]=PLAZAS.crystal;bulk(2.3,.3,2.3,cx,.15,cz,0x4d4870,0,.785,0);bulk(1.7,.3,1.7,cx,.4,cz,0xb5863b,0,.4,0);solid(cx,cz,1.2,1.2);
  const gem=shard(cx,cz,2.1,.62,0xff6fb8,.12);gem.position.y=2;fx.spin.push({m:gem,axis:"y",v:.35,bob:2});for(let i=0;i<5;i++){const a=i*1.257,m=shard(cx+Math.cos(a)*1.15,cz+Math.sin(a)*1.15,.4,.11,0xff9ad8);m.position.y=1.3;fx.spin.push({m,orbit:a,r:1.15,cx,cz})}
- YULE.stand(solid);litter(R,solids,PLAZAS,WALKS,(x,z)=>z>3&&Math.abs(x)<2.2,[-18,18,-13,10],400);
+ // four small stones of the same kind as the big one stand round where stones are put into armor
+ for(const[x,z]of[[8.9,-20.4],[15.1,-20.4]]){bulk(.9,.3,.9,x,.15,z,0x5d5784,0,.4,0);for(const[a,b,h,t]of[[0,0,1,0],[.22,.1,.6,-.4],[-.2,.08,.66,.4]])shard(x+a,z+b,h,.14,0xb78bff,t).position.y+=.28;solid(x,z,.5,.5)}
+ if(!YULE.live)fountain(...PLAZAS.tree,solid);
+ YULE.stand(solid);litter(R,solids,PLAZAS,WALKS,(x,z)=>z>3&&Math.abs(x)<2.2,[-26,26,CASTLE+1,10],520);
  // hearth plaza: a fire with log seats round it
- hearth(12.5,4,solid);JOBS.build(world,...TOWNS.hub.board,solid);INFUSE.build(world,"hub",solid);ALCH.build(world,"hub",solid);
- for(const[x,z,w]of[[-9.6,1.9,.5],[4,-1.3,.5],[-4.1,-4.4,.65],[8.7,-16.9,.7]]){bulk(w,w*.95,w,x,w*.47,z,0x8a5f44,0,.2,0);bulk(w*1.06,.1,w*1.06,x,w*.62,z,0x4a3038,0,.2,0);solid(x,z,w/2,w/2)}
+ hearth(FIRE.x,FIRE.z,solid);JOBS.build(world,...TOWNS.hub.board,solid);INFUSE.build(world,"hub",solid);ALCH.build(world,"hub",solid);
+ for(const[x,z,w]of[[-16.4,-2.1,.5],[8.7,YARD-16.9,.7]]){bulk(w,w*.95,w,x,w*.47,z,0x8a5f44,0,.2,0);bulk(w*1.06,.1,w*1.06,x,w*.62,z,0x4a3038,0,.2,0);solid(x,z,w/2,w/2)}
  portal(PORTAL.x,PORTAL.z,0x7dffb0,solids);
  pour();for(const k of[-1,1])solids.push([k*2.05-.6,k*2.05+.6,BORDER.hub-.6,BORDER.hub+.6,Infinity]);return{solids,seats,bounds:[-WIDE,WIDE,NORTH+2.2,SOUTH],lanes:[[-1.6,1.6,SOUTH-1,BORDER.hub+2]]}}
+// in the middle of the upper square, when there is no tree
+function fountain(x,z,r,solid){const A=[0x565080,0x625b8c,0x6f689a];for(let i=0;i<14;i++){const a=i/14*6.283;bulk(.86,.62,.42,x+Math.cos(a)*1.75,.31,z+Math.sin(a)*1.75,A[i%3],0,-a+1.571,0);bulk(.92,.12,.54,x+Math.cos(a)*1.75,.66,z+Math.sin(a)*1.75,0x8a84b0,0,-a+1.571,0)}
+ for(const t of[0,.785])bulk(2.5,.1,2.5,x,.42,z,0x2a5f96,0,t,0);bulk(.62,1.5,.62,x,.75,z,A[1],0,.4,0);for(const t of[0,.785])bulk(1.25,.16,1.25,x,1.5,z,0x8a84b0,0,t,0);bulk(1,.06,1,x,1.6,z,0x4aa8f0,0,.4,0);bulk(.3,.7,.3,x,1.9,z,A[2],0,.4,0);
+ const gem=shard(x,z,.8,.2,0x8ffff0);gem.position.y=2.35;fx.spin.push({m:gem,axis:"y",v:.4,bob:2.35});for(let i=0;i<8;i++){const a=i*.785;bulk(.07,1.05,.07,x+Math.cos(a)*.72,1.02,z+Math.sin(a)*.72,0x8fd0f8)}solid(x,z,1.55,1.55)}
 // a timber house in our blocky style, with lit windows. x, z is its middle; the front faces south
 function house(x,z,w,d,{wall,roof,h=2.4,stone=false,mid=stone,chimney=null,R}){YULE.house(x,z,w,d,h,mid,rise);const f=z+d/2,wood=0x3a2a3c,dim=c=>new THREE.Color(c).multiplyScalar(.82).getHex();
  bulk(w+.24,.42,d+.24,x,.21,z,0x4d4870);bulk(w,h,d,x,.4+h/2,z,wall);
@@ -2555,7 +2565,7 @@ vec3 tc=texture2D(townMap,vec2(vLand.x,-vLand.y)/9.).rgb,mc=texture2D(meadowMap,
 float lk=smoothstep(-6.5,6.5,ld+(ln(vLand*.33)-.5)*7.+(ln(vLand*1.3)-.5)*3.+(mc.g-tc.g)*6.);
 diffuseColor.rgb*=mix(tc,mc*${wild?"vColor":"lt*lt*4."},lk);`);YULE.ground(s)};
  m.customProgramCacheKey=()=>key;stones.set(key,m);return m}
-const LANDS={grass:[-52,52,-205,-EDGE],moor:[EDGE,205,-60,30]};
+const LANDS={grass:[-61,61,-219,-EDGE],moor:[EDGE,205,-60,30]};
 let tiles_=null;const LT=6;function wildTiles(){if(tiles_)return tiles_;layLand();const W=LN+1,col=new Float32Array(W*W*3),nor=new Float32Array(W*W*3),hgt=new Float32Array(landH),a=new THREE.Color(),low=new THREE.Color(1.35,1.02,1.5),high=new THREE.Color(.88,1.12,1.02),mid=new THREE.Color(1.18,1.25,1.05),dirt=new THREE.Color(...DIRT),zc=new THREE.Color(),H=(i,j)=>landH[Math.max(0,Math.min(LN,j))*W+Math.max(0,Math.min(LN,i))];
  for(let j=0;j<W;j++)for(let i=0;i<W;i++){const o=j*W+i,x=i*LC-LS/2,z=j*LC-LS/2,h=landH[o],v=lieOf(x,z),mood=moodOf(x,z),shore=pondAt(x,z)[0];a.copy(mid).lerp(v>0?high:low,Math.min(1,Math.abs(v)/1.5));
   // lighter on the tops, darker in the hollows, pinker in the meadows, sandy by the water
