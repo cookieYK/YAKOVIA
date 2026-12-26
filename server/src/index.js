@@ -1,5 +1,6 @@
-// Yakovia rooms: passes messages between the players in a room. It keeps no accounts and no saves,
-// only which names are taken, so no two players share one, and who is friends with whom.
+// Yakovia rooms: passes messages between the players in a room. It keeps no accounts,
+// only which names are taken, so no two players share one, and who is friends with whom. It holds a save only while a
+// character moves to another device, or if its player turned the online backup on (see moves.js).
 // Every way in is a WebSocket:
 //   /host        makes a private room; its code comes back in the "in" message
 //   /room/ABCDE  joins that private room
@@ -9,11 +10,13 @@
 //   POST /name   {name, own} takes a name for the character with that private key, letting go of its old one. An empty name only lets go
 //   POST /friends {own, name, at, act, to} says where that character is and gives back their friends and requests (see Names)
 //   POST /card   {own, card} keeps the page others see when they look this character up; {find} gives back the page of the character with that name
+//   POST /save  {act, ...} moves a character to another device, and keeps the online backup (see moves.js)
 //   POST /count  adds to the counts on the private stats page, which is at /stats (see stats.js)
 //   GET  /players  the public player pages: look anyone up, rankings, and how players have grown (see players.js)
 import { DurableObject } from "cloudflare:workers";
 import { stats } from "./stats.js";
 import { players, Growth } from "./players.js";
+import { Moves, SAVE_BYTES } from "./moves.js";
 export { Stats } from "./stats.js";
 
 const PROTOCOL = 1, MAX_PLAYERS = 10, MAX_BYTES = 2000, MAX_PER_SECOND = 40, WORLDS = 20, EMPTY_FOR = 10 * 60 * 1000, SILENT_FOR = 20 * 1000;
@@ -42,7 +45,7 @@ export default {
       if (text.length < 500) try { m = JSON.parse(text); } catch {}
       if (!m || typeof m.name !== "string" || typeof m.own !== "string" || !OWN.test(m.own)) return reply({ error: "bad request" }, 400);
       const ok = await env.NAMES.getByName("all").take(m.name, m.own, request.headers.get("CF-Connecting-IP") || "");
-      return ok === null ? reply({ error: "slow down" }, 429) : reply({ ok });
+      return ok === null ? reply({ error: "slow down" }, 429) : reply(ok === "moved" ? { ok: false, moved: true } : { ok });
     }
     if (path === "/friends") {
       if (request.method !== "POST") return reply({ error: "post only" }, 405);
@@ -64,6 +67,16 @@ export default {
       else if (m && typeof m.own === "string" && OWN.test(m.own) && m.card && typeof m.card === "object" && !Array.isArray(m.card)) got = await names.keep(m.own, m.name, m.card, from);
       else return reply({ error: "bad request" }, 400);
       return got === null ? reply({ error: "slow down" }, 429) : reply(got);
+    }
+    if (path === "/save") {
+      if (request.method !== "POST") return reply({ error: "post only" }, 405);
+      if (+request.headers.get("Content-Length") > SAVE_BYTES * 3) return reply({ error: "too big" }, 413);
+      const text = await request.text();
+      let m = null;
+      if (text.length < SAVE_BYTES * 2) try { m = JSON.parse(text); } catch {}
+      if (!m || typeof m !== "object" || typeof m.act !== "string") return reply({ error: "bad request" }, 400);
+      const got = await env.NAMES.getByName("all").move({ act: m.act, own: m.own, code: m.code, who: m.who, save: m.save }, request.headers.get("CF-Connecting-IP") || "");
+      return got === null ? reply({ error: "slow down" }, 429) : got ? reply(got) : reply({ error: "bad request" }, 400);
     }
     if (path === "/count") {
       if (request.method !== "POST") return reply({ error: "post only" }, 405);
@@ -113,6 +126,7 @@ export class Names extends DurableObject {
     // cards: what anyone sees when they look a character up. Levels, dungeons, what they wear. Never where they are
     this.sql.exec("CREATE TABLE IF NOT EXISTS cards (own TEXT PRIMARY KEY, card TEXT NOT NULL)");
     this.growth = new Growth(this.sql, own => this.nameOf(own));
+    this.moves = new Moves(this.sql, (old, own) => this.carry(old, own), (map, from, most) => this.allow(map, from, most));
     this.places = new Map(); // where everyone is right now. Only ever kept in memory
     this.looked = new Map();
     this.asked = new Map();
@@ -134,6 +148,7 @@ export class Names extends DurableObject {
     this.asked.set(from, n);
     if (n > NAMES_PER_MINUTE) return null;
     const key = nameKey(name);
+    if (this.moves.gone(own)) return key ? "moved" : true; // nothing is left under this key
     if (key === NOBODY) return false;
     const holder = key ? this.holder(key) : null;
     if (holder) return holder === own;
@@ -151,7 +166,7 @@ export class Names extends DurableObject {
   }
 
   minute(now) {
-    if (now - this.from > 60000) { this.from = now; this.asked.clear(); this.looked.clear(); this.found.clear(); this.kept.clear(); }
+    if (now - this.from > 60000) { this.from = now; this.asked.clear(); this.looked.clear(); this.found.clear(); this.kept.clear(); this.moves.forgetMinute(); }
   }
 
   // true the first `most` times a minute for this address
@@ -162,9 +177,24 @@ export class Names extends DurableObject {
     return n <= most;
   }
 
+  move(m, from) {
+    const got = this.moves.ask(m, from);
+    return got === undefined ? false : got;
+  }
+
+  // a character has a new private key: its name, friends, card and history go with it
+  carry(old, own) {
+    for (const t of ["names", "shown", "cards", "growth"]) this.sql.exec(`UPDATE ${t} SET own = ? WHERE own = ?`, own, old);
+    this.sql.exec("UPDATE friends SET a = ? WHERE a = ?", own, old);
+    this.sql.exec("UPDATE friends SET b = ? WHERE b = ?", own, old);
+    this.places.delete(old);
+    this.growth.at = 0;
+  }
+
   // only a character that holds a name has a card, and only its own private key can change it
   keep(own, name, card, from) {
     if (!this.allow(this.kept, from, CARDS_PER_MINUTE)) return null;
+    if (this.moves.gone(own)) return { moved: true };
     const mine = this.sql.exec("SELECT key FROM names WHERE own = ?", own).toArray()[0];
     if (!mine) return { need: "name" };
     let text = JSON.stringify(card);
@@ -209,6 +239,7 @@ export class Names extends DurableObject {
     const n = (this.looked.get(from) || 0) + 1;
     this.looked.set(from, n);
     if (n > LOOKS_PER_MINUTE) return null;
+    if (this.moves.gone(own)) return { moved: true, friends: [], asks: [], sent: [] };
     const mine = sql.exec("SELECT key FROM names WHERE own = ?", own).toArray()[0];
     if (!mine) return { need: "name", friends: [], asks: [], sent: [] };
     // keep the capitals as the player wrote them
@@ -267,8 +298,10 @@ export class Names extends DurableObject {
     return "";
   }
 
-  // may someone with this private key be shown under this name?
+  // may someone with this private key be shown under this name? "moved": this character lives on another device now
   allows(name, own) {
+    if (own && this.moves.gone(own)) return "moved";
+    if (!name || nameKey(name) === NOBODY) return true;
     const holder = this.holder(nameKey(name));
     return !holder || holder === own;
   }
@@ -350,8 +383,9 @@ export class Room extends DurableObject {
       // a name that belongs to someone else is left out, and the game shows "Adventurer"
       const name = tidy(m.who.n), own = typeof m.o === "string" && OWN.test(m.o) ? m.o : "";
       let mine = true;
-      if (name && nameKey(name) !== NOBODY) try { mine = await this.env.NAMES.getByName("all").allows(name, own); } catch {}
+      if (own || name && nameKey(name) !== NOBODY) try { mine = await this.env.NAMES.getByName("all").allows(name, own); } catch {}
       if (ws.readyState !== 1) return;
+      if (mine === "moved") return this.refuse(ws, "moved");
       me = ws.deserializeAttachment();
       m.who.n = mine ? name : "";
       // the same game coming back after a drop takes over from its old connection. The key is never passed on

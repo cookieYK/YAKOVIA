@@ -30,12 +30,17 @@ export async function players(request, env, path) {
     "Content-Security-Policy": `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; connect-src 'self'; img-src ${at} data:; font-src ${at}; frame-src ${at}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'` } });
 }
 
-// A card as a plain row of numbers: 7 levels, 7 xp, dungeon clears, 7 deeds. The game that made it may be changed, so only sensible numbers pass
+// A card as a plain row of numbers: a level and the xp for each skill, dungeon clears, 7 deeds. The game that made it may be changed, so only sensible numbers pass
 const XP = SKILLS.length, CLEARS = XP * 2, FIRST_DEED = CLEARS + 1;
 function row(card) {
   const list = v => (Array.isArray(v) ? v : []), L = list(card.l), X = list(card.x), C = list(card.c), d = card.d && typeof card.d === "object" ? card.d : {};
   const levels = SKILLS.map((_, i) => Math.max(1, int(L[i], CAP)));
   return [...levels, ...levels.map((l, i) => (X[i] === undefined ? need(l) : int(X[i], MOST))), DUNGEONS.reduce((n, k) => n + clears(d, k), 0), ...DEEDS.map((_, i) => int(C[i], MOST))];
+}
+// rows kept from before a skill was added are shorter: that skill starts at level 1 with nothing in it
+function grown(text) {
+  const r = JSON.parse(text), had = (r.length - 1 - DEEDS.length) / 2, more = XP - had;
+  return more > 0 ? [...r.slice(0, had), ...Array(more).fill(1), ...r.slice(had, had * 2), ...Array(more).fill(0), ...r.slice(had * 2)] : r;
 }
 const clears = (d, k) => (Object.hasOwn(d, k) && Array.isArray(d[k]) ? int(d[k][0], 99999) : 0);
 const total = r => Math.floor((r[0] + r[1] + r[2]) / 1.2), allXp = r => r.slice(XP, CLEARS).reduce((a, v) => a + v, 0);
@@ -66,12 +71,17 @@ export class Growth {
     const old = had ? JSON.parse(had.card) : card, day = today();
     // someone back on an older version of the game, which does not send xp: hold on to what we knew
     if (Array.isArray(old.x) && !Array.isArray(card.x)) { card = { ...card, x: old.x }; text = JSON.stringify(card); }
+    // the same for a skill that was added since
+    const more = Array.isArray(old.l) && Array.isArray(card.l) ? old.l.length - card.l.length : 0;
+    if (more > 0) { card = { ...card, l: [...card.l, ...old.l.slice(-more)], x: Array.isArray(card.x) && Array.isArray(old.x) ? [...card.x, ...old.x.slice(card.x.length)] : card.x }; text = JSON.stringify(card); }
     const now = row(card), was = row(old);
+    // what someone starts a new skill with is not something they gained today
+    if (more < 0) for (let i = old.l.length; i < XP; i++) { was[i] = now[i]; was[XP + i] = now[XP + i]; }
     // older versions of the game did not send xp. The first real number is where counting starts, not something they gained today
     if (!Array.isArray(old.x) && Array.isArray(card.x)) {
       const real = r => { for (let i = XP; i < CLEARS; i++) r[i] = now[i]; return r; };
       real(was);
-      for (const g of this.sql.exec("SELECT day, was, now FROM growth WHERE own = ?", own).toArray()) this.sql.exec("UPDATE growth SET was = ?3, now = ?4 WHERE own = ?1 AND day = ?2", own, g.day, JSON.stringify(real(JSON.parse(g.was))), JSON.stringify(real(JSON.parse(g.now))));
+      for (const g of this.sql.exec("SELECT day, was, now FROM growth WHERE own = ?", own).toArray()) this.sql.exec("UPDATE growth SET was = ?3, now = ?4 WHERE own = ?1 AND day = ?2", own, g.day, JSON.stringify(real(grown(g.was))), JSON.stringify(real(grown(g.now))));
     }
     this.sql.exec("INSERT INTO growth (own, day, was, now) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (own, day) DO UPDATE SET now = ?4", own, day, JSON.stringify(was), JSON.stringify(now));
     if (this.cleaned !== day) { this.cleaned = day; this.sql.exec("DELETE FROM growth WHERE day < ?", day - KEEP_DAYS); }
@@ -100,7 +110,7 @@ export class Growth {
     let list;
     if (by === "week") {
       const first = new Map();
-      for (const g of this.sql.exec("SELECT own, MIN(day) AS day, was FROM growth WHERE day > ? GROUP BY own", today() - 7)) first.set(g.own, JSON.parse(g.was));
+      for (const g of this.sql.exec("SELECT own, MIN(day) AS day, was FROM growth WHERE day > ? GROUP BY own", today() - 7)) first.set(g.own, grown(g.was));
       list = all.filter(p => first.has(p.own)).map(p => ({ own: p.own, name: p.name, v: [allXp(p.r) - allXp(first.get(p.own)), p.r[CLEARS] - first.get(p.own)[CLEARS], total(p.r)] }));
     } else list = all.map(p => ({ own: p.own, name: p.name, v: BOARDS[by](p.r, p.d) }));
     const least = SKILLS.includes(by) || by === "total" ? 1 : 0; // everyone starts at level 1, so that alone is no place in a ranking
@@ -123,9 +133,9 @@ export class Growth {
     this.all();
     for (const by of [...Object.keys(BOARDS), "week"]) { const i = this.board(by).findIndex(p => p.own === own); if (i >= 0) places[by] = i + 1; }
     for (const [k, n] of [["day", 1], ["week", 7], ["month", 30], ["year", 365]]) {
-      const first = days.find(d => d.day > t - n), was = first ? JSON.parse(first.was) : now;
+      const first = days.find(d => d.day > t - n), was = first ? grown(first.was) : now;
       gained[k] = now.map((v, i) => Math.max(0, v - was[i]));
     }
-    return { name, card, total: total(now), now, places, players: this.people.length, gained, today: t, first: days.length ? { day: days[0].day, was: JSON.parse(days[0].was) } : null, days: days.map(d => [d.day, JSON.parse(d.now)]) };
+    return { name, card, total: total(now), now, places, players: this.people.length, gained, today: t, first: days.length ? { day: days[0].day, was: grown(days[0].was) } : null, days: days.map(d => [d.day, grown(d.now)]) };
   }
 }
