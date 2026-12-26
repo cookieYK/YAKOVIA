@@ -158,3 +158,6 @@ button.goal{cursor:pointer}button.goal:active{translate:0 2px}#bag .goal.pad{out
 @media(max-width:430px){#move .mvwait{grid-template-columns:1fr;justify-items:center}#move .mvwait>div{justify-items:center}#move .mvwait canvas{width:150px}}
 @media(max-height:480px){#move .mvin{gap:7px}#move:has(section)>div{width:min(700px,100%)}#move .mvin:has(section){grid-template-columns:1fr 1fr}#move .mvin:has(section)>.mvnote{grid-column:1/-1;min-height:0}#move section{align-content:start}#move p{font-size:13px}#move .mvboxes i{height:29px;font-size:19px}#move .mvkeys{grid-template-columns:repeat(12,1fr);gap:6px}#move .mvkeys button{padding:4px 0 7px;font-size:16px}#move .mvwait canvas{width:138px}#move .mvcode{font-size:30px}#tmove{margin-top:4px;padding:4px 10px 7px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){#move .mvnote.busy,#tslots .cslot.away img{animation:none}}
+/* a friend's name on its own line, what you can do about them underneath */
+#flist>div:has(button){flex-wrap:wrap;gap:6px 8px;padding:8px 0}#flist .who{flex:1 1 calc(100% - 30px)}#flist button{flex:1;padding-inline:4px}
+@media (max-width:560px){#pkacts{display:grid;grid-template-columns:1fr 1fr;gap:10px}#pkacts .bbtn{margin:0;width:100%;padding-inline:6px}}

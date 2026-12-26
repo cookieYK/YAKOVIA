@@ -11,12 +11,14 @@
 //   POST /friends {own, name, at, act, to} says where that character is and gives back their friends and requests (see Names)
 //   POST /card   {own, card} keeps the page others see when they look this character up; {find} gives back the page of the character with that name
 //   POST /save  {act, ...} moves a character to another device, and keeps the online backup (see moves.js)
+//   POST /home  {own, name, home, who} keeps the layout of a home for visitors; {find} gives it back (see homes.js)
 //   POST /count  adds to the counts on the private stats page, which is at /stats (see stats.js)
 //   GET  /players  the public player pages: look anyone up, rankings, and how players have grown (see players.js)
 import { DurableObject } from "cloudflare:workers";
 import { stats } from "./stats.js";
 import { players, Growth } from "./players.js";
 import { Moves, SAVE_BYTES } from "./moves.js";
+import { Homes, HOME_BYTES } from "./homes.js";
 export { Stats } from "./stats.js";
 
 const PROTOCOL = 1, MAX_PLAYERS = 10, MAX_BYTES = 2000, MAX_PER_SECOND = 40, WORLDS = 20, EMPTY_FOR = 10 * 60 * 1000, SILENT_FOR = 20 * 1000;
@@ -78,6 +80,16 @@ export default {
       const got = await env.NAMES.getByName("all").move({ act: m.act, own: m.own, code: m.code, who: m.who, save: m.save }, request.headers.get("CF-Connecting-IP") || "");
       return got === null ? reply({ error: "slow down" }, 429) : got ? reply(got) : reply({ error: "bad request" }, 400);
     }
+    if (path === "/home") {
+      if (request.method !== "POST") return reply({ error: "post only" }, 405);
+      if (+request.headers.get("Content-Length") > HOME_BYTES * 3) return reply({ error: "too big" }, 413);
+      const text = await request.text();
+      let m = null;
+      if (text.length < HOME_BYTES * 2) try { m = JSON.parse(text); } catch {}
+      if (!m || typeof m !== "object") return reply({ error: "bad request" }, 400);
+      const got = await env.NAMES.getByName("all").home({ find: m.find, since: m.since, own: m.own, name: m.name, home: m.home, who: m.who }, request.headers.get("CF-Connecting-IP") || "");
+      return got === null ? reply({ error: "slow down" }, 429) : got ? reply(got) : reply({ error: "bad request" }, 400);
+    }
     if (path === "/count") {
       if (request.method !== "POST") return reply({ error: "post only" }, 405);
       const text = await request.text();
@@ -126,6 +138,7 @@ export class Names extends DurableObject {
     // cards: what anyone sees when they look a character up. Levels, dungeons, what they wear. Never where they are
     this.sql.exec("CREATE TABLE IF NOT EXISTS cards (own TEXT PRIMARY KEY, card TEXT NOT NULL)");
     this.growth = new Growth(this.sql, own => this.nameOf(own));
+    this.homes = new Homes(this);
     this.moves = new Moves(this.sql, (old, own) => this.carry(old, own), (map, from, most) => this.allow(map, from, most));
     this.places = new Map(); // where everyone is right now. Only ever kept in memory
     this.looked = new Map();
@@ -159,6 +172,7 @@ export class Names extends DurableObject {
       this.sql.exec("DELETE FROM shown WHERE own = ?", own);
       this.sql.exec("DELETE FROM cards WHERE own = ?", own);
       this.growth.forget(own);
+      this.homes.forget(own);
       this.places.delete(own);
     }
     if (key) this.sql.exec("INSERT INTO names (key, own) VALUES (?, ?)", key, own);
@@ -166,7 +180,7 @@ export class Names extends DurableObject {
   }
 
   minute(now) {
-    if (now - this.from > 60000) { this.from = now; this.asked.clear(); this.looked.clear(); this.found.clear(); this.kept.clear(); this.moves.forgetMinute(); }
+    if (now - this.from > 60000) { this.from = now; this.asked.clear(); this.looked.clear(); this.found.clear(); this.kept.clear(); this.moves.forgetMinute(); this.homes.forgetMinute(); }
   }
 
   // true the first `most` times a minute for this address
@@ -182,13 +196,34 @@ export class Names extends DurableObject {
     return got === undefined ? false : got;
   }
 
-  // a character has a new private key: its name, friends, card and history go with it
+  // a character has a new private key: its name, friends, card, home and history go with it
   carry(old, own) {
-    for (const t of ["names", "shown", "cards", "growth"]) this.sql.exec(`UPDATE ${t} SET own = ? WHERE own = ?`, own, old);
+    for (const t of ["names", "shown", "cards", "growth", "homes"]) this.sql.exec(`UPDATE ${t} SET own = ? WHERE own = ?`, own, old);
     this.sql.exec("UPDATE friends SET a = ? WHERE a = ?", own, old);
     this.sql.exec("UPDATE friends SET b = ? WHERE b = ?", own, old);
     this.places.delete(old);
     this.growth.at = 0;
+  }
+
+  home(m, from) {
+    const got = typeof m.find === "string" ? this.homes.find(m, from) : this.homes.keep(m, from);
+    return got === undefined ? false : got;
+  }
+
+  // does this private key hold a name? Also keeps the capitals as the player wrote them
+  holds(own, name) {
+    const mine = this.sql.exec("SELECT key FROM names WHERE own = ?", own).toArray()[0], neat = tidy(name);
+    if (mine && neat && nameKey(neat) === mine.key && this.nameOf(own) !== neat) this.sql.exec("INSERT INTO shown (own, name) VALUES (?1, ?2) ON CONFLICT (own) DO UPDATE SET name = ?2", own, neat);
+    return !!mine;
+  }
+
+  byName(name) {
+    const key = nameKey(name);
+    return key && key !== NOBODY ? this.holder(key) : null;
+  }
+
+  areFriends(a, b) {
+    return typeof b === "string" && !!this.sql.exec("SELECT 1 AS x FROM friends WHERE state = 1 AND (a = ?1 AND b = ?2 OR a = ?2 AND b = ?1)", a, b).toArray()[0];
   }
 
   // only a character that holds a name has a card, and only its own private key can change it
