@@ -11,6 +11,9 @@ much an original 3DS can draw.
 - `host/check.sh <folder>`: plays the game on a computer, checks it and saves pictures of both screens
 - `download/yakovia.3dsx`: the build the QR code points to
 
+**The goal is to play online with everyone else**, in the same worlds as the web, Android and desktop versions. So speeds, damage,
+timings and room shapes are kept the same as the web game's, and online play will use the messages `server/` already passes on.
+
 ## Playing it on a 3DS
 
 It needs custom firmware. In FBI (2.4.13 or newer) choose Remote Install, Scan QR Code, then open Yakovia from the
