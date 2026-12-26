@@ -8,6 +8,7 @@ and fight through random rooms and big bosses. Plays with touch, keyboard or con
 - `lib/`: the 3D library (three.js r128) and fonts, bundled so the game works offline
 - `android/`: wraps the game as an Android app
 - `desktop/`: wraps the game as a Windows and Linux app
+- `dual/`: a separate version for devices with two screens, starting with the Nintendo 3DS (an early test)
 - `web/`: turns the game into a website, for iPhone, iPad, Mac and anything else with a browser
 
 **Play in a browser:** open [cookieyk.github.io/YAKOVIA](https://cookieyk.github.io/YAKOVIA/). On an iPhone or iPad, tap Share,
