@@ -1,6 +1,7 @@
 // Runs the web game in its own window and offers updates from GitHub releases.
 const { app, BrowserWindow, ipcMain, net, protocol } = require("electron");
 const { autoUpdater, CancellationToken } = require("electron-updater");
+const fs = require("fs");
 const path = require("path");
 const { pathToFileURL } = require("url");
 
@@ -70,6 +71,18 @@ async function checkForUpdate() {
 }
 
 ipcMain.on("version", (e) => { e.returnValue = VERSION; });
+// Photo mode: keeps a picture in the Pictures folder. Answers "" when it worked.
+ipcMain.handle("picture", async (e, data, name) => {
+  if (typeof data !== "string" || !/^Yakovia-[\d-]+\.jpg$/.test(name)) return "It could not be saved.";
+  try {
+    const folder = path.join(app.getPath("pictures"), "Yakovia");
+    await fs.promises.mkdir(folder, { recursive: true });
+    await fs.promises.writeFile(path.join(folder, name), Buffer.from(data, "base64"));
+    return "";
+  } catch {
+    return "It could not be saved.";
+  }
+});
 ipcMain.on("exit", () => app.quit());
 ipcMain.on("update-cancel", () => { if (download) download.cancel(); });
 ipcMain.on("update-start", async () => {

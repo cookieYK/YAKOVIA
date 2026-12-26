@@ -1,9 +1,15 @@
 package com.cookieyk.yakovia;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -15,6 +21,7 @@ import android.webkit.WebViewClient;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 
 /** Runs the web game full screen. All files come from inside the APK. */
 public class MainActivity extends Activity {
@@ -91,6 +98,41 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void cancelUpdate() {
             updater.cancel();
+        }
+
+        /** Photo mode: puts a picture in the phone's gallery. Answers "" when it worked, or what went wrong. */
+        @JavascriptInterface
+        public String savePicture(String data, String name) {
+            if (Build.VERSION.SDK_INT < 29 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[] {Manifest.permission.WRITE_EXTERNAL_STORAGE}, 1);
+                return "Allow Yakovia to save pictures, then tap Save again.";
+            }
+            ContentResolver resolver = getContentResolver();
+            ContentValues about = new ContentValues();
+            about.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+            about.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
+            if (Build.VERSION.SDK_INT >= 29) {
+                about.put("relative_path", "Pictures/Yakovia");
+                about.put("is_pending", 1);
+            }
+            Uri uri = null;
+            try {
+                byte[] picture = Base64.decode(data, Base64.DEFAULT);
+                uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, about);
+                try (OutputStream out = resolver.openOutputStream(uri)) {
+                    out.write(picture);
+                }
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues ready = new ContentValues();
+                    ready.put("is_pending", 0);
+                    resolver.update(uri, ready, null, null);
+                }
+                return "";
+            } catch (IOException | RuntimeException e) {
+                if (uri != null) resolver.delete(uri, null, null);
+                return "It could not be saved.";
+            }
         }
 
         @JavascriptInterface
