@@ -465,7 +465,7 @@ button.pad{animation:padin .2s ease-out}.mkcols.in{animation:colsin .24s cubic-b
 :is(#end,#title,#tmain,#tmake,#bag){top:calc(-1*var(--up,0px)/var(--z,1))!important;border-top:calc(var(--up,0px)/var(--z,1)) solid transparent!important;background-origin:border-box!important}
 :is(.card,#crew,#notes,#update){border-top:calc(var(--up,0px)/var(--z,1)) solid transparent;background-origin:border-box}
 #uisize{display:flex;align-items:center;gap:8px}#uisize button{min-width:44px;width:44px;height:36px;padding:0;font-size:22px}#uisize button:disabled{opacity:.4}#uisize span{min-width:44px;text-align:center}
-</style>
+</style><link rel="stylesheet" href="lib/walls.css">
 <div id="stage" class="title">
 <div class="hud"><div><div id="hp" role="meter" aria-label="Health"><i></i><b></b></div><div id="loot"></div><div id="buffs" style="color:var(--teal)"></div><div id="tri"></div></div><button id="mapbox" aria-label="Open the map"><canvas id="map" width="248" height="248"></canvas><b id="floor"></b></button></div>
 <button id="wmap" aria-label="Open the map" hidden><canvas width="240" height="240"></canvas><img id="skynow" alt="" hidden></button>
@@ -502,7 +502,7 @@ button.pad{animation:padin .2s ease-out}.mkcols.in{animation:colsin .24s cubic-b
 <div id="tmode" hidden><h1></h1><div id="tways"><button id="wworld">Play online<small>Meet other players in the open world</small></button><button id="wfriend">Play with friends<small>A private world with its own code</small></button><button id="wsolo">Play solo<small>No internet needed</small></button></div>
 <div id="tfriend" hidden><div id="tpals" hidden></div><button id="whost">Host a world</button><p>Or enter a friend's code</p><div id="boxes" role="status"></div><div id="letters"></div></div><p id="twait" role="status"></p><div id="tmfoot"><button id="wback">Back</button><button id="wjoin" hidden>Join</button></div></div></div>
 <div id="fade"></div>
-<div id="end" hidden><h1></h1><p></p><div id="erun"></div><div id="eloot"></div><div id="xp"></div><button id="again" hidden><span></span><small></small><small class="hard"></small></button><button id="go">Back to the lobby</button></div>
+<div id="end" hidden><div id="ebox"><h1></h1><div id="ein"><p></p><div id="erun"></div><div id="eloot"></div><div id="xp"></div></div><div id="efoot"><button id="again" hidden><span></span><small></small><small class="hard"></small></button><button id="go">Back to the lobby</button></div></div></div>
 </div>
 <div id="bigmap" class="card" role="dialog" aria-modal="true" aria-labelledby="mhead" hidden><div><h1 id="mhead">The wilds</h1><div id="mbody"><div id="mview"><canvas id="mcv" width="960" height="960"></canvas><div id="mzoom"><button id="mzin" aria-label="Zoom in">+</button><button id="mzout" aria-label="Zoom out">&minus;</button><button id="mme" aria-label="Show where I am"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2l8 19-8-5-8 5z" fill="currentColor"/></svg></button></div></div><div id="mside"><div id="mfloors"></div><ul id="mlist"></ul></div></div><div class="cfoot"><span id="mnote"></span><button id="mclose">Close</button></div></div></div>
 <div id="howto" class="card" role="dialog" aria-modal="true" aria-labelledby="hhead" hidden><div><h1 id="hhead">How to play</h1><div id="hlist"></div><div class="cfoot"><button id="hbind">Change controls</button><button id="hclose">Got it</button></div></div></div>
@@ -954,7 +954,7 @@ function ladder(r,add){const x=ladderAt(r)*3.95,hue=0xffd98a,box=(w,h,d,px,py,pz
  for(const k of[-1,1])box(.2,.2,.2,x+k*.8,.1,-4.9,theme.stone[2]);r.solids.push([x-.55,x+.55,-5.7,-5.05,Infinity])}
 let runFrom=null,atLadder=false;
 function ladderTick(){const L=ladderAt(cur);if(!L)return;const p=P.m.position,on=(q)=>Math.abs(p.x-L*3.95)<.75+q&&p.z<-4.1+q;if(!on(.35))atLadder=false;else if(!atLadder&&on(0)&&!climb&&!win){atLadder=true;askOut()}}
-function askOut(){const q=$("queue"),el=$("modes");firing=padFire=false;P.swing=0;q.querySelector("h1").textContent="Climb out?";q.querySelector("p").textContent="This ends the run. You lose everything you picked up in here and keep the gear you came in with.";$("party").textContent="";el.innerHTML="";
+function askOut(){const q=$("queue"),el=$("modes");el.className="risky";firing=padFire=false;P.swing=0;q.querySelector("h1").textContent="Climb out?";q.querySelector("p").textContent="This ends the run. You lose everything you picked up in here and keep the gear you came in with.";$("party").textContent="";el.innerHTML="";
  for(const[n,go]of[["Climb out",climbOut],["Keep going",()=>{q.hidden=true}]]){const b=document.createElement("button");b.textContent=n;b.onclick=go;el.append(b)}q.hidden=false;SFX.play("open")}
 // leaving a run early
 function giveUp(){const b=runFrom,least=(now,was)=>{for(const k in now)if(!isGear(k))now[k]=Math.min(now[k]||0,was[k]||0)};
@@ -1636,7 +1636,7 @@ function winTick(dt){win.t+=dt;for(const m of[P.m,...(pet?[pet.m]:[]),...allies.
  if(win.t>3.6+(win.more||0)){win=null;$("fade").style.opacity=0;$("stage").classList.remove("won");finish(true)}}
 function finish(won){tally(won?"clear":"death");if(dying){upAgain();$("stage").classList.remove("won")}playing=false;crewed=!!run;leaveRun();if(won){FAME.cleared(dest,tierOn);LOG.won(dest);TROPHY.won(dest);JOBS.did("clear",1,{at:dest,tier:tierOn})}INFUSE.ran(won);FAME.later();const best=topTier(dest),opened=won&&tierOn>=best&&best<MAXTIER;if(opened){stat.tier={...stat.tier,[dest]:tierOn+1};try{localStorage.setItem("dgstat",JSON.stringify(stat))}catch(e){}}$("again").hidden=!won;if(won)offerMore();$("bag").hidden=$("queue").hidden=true;died=!won;$("go").textContent=won?ZONES[dest]?"Back outside":"Back to town":"Drop back in";award();COMFY.results(won);$("tracker").hidden=true;$("xpdrops").textContent="";if(won){for(const k of["coin","gel","cloth","iron","core"])bank[k]=(bank[k]||0)+haul[k];lastHaul={...haul}}
  try{localStorage.setItem("dgbank",JSON.stringify(bank))}catch(e){}
- $("end").hidden=false;J.intro=null;$("cut").hidden=true;$("combo").hidden=true;$("end").querySelector("h1").textContent=won?tierOn>1?"Difficulty "+tierOn+" cleared":"You cleared the dungeon":"You fell";
+ $("end").hidden=false;$("end").classList.toggle("fell",!won);$("ein").scrollTop=0;J.intro=null;$("cut").hidden=true;$("combo").hidden=true;$("end").querySelector("h1").textContent=won?tierOn>1?"Difficulty "+tierOn+" cleared":"You cleared the dungeon":"You fell";
  $("end").querySelector("p").textContent=won?"Your loot is safe in your vault.":"You lost the materials from this run, but you keep your gear"+(haul.gear&&haul.gear.length?", what you found":"")+" and your soul dust.";lootRow(won);
  if(opened&&tierOn>1)$("end").querySelector("p").textContent+=" That is your best yet.";
  const fresh=Object.keys(UNLOCK).filter(k=>unlocked(k)&&!had.has(k));if(fresh.length)$("end").querySelector("p").textContent+=" New in Character: "+fresh.map(k=>UNLOCK_NAME[k]).join(", ")+".";
@@ -3120,6 +3120,10 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
+ ["0.4.13",
+  "Every menu now belongs to the same world: purple brick walls, gold banners and chunky stone buttons. The dungeon door, end of a run, map, bank, shops, your book, character screens and all the small ones.",
+  "The end of a run keeps its buttons in view, however much you brought back.",
+  "The big map fits whole on a phone held sideways, and so does your hero on the character screen."],
  ["0.4.12",
   "See what someone is wearing. Tap another player in town for a close look at their gear, stones and pet. With keys or a controller, stand next to them and press Inspect.",
   "Emotes: wave, cheer, sit, dance, laugh and bow. Tap the smiley, press T, or use the D-pad in town. Everyone nearby sees them, and townsfolk answer.",
@@ -3356,10 +3360,10 @@ function panel(){const q=$("queue"),d=DUNGEONS[dest],ok=open_(dest);q.querySelec
  q.querySelector("p").textContent=d.tell?d.tell+(d.hard?"":" Wear at least 2 pieces of armor or hits hurt double.")+" You are wearing "+armorPieces()+" of 4."+spoils(dest):dest==="ruins"?"Two floors. Find the stairs to find the boss. You start with your fists unless you have a weapon equipped. "+(net?"Everyone who goes in together shares one dungeon. Each of you gets your own loot.":"Other players here are stand-ins."):!ok?"Closed for now. It is being rebuilt with new rooms and will open again in a later update.":dest==="crypt"?"Three floors, and only one hides the boss. Skeletons guard iron ore, iron armor and better weapons. Wear at least 2 pieces of armor or hits hurt double. You are wearing "+armorPieces()+" of 4.":"Four floors. Tougher enemies that hit two or three times as hard. Bring a full set of armor. You are wearing "+armorPieces()+" of 4.";
  for(const b of $("modes").children)b.disabled=!ok&&b.id!=="notnow"}
 // the portal at your homestead reaches every town that has one
-function portals(){const q=$("queue"),el=$("modes");q.querySelector("h1").textContent="House portal";q.querySelector("p").textContent="Which town do you want to go to?";$("party").textContent="";el.innerHTML="";
+function portals(){const q=$("queue"),el=$("modes");el.className="";q.querySelector("h1").textContent="House portal";q.querySelector("p").textContent="Which town do you want to go to?";$("party").textContent="";el.innerHTML="";
  for(const k in TOWNS){const T=TOWNS[k],b=document.createElement("button"),t=document.createElement("small");b.textContent=T.name;t.textContent=T.about;b.append(t);b.onclick=()=>{dismiss();travel(k,[T.portal.x,T.portal.z+1.7],0)};el.append(b)}
  const no=document.createElement("button");no.id="notnow";no.textContent="Not now";no.onclick=dismiss;el.append(no)}
-function modes(){const el=$("modes");el.innerHTML="";if(net){crewModes(el);return}const waiting=["Jump right in","1 waiting","2 waiting"];
+function modes(){const el=$("modes");el.className="";el.innerHTML="";if(net){crewModes(el);return}const waiting=["Jump right in","1 waiting","2 waiting"];
  ["Solo","Duo","Trio"].forEach((n,i)=>{const b=document.createElement("button");b.textContent=n;const t=document.createElement("small");t.textContent=waiting[i];b.append(t);b.onclick=()=>join(i+1);el.append(b)});const no=document.createElement("button");no.id="notnow";no.textContent="Not now";no.onclick=dismiss;el.append(no);$("party").textContent="";panel()}
 function join(n,crew){if(!open_(dest))return;ground_();size=n;run=null;const s=stopOf(dest);
  // friends who are back at camp turn up beside you

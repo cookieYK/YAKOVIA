@@ -1,0 +1,66 @@
+/* Every menu is built from the same wall: the brick frame, gold banner and stone buttons of brick.css. Loaded after the styles in index.html, so it has the last word on looks and leaves layout to them */
+:root{--bw:18px;--dark:var(--wall),radial-gradient(120% 90% at 50% 0,#2c1b60,#170d36 75%);--drop:0 0 0 3px #0b0620,0 8px 0 3px #0b0620,0 18px 40px rgba(4,0,20,.6);--ribbon:linear-gradient(#ffe08c 0 12%,#ffc857 12% 82%,#d99a2e 82%)}
+@media(max-width:480px),(max-height:480px){:root{--bw:14px}}
+/* the frame */
+:is(#queue,#ebox,.card>div,#ccard,#ncard,#ucard,#mkpane,#tbody,#bk,#packbox,#bkmenu>div,#stage #vault:not(.bank)){border:var(--bw) solid #3a2480;border-image:var(--brick) 24/var(--bw) round;border-radius:0;background-clip:padding-box;box-shadow:var(--drop)}
+:is(#queue,#ebox,.card>div,#ccard,#ncard,#ucard,#mkpane,#tbody,#bk,#packbox,#bkmenu>div,#stage #vault.soulst){background:var(--dark);background-clip:padding-box}
+/* the banner across the top edge */
+:is(#queue,#ebox,.card>div,#ccard,#ncard,#ucard,#mkpane)>h1{flex:none;position:relative;z-index:1;width:max-content;max-width:calc(100% - 44px);box-sizing:border-box;margin:calc(-17px - var(--bw)*.75) auto 10px;padding:2px 26px 4px;font:italic 800 24px/1.25 var(--head);letter-spacing:.02em;text-transform:uppercase;text-align:center;color:#2a1204;text-shadow:none;background:var(--ribbon);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);animation:none}
+#stage #vault h1{width:max-content;max-width:calc(100% - 90px);margin:0 auto 8px;padding:1px 26px 3px;font-size:22px;color:#2a1204;background:var(--ribbon);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}.short #stage #vault h1,#stage.short #vault h1{font-size:18px;margin-bottom:5px}
+/* the buttons. A colour is four values, so gold, red and green ones are the same stone */
+:is(#modes,#ebox,.cfoot,#btabs,#blist,#cfoot,#clist,#ucard,#tfoot,#tmain,#tmode,#mkfoot,#mlist,#invite,#offer,#rejoin) button{--s:#5a3fa8;--hi:#8e72e4;--lo:#35217a;--tx:#f4eeff;--sub:#cdbdf5;color:var(--tx);background:var(--s);border:0;border-radius:3px;clip-path:none;transform:none;text-shadow:none;box-shadow:inset 0 3px 0 var(--hi),inset 0 -5px 0 var(--lo),0 0 0 3px #0b0620}
+:is(#modes,#ebox,#tmain,#tmode,#mlist,#invite,#offer) button small{color:var(--sub);opacity:1}
+:is(#modes,#ebox,.cfoot,#btabs,#blist,#cfoot,#ucard,#tfoot,#tmain,#tmode,#mkfoot,#invite,#offer) button:active:not(:disabled){box-shadow:inset 0 2px 0 var(--hi),inset 0 -2px 0 var(--lo),0 0 0 3px #0b0620;translate:0 2px}
+#modes button:not(#notnow):first-child,#ebox #again,.cfoot #hclose,.cfoot #bclose2,.cfoot #gok,#cfoot #cclose,#ucard #ugo,#tfoot #tgo,#tmain #tplay,#mkfoot #mdone,#tmode #wworld,#tmode #whost,#tmode #wjoin,#btabs button[aria-pressed=true],#invite #ijoin{--s:#ffc857;--hi:#ffe9a8;--lo:#c98a24;--tx:#2a1204;--sub:#6b3f06}
+#tfoot #tdel,#cfoot #cleave{--s:#a8324c;--hi:#e0647c;--lo:#6d1730;--tx:#fff}
+#modes{padding:3px}#modes button{padding:9px 4px 12px}#modes #notnow{padding:6px 5px 9px}#queue #party:empty{display:none}
+:is(.cfoot,#cfoot) button{padding:9px 18px 12px}.cfoot,#cfoot,#ucard div:last-child{padding:3px}
+/* closing: one red stone */
+#ncard #nclose,#vault #vclose,#bag #bclose,#bankView #bkclose{display:grid;place-content:center;color:#fff;background:#ff5a70;border:0;border-radius:3px;box-shadow:inset 0 3px 0 #ff9aa6,inset 0 -4px 0 #b02a48,0 0 0 3px #0b0620;padding:0 0 3px}
+#ncard #nclose{top:-26px;right:-24px}#vault #vclose{top:1px;right:1px}
+/* cards: how to play, controls, map, friends, notes, update */
+.card>div,#ccard,#ncard{padding:0 16px 14px}#ucard{padding:0 16px 18px}#ucard h1{margin-bottom:14px}
+.card,#notes,#crew{padding-top:46px;box-sizing:border-box}@media(max-height:480px) and (min-width:560px){.card,#notes,#crew{padding:32px 24px 14px}}
+#btabs{padding:3px;gap:9px}#btabs button{padding:8px 6px 11px}#blist button{box-shadow:inset 0 2px 0 var(--hi),inset 0 -3px 0 var(--lo),0 0 0 2px #0b0620;margin:3px}
+#mlist button{background:rgba(11,6,32,.45);box-shadow:none;border-radius:2px}#mlist button:hover{background:#33206e}
+#mview{border-radius:3px;box-shadow:0 0 0 3px #0b0620}#mzoom button{color:#f4eeff;background:#5a3fa8;border:0;border-radius:3px;box-shadow:inset 0 2px 0 #8e72e4,inset 0 -3px 0 #35217a,0 0 0 2px #0b0620}
+/* the end of a run: a wall with light bursting from behind it. What you got scrolls, the buttons stay */
+#end{padding:44px 16px 16px;gap:0;overflow:hidden;grid-template:minmax(0,1fr)/minmax(0,1fr);place-content:stretch;place-items:center;background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,200,87,.13) 0 4deg,transparent 4deg 11deg),radial-gradient(circle at 50% 45%,rgba(70,40,150,.9),rgba(12,6,32,.95) 70%)}#end.fell{background:radial-gradient(circle at 50% 45%,rgba(90,25,50,.75),rgba(12,6,32,.95) 70%)}
+#ebox{display:flex;flex-direction:column;box-sizing:border-box;width:min(720px,100%);max-height:100%;padding:0 12px 10px;animation:cardin .4s cubic-bezier(.2,1.35,.4,1)}
+#ein{display:grid;justify-items:center;gap:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2px 4px 6px;scrollbar-width:thin;scrollbar-color:#8e72e4 transparent}
+#efoot{flex:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:12px;padding:10px 4px 5px}#efoot button{padding:10px 24px 13px}#efoot #go{min-width:150px}
+#eloot div{background:#33206e;border:0;border-radius:3px;box-shadow:inset 0 2px 0 #6a4fc0,inset 0 -3px 0 #1d1048,0 0 0 2px #0b0620}#eloot .fine{background:#6b4312;box-shadow:inset 0 2px 0 #ffc857,inset 0 -3px 0 #3d2406,0 0 0 2px #0b0620}
+@media(max-height:480px){#end{padding:30px 24px 10px}#ein{gap:7px}#efoot{padding-top:6px}#efoot button{padding:6px 20px 9px}:is(#ebox,.card>div,#ccard,#ncard)>h1{font-size:21px;margin-bottom:7px}}
+/* bank */
+#bk,#packbox{padding:5px;border-width:14px;border-image-width:14px}#bankView button:not(.bi){border:0;border-radius:3px;box-shadow:inset 0 2px 0 #8e72e4,inset 0 -3px 0 #35217a,0 0 0 2px #0b0620}#bankView :is(#bkqty,#bktabs) button{box-shadow:none}#bankView #bkqty button.on,#bankView #bkhead button.on{box-shadow:inset 0 2px 0 #ffe9a8,inset 0 -3px 0 #c98a24}#bankView #bktabs button{border:2px solid #0b0620;border-left:0;border-radius:0 3px 3px 0;translate:-3px 0}#bankView #bktabs button.on{translate:3px 0}
+#bankView .bi{border-radius:3px;background:rgba(74,50,150,.45);box-shadow:inset 0 2px 0 rgba(11,6,32,.7)}:is(#bkhead label,#bkqty,#bkme){border-radius:3px}
+/* the merchant, benches, bounty board, station: their own paper or stone, set into the wall */
+#stage #vault:not(.bank){padding:10px 12px 12px}#stage.short #vault:not(.bank){padding:6px 10px 8px;top:4px;max-height:calc(100% - 14px)}
+#vault.soulst .itabs button,#vault.soulst .iact .go{border:0;border-radius:3px;background:#3f2b85;color:#e6dcff;box-shadow:inset 0 2px 0 #6a4fc0,inset 0 -4px 0 #251458,0 0 0 2px #0b0620}#vault.soulst .itabs button[aria-pressed=true],#vault.soulst .iact .go:not(:disabled){background:#ffc857;color:#2a1204;box-shadow:inset 0 2px 0 #ffe9a8,inset 0 -4px 0 #c98a24,0 0 0 2px #0b0620}
+#vault.soulst .iact .go:disabled{opacity:.5}.itabs{padding:2px;gap:9px}.itabs button{border:0}
+/* your book: still a book, bound in brick */
+#tome::before{border:var(--bw) solid #3a2480;border-image:var(--brick) 24/var(--bw) round;border-radius:0;background:#24145a;box-shadow:var(--drop)}#tome{padding:var(--bw) calc(var(--bw) + var(--tab)) var(--bw) var(--bw)}#sheet{border-radius:2px}#tabs button{border-radius:0 3px 3px 0;border-color:#0b0620;box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -4px 0 rgba(0,0,0,.28)}
+#turn button{color:#2a1204;background:#ffc857;border:0;border-radius:3px;box-shadow:inset 0 2px 0 #ffe9a8,inset 0 -4px 0 #c98a24,0 0 0 2px #0b0620}
+/* choosing and making a hero */
+#mkpane{padding:0 10px 10px}#mkfoot{padding:3px}#mkfoot button{border-radius:3px}#mkfoot #mdone{border:0;text-shadow:none;color:var(--tx);background:var(--s);box-shadow:inset 0 3px 0 var(--hi),inset 0 -5px 0 var(--lo),0 0 0 3px #0b0620;padding:5px 9px 9px}#mkpane::before,#mkpane::after{display:none}#tmake #mkpane>h1{font-size:21px}#mkname,#mkpane .mkval,#mkpane .mkcols{border-radius:3px}
+#tslots .cslot{border:0;border-radius:3px;background:#33206e;box-shadow:inset 0 3px 0 #6a4fc0,inset 0 -5px 0 #1d1048,0 0 0 3px #0b0620;transform:none}#tslots .cslot[aria-pressed=true]{background:#5a3fa8;box-shadow:inset 0 3px 0 #8e72e4,inset 0 -5px 0 #35217a,0 0 0 3px #ffc857}
+#tways button{box-shadow:inset 0 4px 0 var(--hi),inset 0 -7px 0 var(--lo),0 0 0 3px #0b0620}#boxes i{border-radius:3px;border-color:#0b0620}#letters button{box-shadow:inset 0 2px 0 var(--hi),inset 0 -3px 0 var(--lo),0 0 0 2px #0b0620}
+#tmain{gap:17px}@media(max-height:480px){#tmain{gap:12px}}#tmain #tmore{gap:16px}
+/* buttons that sit on paper keep their colours and take the same shape */
+:is(.set,#fadd,.job,.acts,.yact,#flist,#fasks,#fcard,#fhave,.htop,.ltabs) button,#stage #fnameme,.cats button{border:0;border-radius:3px;transform:none;box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(60,30,0,.26),0 0 0 2px #3b2614}
+:is(.set,#fadd,.job,.acts,.yact,#flist,#fasks,#fcard,#fhave) button:active:not(:disabled){box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(60,30,0,.26),0 0 0 2px #3b2614;translate:0 2px}
+.cats button{padding-bottom:8px;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(60,30,0,.24),0 0 0 2px #3b2614}.cats{gap:8px;padding:2px}.cats button[aria-pressed=true]{box-shadow:inset 0 2px 0 #9a6ae0,inset 0 -3px 0 #3d1f73,0 0 0 2px #0b0620}
+/* the map fits whole when the screen is low */
+@media(max-height:480px){#bigmap{--mr:164px}}
+/* what pops up while you play: the same purple stone in place of navy */
+:is(#downed,#offer,#invite,#rejoin,#tracker,#tag){background:rgba(29,17,74,.94);border-color:#8e72e4;border-radius:3px;box-shadow:0 0 0 2px #0b0620,3px 4px 0 1px #0b0620}#invite{border-color:#ffc857}#downed{border-left-color:var(--hp)}#offer{border-left-color:#7dff9a}
+:is(#toast,#signs div){background:#1d114a;border-color:#8e72e4;box-shadow:0 0 0 2px #0b0620,3px 4px 0 1px rgba(11,6,32,.8)}
+#wmap,#mapbox canvas{border-color:#8e72e4;border-radius:3px;box-shadow:0 0 0 3px #0b0620,3px 5px 0 2px #0b0620}
+.short #bigmap .cfoot{margin-top:4px}
+#toast{border-left-color:var(--c,var(--teal))}
+#tmode #tways #wsolo{background:var(--s)}#queue{padding-bottom:9px}
+@media(max-width:480px){#tfoot{gap:9px}#tfoot button{white-space:nowrap;padding:10px 9px 13px;font-size:13px}#tfoot #tgo{padding:12px 13px 15px;font-size:18px}}
+.cfoot #gdone,#modes.risky button:last-child,#ebox #again[hidden]+#go{--s:#ffc857;--hi:#ffe9a8;--lo:#c98a24;--tx:#2a1204;--sub:#6b3f06}#modes.risky button:not(#notnow):first-child{--s:#a8324c;--hi:#e0647c;--lo:#6d1730;--tx:#fff}
+@media(max-height:480px){#tbody{flex-direction:row;align-items:stretch}#tbody #tinfo{flex:0 0 46%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;background:rgba(11,6,32,.35)}}
+@media(min-aspect-ratio:21/20){#mkpane{top:max(26px,calc(env(safe-area-inset-top,0px)/var(--z,1) + 14px))}}
+#mkpane>h1{white-space:normal}@media(max-height:480px){#tview{grid-template-rows:minmax(0,1fr)}}
