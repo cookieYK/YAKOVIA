@@ -76,16 +76,25 @@ export class Growth {
     if (more > 0) { card = { ...card, l: [...card.l, ...old.l.slice(-more)], x: Array.isArray(card.x) && Array.isArray(old.x) ? [...card.x, ...old.x.slice(card.x.length)] : card.x }; text = JSON.stringify(card); }
     const now = row(card), was = row(old);
     // what someone starts a new skill with is not something they gained today
-    if (more < 0) for (let i = old.l.length; i < XP; i++) { was[i] = now[i]; was[XP + i] = now[XP + i]; }
+    if (more < 0) {
+      const start = r => { for (let i = old.l.length; i < XP; i++) { r[i] = now[i]; r[XP + i] = now[XP + i]; } return r; };
+      start(was);
+      this.redo(own, start);
+    }
     // older versions of the game did not send xp. The first real number is where counting starts, not something they gained today
     if (!Array.isArray(old.x) && Array.isArray(card.x)) {
       const real = r => { for (let i = XP; i < CLEARS; i++) r[i] = now[i]; return r; };
       real(was);
-      for (const g of this.sql.exec("SELECT day, was, now FROM growth WHERE own = ?", own).toArray()) this.sql.exec("UPDATE growth SET was = ?3, now = ?4 WHERE own = ?1 AND day = ?2", own, g.day, JSON.stringify(real(grown(g.was))), JSON.stringify(real(grown(g.now))));
+      this.redo(own, real);
     }
     this.sql.exec("INSERT INTO growth (own, day, was, now) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (own, day) DO UPDATE SET now = ?4", own, day, JSON.stringify(was), JSON.stringify(now));
     if (this.cleaned !== day) { this.cleaned = day; this.sql.exec("DELETE FROM growth WHERE day < ?", day - KEEP_DAYS); }
     return text;
+  }
+
+  // the same change to every day kept for someone
+  redo(own, f) {
+    for (const g of this.sql.exec("SELECT day, was, now FROM growth WHERE own = ?", own).toArray()) this.sql.exec("UPDATE growth SET was = ?3, now = ?4 WHERE own = ?1 AND day = ?2", own, g.day, JSON.stringify(f(grown(g.was))), JSON.stringify(f(grown(g.now))));
   }
 
   forget(own) { this.sql.exec("DELETE FROM growth WHERE own = ?", own); this.at = 0; }
