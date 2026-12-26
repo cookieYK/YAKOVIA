@@ -1561,7 +1561,7 @@ function drop(kind,x,z){if(cur&&cur.cells)[x,z]=tuck(x,z,.25);const m=new THREE.
 const againFor=k=>[10,20,35][Math.min(2,(k.startsWith("weapon:")?ARMS.includes(valOf(k))?0:1:(SETS[valOf(k)]||{tier:2}).tier===3?2:(SETS[valOf(k)]||{tier:1}).tier?1:0))];
 const BUFF={rapid:"Faster attacks",power:"Double damage",triple:"Wider attack",boots:"Fast boots",maxhp:"More health"};
 function take(k,n=1){if(isGear(k)&&gear.owned[ownKey(k)]){const c=againFor(k);haul.coin+=c;say("You already have "+nameOf(k)+". It became "+c+" coins");hud();return true}
- if(k.startsWith("weapon:")){gainWeapon(k);return true}if(k.startsWith("gear:")){gain(k);return true}if(INFUSE.isGem(k)){for(let i=0;i<n;i++)INFUSE.take(k);hud();return true}if(DRINKS[k]){addPotion(n,k);say(nameOf(k)+(n>1?" x"+n:""))}else if(k==="heart"){if(P.hp>=P.max)return false;P.hp++}
+ if(k.startsWith("weapon:")){gainWeapon(k);return true}if(k.startsWith("gear:")){gain(k);return true}if(INFUSE.isGem(k)){for(let i=0;i<n;i++)INFUSE.take(k);hud();return true}if(DRINKS[k]){addPotion(n,k);say(nameOf(k)+(n>1?" x"+n:""))}else if(k==="heart"){if(P.hp>=P.max)return false;P.hp=Math.min(P.max,P.hp+1)}
  else if(k in haul&&k!=="xp"){haul[k]+=n;if(n>1)say("+"+n+" "+nameOf(k).toLowerCase())}
  else{if(k==="maxhp"){P.max++;P.hp++}else P[k]=true;if(k!=="maxhp"||!P.list.includes(BUFF[k]))P.list.push(BUFF[k]);say(BUFF[k]+" for this run")}
  hud();return true}
@@ -3126,7 +3126,8 @@ const NOTES=[
   "Exploding barrels: anything red blows up. Hit one, then get clear. They hurt enemies and you, and set each other off",
   "Hanging loads: hit the winch to drop one on whoever is underneath",
   "Secret rooms: look for a cracked wall with light coming through, and break it to find a better chest",
-  "New bounty: find a secret room"],
+  "New bounty: find a secret room",
+  "Hearts no longer trail behind you at full health. They wait where they fell until you need them"],
  ["0.4.13",
   "Every menu now belongs to the same world: purple brick walls, gold banners and chunky stone buttons. The dungeon door, end of a run, map, bank, shops, your book, character screens and all the small ones.",
   "The end of a run keeps its buttons in view, however much you brought back.",
