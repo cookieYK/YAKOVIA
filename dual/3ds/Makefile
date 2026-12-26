@@ -201,6 +201,9 @@ $(OUTPUT).3dsx	:	$(OUTPUT).elf $(_3DSXDEPS)
 
 $(OFILES_SOURCES) : $(HFILES)
 
+# dungeons must come out exactly as they do in the web game, so no shortcuts with the numbers here
+dungeon.o : CXXFLAGS += -fno-fast-math
+
 $(OUTPUT).elf	:	$(OFILES)
 
 #---------------------------------------------------------------------------------
