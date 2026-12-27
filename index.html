@@ -3153,6 +3153,8 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
+ ["0.4.27",
+  "Settings has an FPS counter: turn it on under Graphics to see your frames per second in the corner of the screen"],
  ["0.4.26",
   "New weapon: Big Fella's Fists, a rare drop from the Big Fella. A left, a right and a pound with both, and a special that leaps up and breaks the floor",
   "New weapon: Dragon Claws, a rare drop from the two dragons. One claw burns, the other chills, and the special is one fast swipe after another"],
@@ -3418,7 +3420,7 @@ const APP=window.YakoviaApp;let leaving=false;
 function quitGame(){if(playing&&!leaving){leaving=true;showExit();return}leaving=false;if(playing)giveUp();SFX.play("tap");showTitle()}
 function showExit(){$("setexit").hidden=titled||!!queue;$("exit").textContent=leaving?"Tap again, run is lost":"Quit"}
 function keyTable(){const k=n=>bindName("keys",n),p=n=>bindName("pad",n),el=$("keys");el.innerHTML="";for(const[a,b,c]of[["","Keyboard","Controller"],["Attack","Click or "+k("attack"),p("attack")+" or "+p("attack2")],["Weapon spell",k("use"),p("spell")],["Jump",k("jump"),p("jump")],["Roll",k("roll"),p("roll")],["Action bar",["i1","i2","i3","i4"].map(k).join(" "),["i1","i2","i3","i4"].some(q=>binds.pad[q]!==undefined)?"Your own":"D-pad"],["Book",k("book"),p("book")],["Bag page",k("bag"),p("bag")],["Use",k("use"),p("attack")],["Emotes",k("emote"),"D-pad in town"],["Build, at home",k("build"),p("spell")],["Turn camera, unless Locked","Right-drag","Right stick"],["Turn page","Q and E","LB and RB"],["Zoom","Wheel, "+k("zin")+" "+k("zout"),p("zin")+" and "+p("zout")],["Switch camera","",p("view")]])for(const[t,v]of[["dt",a],["dd",b],["dd",c]]){const e=document.createElement(t);e.textContent=v;el.append(e)}}
-function showSettings(){leaving=false;keyTable();showExit();$("setnet").hidden=!net||titled||!lobby;const sky=WEATHER.on();$("setsky").textContent=sky?"On":"Off";$("setsky").setAttribute("aria-pressed",sky);$("setbuzz").hidden=!canBuzz();$("buzz").textContent=buzzOn?"On":"Off";$("buzz").setAttribute("aria-pressed",buzzOn);OPTIONS.fresh()}
+function showSettings(){leaving=false;keyTable();showExit();$("setnet").hidden=!net||titled||!lobby;const sky=WEATHER.on();$("setsky").textContent=sky?"On":"Off";$("setsky").setAttribute("aria-pressed",sky);$("setcount").textContent=PACE.shown?"On":"Off";$("setcount").setAttribute("aria-pressed",PACE.shown);$("setbuzz").hidden=!canBuzz();$("buzz").textContent=buzzOn?"On":"Off";$("buzz").setAttribute("aria-pressed",buzzOn);OPTIONS.fresh()}
 function showBag(){const ic=itemIcons();
  const slot=(grid,id,where,i,label,count)=>{const e=document.createElement("button");e.className="slot"+(id?" full":"")+(id&&where==="pack"&&COMFY.isNew(id)?" fresh":"")+(bsel&&bsel.where===where&&bsel.i===i?" sel":"");
   if(id){const img=new Image();img.src=ic[id];img.alt="";img.draggable=false;e.append(img);if(where!=="worn")levelTag(e,id);if(count){const b=document.createElement("b");b.textContent=count;e.append(b)}}else e.textContent=label||"";
@@ -4034,7 +4036,7 @@ function init(){if(location.hash==="#hero"&&parent!==window){heroWindow();return
  // three steps: everything, effects only, silent
  $("snd").onclick=()=>{if(!vol.fx)vol={fx:1,music:1};else if(vol.music)vol.music=0;else vol.fx=0;keep()};
  const keep=()=>{try{localStorage.setItem("dgvol",JSON.stringify(vol))}catch(e){}musicT=0;SFX.setLevel(vol.fx);snd();audio();showSettings()};
- $("buzz").onclick=()=>{setBuzz(!buzzOn);showSettings()};$("setsky").onclick=()=>{WEATHER.set(!WEATHER.on());SFX.play("tap");showSettings()};OPTIONS.loud=(k,v)=>{vol[k]=v;keep()};
+ $("buzz").onclick=()=>{setBuzz(!buzzOn);showSettings()};$("setcount").onclick=()=>{PACE.count(!PACE.shown);SFX.play("tap");showSettings()};$("setsky").onclick=()=>{WEATHER.set(!WEATHER.on());SFX.play("tap");showSettings()};OPTIONS.loud=(k,v)=>{vol[k]=v;keep()};
  tally("open");setTimeout(sendTally,4000);setInterval(()=>{if(!document.hidden)sendTally()},12e4);
  addEventListener("pagehide",markSpot);document.addEventListener("visibilitychange",()=>{if(document.hidden)markSpot();if(document.hidden&&Object.keys(tallied).length)sendTally();if(!ac)return;document.hidden?ac.suspend():ac.resume()});
  addEventListener("pointerdown",audio,true);addEventListener("pointerdown",e=>{if(e.isTrusted){keyNav=false;unfocus();padSpot=null;sense(e.pointerType==="touch"?"touch":"keys")}},true);addEventListener("touchend",audio,true);addEventListener("keydown",audio,true);
