@@ -53,7 +53,7 @@
 /* the map fits whole when the screen is low */
 @media(max-height:480px){#bigmap{--mr:164px}}
 /* what pops up while you play: the same purple stone in place of navy */
-:is(#downed,#offer,#invite,#rejoin,#tracker,#tag){background:rgba(29,17,74,.94);border-color:#8e72e4;border-radius:3px;box-shadow:0 0 0 2px #0b0620,3px 4px 0 1px #0b0620}#invite{border-color:#ffc857}#downed{border-left-color:var(--hp)}#offer{border-left-color:#7dff9a}
+:is(#downed,#offer,#invite,#rejoin,#tag){background:rgba(29,17,74,.94);border-color:#8e72e4;border-radius:3px;box-shadow:0 0 0 2px #0b0620,3px 4px 0 1px #0b0620}#invite{border-color:#ffc857}#downed{border-left-color:var(--hp)}#offer{border-left-color:#7dff9a}
 :is(#toast,#signs div){background:#1d114a;border-color:#8e72e4;box-shadow:0 0 0 2px #0b0620,3px 4px 0 1px rgba(11,6,32,.8)}
 #wmap,#mapbox canvas{border-color:#8e72e4;border-radius:3px;box-shadow:0 0 0 3px #0b0620,3px 5px 0 2px #0b0620}
 .short #bigmap .cfoot{margin-top:4px}
