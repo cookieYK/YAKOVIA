@@ -696,7 +696,7 @@ function stow(u){const w=u.weapon,b=BACK[u.kind];if(w.parent===u.body)return;u.b
 function unsling(u){STANCE.snatch(u);u.out=1.6;if(u.grip)u.grip.visible=true;const w=u.weapon;if(!w||w.parent===u.arms[1])return;u.arms[1].add(w)}
 // undo anything a punch or a draw did to the arms before the next pose is built
 function settleArms(u){if(!u.posed)return;u.posed=false;u.arms.forEach((a,i)=>{a.rotation.set(-1.1,0,0);a.scale.setScalar(1);a.position.set(i?.27:-.27,.53,0)})}
-function levelWeapon(u){settleArms(u);u.slide=false;const a=u.arms[1],w=u.weapon;a.rotation.y=0;a.position.y=.53;a.position.z=0;
+function levelWeapon(u){settleArms(u);u.slide=false;const a=u.arms[1],w=u.weapon;a.rotation.y=0;a.position.set(.27,.53,0);u.arms[0].position.set(-.27,.53,0);
  if(w&&!(u.out>0)&&!u.rest){STANCE.away(u);return}
  if(w&&w.parent!==a){if(w.parent===u.body&&u.hero)STANCE.begin(u);a.add(w);if(u.grip)u.grip.visible=true}
  if(u.rest)STANCE.settle(u);else inHand_(u);STANCE.draw(u)}
