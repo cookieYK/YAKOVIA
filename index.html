@@ -622,10 +622,12 @@ function leatherGear(o,body,head,arms,legs,glow){const E=o.E||0,{A,K,thread:S}=H
  if(o.apants==="leather"&&SOUL.at("pants",o)){sculpt(body,[[.176,.42,.325],[.21,.44,.34],[.262,.42,.31]],0,0,0,A);if(!WORN[o.achest])sculpt(body,[[.228,.448,.344],[.258,.436,.326]],0,0,0,K,false);
   for(const l of legs)FIT.leg(l,o,A,K)}
  if(o.aboots==="leather"&&SOUL.at("boots",o))for(const l of legs){sculpt(l,[[-.218,.2,.286,.026],[-.175,.196,.276,.024],[-.14,.182,.21,0],[-.075,.188,.212,-.004]],0,0,0,A);sculpt(l,[[-.224,.208,.294,.026],[-.204,.209,.295,.026]],0,0,0,K,false);sculpt(l,[[-.09,.2,.224,-.004],[-.06,.203,.227,-.004]],0,0,0,K,false)}
- if(o.ahat==="leather"&&SOUL.at("hat",o)){ // the hood: a deep opening round the face, a full back, and a soft point behind
+ if(o.ahat==="leather"&&SOUL.at("hat",o))hoodOn(head,A,K)}
+// the hood: a deep opening round the face, a full back, and a soft point behind. Some folk wear one in their own cloth
+function hoodOn(head,A,K){
   sculpt(head,[[-.47,.04,.04,-.12],[-.4,.17,.17,-.09],[-.31,.4,.38,-.035],[-.2,.56,.51,-.008],[-.03,.63,.565],[.1,.625,.565],[.175,.59,.535]],0,.262,0,A).rotation.x=Math.PI/2;
   carve(head,roundRect(.6,.545,.21,.262,8),.075,0,0,.19,A,{plane:"xy",hole:roundRect(.478,.425,.16,.222,8),bevel:.028});carve(head,roundRect(.545,.49,.185,.243,8),.02,0,0,.225,K,{plane:"xy",hole:roundRect(.492,.438,.165,.226,8),bevel:.006,line:false});
-  sculpt(head,[[-.035,.5,.44],[.02,.54,.47],[.05,.44,.38]],0,0,-.01,A);sculpt(head,[[-.043,.51,.45],[-.022,.516,.456]],0,0,-.01,K,false)}}
+  sculpt(head,[[-.035,.5,.44],[.02,.54,.47],[.05,.44,.38]],0,0,-.01,A);sculpt(head,[[-.043,.51,.45],[-.022,.516,.456]],0,0,-.01,K,false)}
 // ---------- the wizard's robes: one bolt of cloth, one gold edge ----------
 const CLOTH={A:0x513aa0,K:0xffc857};
 function wizardGear(o,body,head,arms,legs,glow){const{A,K}=CLOTH;
@@ -717,19 +719,19 @@ function hold(u,aim){const a=u.arms[1],w=u.weapon;
 const WORN={bronze:1,iron:1,leather:1,wizard:1,crystal:1,ash:1},HOODED={leather:1,ash:1};
 // how much longer the forearm is than a robe's, whose wide sleeve already reaches the hand. Big folk with stretched arms opt out
 const FOREARM=.06;
-function makeHuman(o){const E=o.E=o.stubby||o.achest==="wizard"||o.achest==="ash"?0:FOREARM,g=new THREE.Group(),shade=(c,k)=>new THREE.Color(c).multiplyScalar(k).getHex(),{skin,hair,shirt,pants,shoe,glow}=o,hat=o.ahat&&o.ahat!=="none",style=hat?"short":o.style;
+function makeHuman(o){const E=o.E=o.stubby||o.achest==="wizard"||o.achest==="ash"?0:FOREARM,g=new THREE.Group(),shade=(c,k)=>new THREE.Color(c).multiplyScalar(k).getHex(),{skin,hair,shirt,pants,shoe,glow}=o,hat=o.ahat&&o.ahat!=="none",style=hat?"short":o.style,cowl=HOODED[o.ahat]||style==="hood"&&!o.skull;
  const legs=[-.11,.11].map(x=>{const j=joint(g,x,.22,0);j.rotation.order="YXZ";WORN[o.apants]?part(j,.14,.17,.16,0,-.08,0,pants):WARDROBE.leg(j,x>0?1:0,o);if(!o.aboots||o.aboots==="none"){part(j,.18,.08,.24,0,-.185,.02,shoe);part(j,.182,.02,.242,0,-.214,.02,0xf4f1ea,false)}return j});
  const body=joint(g,0,0,0);WORN[o.achest]?part(body,.34,.29,.2,0,.385,0,shirt):part(body,.43,.33,.28,0,.385,0,shirt);
  if(WORN[o.achest]||WORN[o.apants])part(body,.36,.06,.24,0,.24,0,shade(pants,.7),false);else if(o.top!=="tunic"){part(body,.436,.055,.285,0,.245,0,shade(pants,.7),false);part(body,.07,.045,.012,0,.245,.145,0xffc857,false)}
  if(!WORN[o.achest]&&o.top!=="hoodie")part(body,.16,.05,.012,0,.53,.142,skin,false);if(!WORN[o.achest])WARDROBE.top(body,o);const[cuff,long]=WORN[o.achest]?[shirt,1]:WARDROBE.sleeve(o);
  const arms=[-1,1].map(k=>{const j=joint(g,k*.27,.53,0),off=WORN[o.achest]?k*.02:0;if(off)part(j,.1,.1+E,.13,off,-.1-E/2,0,shirt,false);else if(long<1){const h=(.14+E)*long;part(j,.1,.14+E,.14,0,-.06-E/2,0,skin);part(j,.122,h,.17,0,.01-h/2,0,cuff)}else part(j,.11,.14+E,.16,0,-.06-E/2,0,cuff);part(j,.104,.11,.14,off,-.185-E,0,skin);return j});
  const head=joint(g,0,.56,.01);
- PLATE[o.ahat]?part(head,.4,.38,.34,0,.22,0,skin):HOODED[o.ahat]?part(head,.495,.42,.13,0,.226,.135,skin):part(head,.5,.42,.4,0,.22,0,skin);
+ PLATE[o.ahat]?part(head,.4,.38,.34,0,.22,0,skin):cowl?part(head,.495,.42,.13,0,.226,.135,skin):part(head,.5,.42,.4,0,.22,0,skin);
  const eyes=[-.12,.12].map(x=>{const j=joint(head,x,.2,.205);part(j,.08,.1,.014,0,0,0,0x17121f,false);j.add(cube(.05,.062,.012,0,-.008,.008,o.eye||glow,1),cube(.022,.026,.012,.016,.024,.012,0xffffff,1));return j});
  const brows=[-.12,.12].map(x=>{const b=part(head,.1,.022,.012,x,.285,.205,shade(hair,.6),false);b.rotation.z=x<0?-.16:.16;return b});
  if(!PLATE[o.ahat])part(head,.045,.04,.03,0,.145,.21,shade(skin,.9),false);
  const mouth=part(head,.09,.022,.012,0,.08,.205,0x8c4a48,false),flaps=[];
- if(!PLATE[o.ahat]&&!HOODED[o.ahat]){for(const k of[-1,1])part(head,.05,.1,.08,k*.27,.19,0,skin);WARDROBE.hair(head,o,style,hat,flaps)}
+ if(!PLATE[o.ahat]&&!cowl){for(const k of[-1,1])part(head,.05,.1,.08,k*.27,.19,0,skin);WARDROBE.hair(head,o,style,hat,flaps)}else if(cowl&&!HOODED[o.ahat])hoodOn(head,shade(shirt,.85),shade(shirt,.55));
  const tail=joint(body,-.12,.52,-.18);
  const wisp=joint(g,.44,.95,-.08);wisp.add(cube(.085,.085,.085,0,0,0,glow,1),cube(.035,.035,.035,-.09,-.09,0,glow,1));wisp.children[0].rotation.set(.78,0,.78);
  capeOn(o,body,flaps);
@@ -741,7 +743,7 @@ function makeHuman(o){const E=o.E=o.stubby||o.achest==="wizard"||o.achest==="ash
  if(weapon){if(grip)grip.visible=false;stow({weapon,kind:baseOf(o.weapon),body,grip,caped:!!CAPES[o.acape]})}
  const shade_=contact();g.add(shade_);{if(o.souls)SOUL.wrap(g);const q=SOUL.four(o);if(q)SOUL.aura(g,q)}
  if(o.shield)arms[0].rotation.order="XZY";
- g.userData={hooded:!!HOODED[o.ahat],chest:o.achest,skirt:o.skirt,shield:o.shield?1:0,stride:o.skirt?.46:WORN[o.achest]?.88:1,bulk:WORN[o.achest]?.07:0,E,caped:!!CAPES[o.acape],shade:shade_,weapon,grip,brows,mouth,flaps,out:0,kind:baseOf(o.weapon),armId:o.weapon,motes,rig,legs,arms,head,body,eyes,tail,wisp,t:Math.random()*5};return g}
+ g.userData={hooded:!!cowl,chest:o.achest,skirt:o.skirt,shield:o.shield?1:0,stride:o.skirt?.46:WORN[o.achest]?.88:1,bulk:WORN[o.achest]?.07:0,E,caped:!!CAPES[o.acape],shade:shade_,weapon,grip,brows,mouth,flaps,out:0,kind:baseOf(o.weapon),armId:o.weapon,motes,rig,legs,arms,head,body,eyes,tail,wisp,t:Math.random()*5};return g}
 const EMOTES={hop:.9,wave:1.8,wiggle:1.8,dance:3.2,spin:1,cheer:2,sit:.4,laugh:2.1,bow:1.7};
 const emote=(a,name)=>{const u=a.userData;u.act=name;u.at=0;u.till=0};
 // Poses are targets; joints ease toward them so nothing snaps.
@@ -801,9 +803,9 @@ const HALF=5,DIRS=[[0,-1],[1,0],[0,1],[-1,0]],$=id=>document.getElementById(id),
 // dice for building dungeons. Swapping out Math.random itself does not work: a browser may have built the real one into code it has sped up
 let rnd=()=>Math.random();
 let bank={coin:0,gel:0,cloth:0,iron:0,core:0},lastHaul=null;try{Object.assign(bank,JSON.parse(localStorage.getItem("dgbank")))}catch(e){}
-const UNLOCK={mohawk:["Total level 5",()=>total()>=5],cap:["Break 20 crates",()=>stat.crates>=20],hood:["Defeat 40 enemies",()=>stat.kills>=40],
+const UNLOCK={mohawk:["Total level 5",()=>total()>=5],cap:["Break 20 crates",()=>stat.crates>=20],
  0xffc857:["Beat the boss",()=>stat.bosses>=1],0xb78bff:["Total level 15",()=>total()>=15]};
-const UNLOCK_NAME={mohawk:"Mohawk",cap:"Cap",hood:"Hood",0xffc857:"Gold accent",0xb78bff:"Violet accent"};
+const UNLOCK_NAME={mohawk:"Mohawk",cap:"Cap",0xffc857:"Gold accent",0xb78bff:"Violet accent"};
 const unlocked=k=>!UNLOCK[k]||UNLOCK[k][1]();
 const SWATCH={skin:[0xf6d0b1,0xe9b98f,0xc98e66,0x8d5a3c,0x5c3826],hair:[0x1d1620,0x4a2c1d,0x8a4a24,0xc9582f,0xe8c15a,0xf0ece4,0xbfc2d6,0x6b4bd1,0x2f8fb8,0xff7fb0],eye:[0x5ff5e0,0x7ab8ff,0x8dff7a,0xffb347,0xff6f91,0xb78bff],
  shirt:[0x3b3566,0x6b2443,0x2f5a4a,0x34406b,0x6a5344,0xd9d4e8,0xb23a48,0x2f86b8,0xd9a441,0x24222e],pants:[0x262a40,0x2b2638,0x39402f,0x4a3428,0x6b6f8a,0x17161d,0x9a8a68,0x5e2a3e],shoe:[0xf4f1ea,0x2b2f45,0x6b2443,0x4a3428,0x5ff5e0],glow:[0x5ff5e0,0xff6f91,0x8dff7a,0xffc857,0xb78bff]};
@@ -851,7 +853,9 @@ const trains=id=>{const w=valOf(id);return(boostOf(w)?"+"+Math.round(boostOf(w)*
 // how you look is separate from what you wear: looks never change your stats
 const DEFAULT_LOOK={name:"",skin:0xe9b98f,hair:0x1d1620,eye:0x5ff5e0,shirt:0x3b3566,pants:0x262a40,shoe:0xf4f1ea,style:"short",top:"jacket",leg:"trousers",glow:0x5ff5e0,cap:0x6b2443,hideHat:false,hideCape:false};
 let look0=null;try{look0=JSON.parse(localStorage.getItem("dglook"))}catch(e){}
-let myLook={...DEFAULT_LOOK,...(look0||{})};
+// a hair style that is no longer offered turns into the plain one
+const styleFrom=l=>{const o={...DEFAULT_LOOK,...l};if(!Object.hasOwn(WARDROBE.HAIRS,o.style))o.style=DEFAULT_LOOK.style;return o};
+let myLook=styleFrom(look0);
 const saveLook=()=>{try{localStorage.setItem("dglook",JSON.stringify(myLook))}catch(e){}};
 let stat={kills:0,crates:0,bosses:0,hard:0,fish:0};try{Object.assign(stat,JSON.parse(localStorage.getItem("dgstat")))}catch(e){}
 // ---- anonymous counts for the stats page: how many play, how many runs. No names: "who" is a random number this copy of the game made up ----
@@ -1285,7 +1289,7 @@ function burn(f,s){const until=clock+1.6;if((f.lit||0)>clock+.5)return;f.lit=unt
 function landed(s,f,x,z){if(s.id==="bow2"){chill(f,2);for(let i=0;i<5;i++)mote(x,.5,z,0xbff0ff,.09);SFX.play("ice",{x,z,vol:.35,rate:1.4})}
  else if(s.id==="bow3"){burn(f,s);for(let i=0;i<5;i++)mote(x,.5,z,0xff9a3c,.09);if(s.hound){spark(x,z,0xff9a3c,.6);SFX.play("bark",{x,z,vol:.5,gap:.08})}else SFX.play("fire",{x,z,vol:.3,rate:1.5})}
  else if(s.id==="crossbow2"){spark(x,z,0xff9a3c,.45);for(const o of foes)if(o!==f&&o.hp>0&&Math.hypot(o.m.position.x-x,o.m.position.z-z)<1+o.r)strike(o,s.dmg*.3,0,0,s.style,mineOf(s));SFX.play("boom",{x,z,vol:.35,rate:1.7})}
- else if(s.id==="staff2"&&!s.mini){for(let i=0;i<3;i++){const a=Math.atan2(s.dx,s.dz)+(i-1)*1.1,g=MAGIC.gem("staff2",.5);send(g,x+Math.sin(a)*.2,z+Math.cos(a)*.2,a,7,{own:mineOf(s),dmg:s.dmg*.4,style:s.style,mini:true,id:"staff2",life:.6,hit:new Set([f]),home:7})}}}
+ else if(s.id==="staff2"&&!s.mini){for(let i=0;i<3;i++){const a=Math.atan2(s.dx,s.dz)+(i-1)*1.1,g=MAGIC.gem("staff2",.5);send(g,x+Math.sin(a)*.2,z+Math.cos(a)*.2,a,7,{own:mineOf(s),dmg:s.dmg*.34,style:s.style,mini:true,id:"staff2",life:.6,hit:new Set([f]),home:7})}}}
 const mineOf=s=>!!(s.own||(s.volley&&s.volley.mine));
 function shotTick(s,dt){const u=s.m.userData,q=s.m.position;if(u.magic)MAGIC.fly(s.m,dt);if(u.inner)u.inner.rotation.z+=dt*(u.cut?6:9);
  if(s.home){const t=nearestFoe(q.x,q.z,s.hit);if(t){const v=Math.hypot(s.dx,s.dz),a=Math.atan2(s.dx,s.dz),d=turnBy(Math.atan2(t.m.position.x-q.x,t.m.position.z-q.z)-a),b=a+Math.max(-s.home*dt,Math.min(s.home*dt,d));s.dx=Math.sin(b)*v;s.dz=Math.cos(b)*v}}
@@ -1309,7 +1313,7 @@ function castSpell(as){const id=as?as.id:spellId();if(!playing||!id||J.intro||wi
   else if(id==="crossbow"){const n=5+2*k;for(let i=0;i<n;i++){const a=aim+(i/(n-1)-.5)*1.15;shoot(x,z,Math.sin(a)*14,Math.cos(a)*14,true,2.4*boost,"crossbow","crossbow");Object.assign(shots[shots.length-1],{own:true,style:st})}SFX.play("crossbow",{rate:.75,vol:1.3})}
   else if(id==="crossbow2"){const m=shotModel("crossbow2");m.scale.setScalar(2.2);send(m,x,z,aim,10,{...O,dmg:3*boost,r:.25,end:(X,Z)=>{const r=1.8+.2*k,go=(q,d)=>{blast(X,Z,q,d*boost,st,0xff9a3c,true);J.flash=.2;shake=.4;SFX.play("boom",{x:X,z:Z,rate:.85,gap:0});SFX.play("fire",{x:X,z:Z,vol:.7});for(let i=0;i<14;i++){const c=cube(.2,.2,.2,X,.4,Z,[0xffd070,0xff8a3c,0x5c3a34][i%3],i%3<2?1:0);world.add(c);const a=Math.random()*6.28,v=3+Math.random()*4;fxs.push({m:c,vx:Math.sin(a)*v,vz:Math.cos(a)*v,life:.35})}};go(r,4);marker(X,Z,r*1.25,0xff9a3c,.45);later({t:0,dur:.45,done:()=>playing&&go(r*1.25,4.5)})}})}
   else if(id==="staff"){const n=8+2*k;MAGIC.nova(P.m,id,2.4+.15*k);SFX.play("arc_big",{vol:1.1,gap:0});J.flash=Math.max(J.flash,.22);J.punch=Math.max(J.punch,.7);shake=Math.max(shake,.24);for(let i=0;i<n;i++){const a=aim+i/n*6.283;shoot(p.x+Math.sin(a)*.4,p.z+Math.cos(a)*.4,Math.sin(a)*7,Math.cos(a)*7,true,3.4*boost,"staff","staff");Object.assign(shots[shots.length-1],{own:true,style:st,curve:1.5})}}
-  else{const n=3+2*k;for(let i=0;i<n;i++){const m=MAGIC.gem("staff2",1.15);world.add(m);const a0=i/n*6.283;MAGIC.spire(p.x+Math.sin(a0)*1.05,p.z+Math.cos(a0)*1.05,.5,id,{out:a0,tip:.35,stay:.1,few:true});later({t:0,dur:.42+i*.09,mesh:m,tick:t=>{const q=P.m.position,a=a0+t*4+t*t*5,s=Math.min(1,t/.2),up=s*s*(3-2*s);MAGIC.rise(m,t/.22);MAGIC.fly(m,1/60);m.userData.inner.rotation.z+=.12;m.position.set(q.x+Math.sin(a)*1.1,.1+up*.68+Math.sin(t*7+i)*.1,q.z+Math.cos(a)*1.1);m.scale.setScalar(.2+.8*s);m.rotation.y=a+Math.PI/2},done:()=>{if(!playing)return;const q=m.position,t=nearestFoe(q.x,q.z),a=t?Math.atan2(t.m.position.x-q.x,t.m.position.z-q.z):P.aim;MAGIC.muzzle(q.x,q.z,a,id,.85);MAGIC.flash(q.x,q.y,q.z,MAGIC.TONE.staff2,.55,.16);send(MAGIC.gem("staff2",1.1),q.x,q.z,a,10,{...O,dmg:1.8*boost,home:6,life:1.4});SFX.play("gem_go",{vol:.8,rate:.9+i*.07,gap:0})}})}}}});if(!as)drawSpell()}
+  else{const n=3+2*k;for(let i=0;i<n;i++){const m=MAGIC.gem("staff2",1.15);world.add(m);const a0=i/n*6.283;MAGIC.spire(p.x+Math.sin(a0)*1.05,p.z+Math.cos(a0)*1.05,.5,id,{out:a0,tip:.35,stay:.1,few:true});later({t:0,dur:.42+i*.09,mesh:m,tick:t=>{const q=P.m.position,a=a0+t*4+t*t*5,s=Math.min(1,t/.2),up=s*s*(3-2*s);MAGIC.rise(m,t/.22);MAGIC.fly(m,1/60);m.userData.inner.rotation.z+=.12;m.position.set(q.x+Math.sin(a)*1.1,.1+up*.68+Math.sin(t*7+i)*.1,q.z+Math.cos(a)*1.1);m.scale.setScalar(.2+.8*s);m.rotation.y=a+Math.PI/2},done:()=>{if(!playing)return;const q=m.position,t=nearestFoe(q.x,q.z),a=t?Math.atan2(t.m.position.x-q.x,t.m.position.z-q.z):P.aim;MAGIC.muzzle(q.x,q.z,a,id,.85);MAGIC.flash(q.x,q.y,q.z,MAGIC.TONE.staff2,.55,.16);send(MAGIC.gem("staff2",1.1),q.x,q.z,a,10,{...O,dmg:1.65*boost,home:6,life:1.4});SFX.play("gem_go",{vol:.8,rate:.9+i*.07,gap:0})}})}}}});if(!as)drawSpell()}
 // the button: a picture of the shot, filling back up while the spell recharges
 function spellIcon(id){const g=new THREE.Group();if(id==="sword"||id==="sword2"){const w=waveModel(SPELLS[id].hue,.42);w.rotation.x=1.1;w.children.forEach(c=>c.position.z=0);g.add(w);if(id==="sword"){const v=waveModel(SPELLS[id].hue,.42);v.rotation.set(1.1,0,0);v.children.forEach(c=>{c.position.z=0;c.rotation.z=Math.PI});g.add(v)}}
  else if(id==="sword3"){for(const[x,h]of[[-.24,.5],[0,.85],[.24,.6]])g.add(gem3(x?0x7a3fd0:0xc77dff,.12,h*.45,.12,x,h*.2-.15,0))}
@@ -1396,7 +1400,7 @@ function attack(m,kind,aim,power,triple,step,target){const p=m.position,w=WEAPON
   for(let i=0;i<22;i++){const a=Math.random()*7,d=Math.sqrt(Math.random())*r,arrow=cube(.05,.55,.05,x+Math.sin(a)*d,7,z+Math.cos(a)*d,ice?0xd8f6ff:hot?0x5a2a22:0xe9d2a8,1);arrow.add(ice||hot?gem3(tone,.12,.26,.12,0,-.32,0):cube(.11,.12,.11,0,-.3,0,0xcfd6e6,1));world.add(arrow);later({fall:arrow,from:7,t:-i*.012,dur:.42})}
   later({t:-.12,dur:.34,done:()=>{blast(x,z,r,9*boost,style,tone,mine);if(hot)for(const f of foes)if(bodies(f,1.7).some(b=>Math.hypot(b[0]-x,b[1]-z)<r+b[2]))burn(f,{dmg:4*boost,style,own:mine});if(ice){for(const f of foes)if(bodies(f,1.7).some(b=>Math.hypot(b[0]-x,b[1]-z)<r+b[2]))chill(f,3);for(let i=0;i<6;i++)spikes(x+Math.sin(i)*r*.6,z+Math.cos(i)*r*.6,0x8fe8ff,.45,2)}}})}
  else if(step==="meteor"){SFX.play("fall",{x:at.x,z:at.z});SFX.play("arc_call",{x:at.x,z:at.z});const x=at.x,z=at.z,r=2*wide,mid=id==="staff2"?id:"staff",rock=MAGIC.star(mid);MAGIC.doom(x,z,r,mid,.55);rock.position.set(x-3,8,z-1);world.add(rock);
-  later({fall:rock,from:8,x0:x-3,z0:z-1,x,z,t:0,dur:.55,tock:dt=>MAGIC.starTick(rock,dt),done:()=>{blast(x,z,r,8*boost,style,0xb78bff,mine,mid);SFX.play(mid==="staff2"?"gem_big":"arc_big",{x,z,gap:0});if(mine){shake=Math.max(shake,.24);J.punch=Math.max(J.punch,.6);J.flash=.3;SFX.play("boom",{x,z,vol:.8,rate:.8,gap:0})}}})}
+  later({fall:rock,from:8,x0:x-3,z0:z-1,x,z,t:0,dur:.55,tock:dt=>MAGIC.starTick(rock,dt),done:()=>{blast(x,z,r,7*boost,style,0xb78bff,mine,mid);SFX.play(mid==="staff2"?"gem_big":"arc_big",{x,z,gap:0});if(mine){shake=Math.max(shake,.24);J.punch=Math.max(J.punch,.6);J.flash=.3;SFX.play("boom",{x,z,vol:.8,rate:.8,gap:0})}}})}
  if(mine){if(fin)P.chain=0;else P.volleyAt=.35}}
 function marker(x,z,r,col,secs){if(told("m",x,z,r,col,secs))return;const m=new THREE.Mesh(new THREE.RingGeometry(r*.9,r,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(x,.07,z);world.add(m);fxs.push({m,vx:0,vz:0,life:secs})}
 function blast(x,z,r,dmg,style,col,mine,mid){if(mid)MAGIC.crash(x,z,r,mid);else{shockwave({x,z},r);spark(x,z,col,r)}let hits=0;
@@ -1890,7 +1894,7 @@ function tick(dt){
   if(s.curve){const c2=Math.cos(s.curve*dt),sn=Math.sin(s.curve*dt),dx=s.dx;s.dx=dx*c2+s.dz*sn;s.dz=-dx*sn+s.dz*c2;s.curve*=Math.exp(-dt*2.5)}
   if(!openAir(q.x,q.z))s.life=0;
   const c=crates.find(c=>SMASH.touches(c,q.x,q.z));
-  const burst=()=>{if(s.kind!=="staff"||s.id==="staff2")return;for(const o of foes)if(!s.hit.has(o)&&bodies(o,2.4).some(b=>Math.hypot(q.x-b[0],q.z-b[1])<WEAPON.staff.splash+b[2]))strike(o,s.dmg/2,0,0,s.style,mineOf(s))};
+  const burst=()=>{if(s.kind!=="staff"||s.id==="staff2")return;for(const o of foes)if(!s.hit.has(o)&&bodies(o,2.4).some(b=>Math.hypot(q.x-b[0],q.z-b[1])<WEAPON.staff.splash+b[2]))strike(o,s.dmg*.36,0,0,s.style,mineOf(s))};
   const boom=()=>{if(s.blast){const n=blast(q.x,q.z,s.blast,s.blastDmg,s.style,s.id==="crossbow2"?0xff8a3c:0xffc857,mineOf(s));if(n)volleyHit(s);s.blast=0}};
   if(c){if(!s.pierce)s.life=0;if(s.mine){breakCrate(c,s.pierce?9:s.dmg);burst();boom()}else if(c.k==="keg"&&leads())breakCrate(c,1)}
   else if(s.mine){const f=foes.find(f=>f.hp>0&&!s.hit.has(f)&&bodies(f,2.4).some(b=>Math.hypot(q.x-b[0],q.z-b[1])<b[2]+(s.r||.14)));
@@ -3532,7 +3536,7 @@ function bootSlots(){try{const s=JSON.parse(localStorage.getItem("dgslots"));if(
  // a save from before there were slots becomes the first character
  let half=null;try{half=localStorage.getItem("dgfresh");localStorage.removeItem("dgfresh")}catch(e){}if(half){for(const k of CHAR_KEYS)localStorage.removeItem(k);if(!slots.list[slots.on])slots.on=Math.max(0,slots.list.findIndex(c=>c&&!c.away));loadAll(slots.list[slots.on]);saveSlots();return} // the game was closed halfway through making a hero
  if((look0||xp.melee+xp.range+xp.magic>0)&&!(slots.list[slots.on]&&slots.list[slots.on].away))slots.list[slots.on]=snapshot();else if(slots.list[slots.on])loadAll(slots.list[slots.on]);saveSlots()}
-function loadAll(c){VISIT.leave();c=c&&!c.away?JSON.parse(JSON.stringify(c)):{};bank={coin:0,gel:0,cloth:0,iron:0,core:0,...c.bank};pack={...c.pack};gear={owned:{},worn:{},...c.gear};myLook={...DEFAULT_LOOK,...c.look};xp={melee:0,range:0,magic:0,wood:0,mine:0,fish:0,...c.xp};craftXp=c.craft||0;ALCH.begin();ALCH.clear();stat={kills:0,crates:0,bosses:0,hard:0,fish:0,...c.stat};pets={owned:{},active:null,...c.pets};home=c.home||null;saveHome();floor_=c.floor||{};saveFloor();bkLoad(c.tabs);lastAt=c.spot||null;saveSpot();lastHaul=null;sel=null;note="";
+function loadAll(c){VISIT.leave();c=c&&!c.away?JSON.parse(JSON.stringify(c)):{};bank={coin:0,gel:0,cloth:0,iron:0,core:0,...c.bank};pack={...c.pack};gear={owned:{},worn:{},...c.gear};myLook=styleFrom(c.look);xp={melee:0,range:0,magic:0,wood:0,mine:0,fish:0,...c.xp};craftXp=c.craft||0;ALCH.begin();ALCH.clear();stat={kills:0,crates:0,bosses:0,hard:0,fish:0,...c.stat};pets={owned:{},active:null,...c.pets};home=c.home||null;saveHome();floor_=c.floor||{};saveFloor();bkLoad(c.tabs);lastAt=c.spot||null;saveSpot();lastHaul=null;sel=null;note="";
  if(Array.isArray(c.bar))bar=c.bar;else firstBar();trimPack();saveVault();saveLook();savePets();try{localStorage.setItem("dgxp",JSON.stringify(xp));localStorage.setItem("dgcraft",craftXp);localStorage.setItem("dgstat",JSON.stringify(stat))}catch(e){}}
 function showTitle(chars){GOALS.quit();markSpot();roam=false;codeDue=false;endDrop(true);const was=net;hangUp();stash();if(was||!lobby||lobby.place!=="hub"||P.m.position.z<0)openLobby();closeBag();titled=true;$("stage").classList.add("title");$("title").hidden=false;$("fade").style.opacity=0;trip=null;chosen=slots.on;sure=false;titleView(chars||false)}
 function titleView(to,from){to=to===true?"chars":to||"main";CREATOR.close();$("tmake").hidden=to!=="make";$("tmain").hidden=to!=="main";$("tchars").hidden=to!=="chars";$("tmode").hidden=to!=="mode";sure=false;unfocus();if(to==="main"){const c=slots.list[slots.on];$("tlook").hidden=!c;if(c)$("tlook").querySelector("small").textContent=nameIn(c);$("texit").hidden=!APP}if(to==="chars")showChars();if(to==="mode")ways(false);if(to==="make")CREATOR.open(chosen,from);MOTION.view(to)}
