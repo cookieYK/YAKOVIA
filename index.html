@@ -536,8 +536,8 @@ button.pad{animation:padin .2s ease-out}.mkcols.in{animation:colsin .24s cubic-b
  box.addEventListener("keydown",e=>{e.stopPropagation();if(e.code==="Escape")el("ulater").click()})})();
 </script>
 <script src="lib/three.min.js"></script><script src="lib/sound.js"></script><script src="lib/nature.js"></script><script src="lib/juice.js"></script>
-<script src="lib/magic.js"></script><script src="lib/fleck.js"></script><script src="lib/blade.js"></script><script src="lib/deeds.js"></script><script src="lib/stance.js"></script><script src="lib/helm.js"></script><script src="lib/fit.js"></script>
-<script src="lib/cast.js"></script><script src="lib/mobs.js"></script><script src="lib/rooms.js"></script><script src="lib/deco.js"></script><script src="lib/smash.js"></script><script src="lib/vault.js"></script><script src="lib/loot.js"></script><script src="lib/team.js"></script><script src="lib/jobs.js"></script><script src="lib/fame.js"></script><script src="lib/ease.js"></script><script src="lib/wardrobe.js"></script><script src="lib/creator.js"></script><script src="lib/motion.js"></script><script src="lib/look.js"></script><script src="lib/shade.js"></script><script src="lib/weather.js"></script><script src="lib/trophy.js"></script><script src="lib/yule.js"></script><script src="lib/folk.js"></script><script src="lib/props.js"></script><script src="lib/facade.js"></script><script src="lib/house.js"></script><script src="lib/lava.js"></script><script src="lib/inside.js"></script><script src="lib/places.js"></script><script src="lib/areas.js"></script><script src="lib/digs.js"></script><script src="lib/lairs.js"></script><script src="lib/soul.js"></script><script src="lib/infuse.js"></script><script src="lib/alchemy.js"></script><script src="lib/rite.js"></script><script src="lib/sets.js"></script><script src="lib/tough.js"></script><script src="lib/capes.js"></script><script src="lib/bank.js"></script><script src="lib/bosses.js"></script><script src="lib/open.js"></script><script src="lib/chart.js"></script><script src="lib/log.js"></script><script src="lib/shine.js"></script><script src="lib/social.js"></script><script src="lib/titles.js"></script><script src="lib/goals.js"></script><script src="lib/photo.js"></script><script src="lib/recall.js"></script><script src="lib/card.js"></script><script src="lib/qr.js"></script><script src="lib/move.js"></script><script src="lib/visit.js"></script>
+<script src="lib/magic.js"></script><script src="lib/fleck.js"></script><script src="lib/blade.js"></script><script src="lib/deeds.js"></script><script src="lib/stance.js"></script><script src="lib/guard.js"></script><script src="lib/helm.js"></script><script src="lib/fit.js"></script>
+<script src="lib/cast.js"></script><script src="lib/mobs.js"></script><script src="lib/rooms.js"></script><script src="lib/deco.js"></script><script src="lib/smash.js"></script><script src="lib/vault.js"></script><script src="lib/loot.js"></script><script src="lib/team.js"></script><script src="lib/jobs.js"></script><script src="lib/fame.js"></script><script src="lib/ease.js"></script><script src="lib/wardrobe.js"></script><script src="lib/creator.js"></script><script src="lib/motion.js"></script><script src="lib/look.js"></script><script src="lib/shade.js"></script><script src="lib/weather.js"></script><script src="lib/tracks.js"></script><script src="lib/flock.js"></script><script src="lib/trophy.js"></script><script src="lib/yule.js"></script><script src="lib/folk.js"></script><script src="lib/props.js"></script><script src="lib/facade.js"></script><script src="lib/house.js"></script><script src="lib/lava.js"></script><script src="lib/inside.js"></script><script src="lib/places.js"></script><script src="lib/areas.js"></script><script src="lib/digs.js"></script><script src="lib/lairs.js"></script><script src="lib/soul.js"></script><script src="lib/infuse.js"></script><script src="lib/alchemy.js"></script><script src="lib/rite.js"></script><script src="lib/sets.js"></script><script src="lib/tough.js"></script><script src="lib/capes.js"></script><script src="lib/bank.js"></script><script src="lib/bosses.js"></script><script src="lib/open.js"></script><script src="lib/chart.js"></script><script src="lib/log.js"></script><script src="lib/shine.js"></script><script src="lib/social.js"></script><script src="lib/titles.js"></script><script src="lib/goals.js"></script><script src="lib/photo.js"></script><script src="lib/recall.js"></script><script src="lib/card.js"></script><script src="lib/qr.js"></script><script src="lib/move.js"></script><script src="lib/visit.js"></script>
 <script>
 const mats=new Map(),mat=(key,make)=>{let m=mats.get(key);if(!m)mats.set(key,m=make());return m};
 const cube=(w,h,d,x,y,z,c,glow)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat((glow?"g":"l")+c,()=>glow?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c})));m.position.set(x,y,z);if(!glow)m.castShadow=m.receiveShadow=true;return m};
@@ -696,7 +696,7 @@ function stow(u){const w=u.weapon,b=BACK[u.kind];if(w.parent===u.body)return;u.b
 function unsling(u){STANCE.snatch(u);u.out=1.6;if(u.grip)u.grip.visible=true;const w=u.weapon;if(!w||w.parent===u.arms[1])return;u.arms[1].add(w)}
 // undo anything a punch or a draw did to the arms before the next pose is built
 function settleArms(u){if(!u.posed)return;u.posed=false;u.arms.forEach((a,i)=>{a.rotation.set(-1.1,0,0);a.scale.setScalar(1);a.position.set(i?.27:-.27,.53,0)})}
-function levelWeapon(u){settleArms(u);const a=u.arms[1],w=u.weapon;a.rotation.y=0;a.position.y=.53;a.position.z=0;
+function levelWeapon(u){settleArms(u);u.slide=false;const a=u.arms[1],w=u.weapon;a.rotation.y=0;a.position.y=.53;a.position.z=0;
  if(w&&!(u.out>0)&&!u.rest){STANCE.away(u);return}
  if(w&&w.parent!==a){if(w.parent===u.body&&u.hero)STANCE.begin(u);a.add(w);if(u.grip)u.grip.visible=true}
  if(u.rest)STANCE.settle(u);else inHand_(u);STANCE.draw(u)}
@@ -795,7 +795,7 @@ function animate(a,dt,walking,sitting,gait){const u=a.userData,sin=Math.sin,abs=
  to(u.head.rotation,"x",P.hx);to(u.head.rotation,"y",P.hy);to(u.head.rotation,"z",P.hz);
  u.tail.rotation.x=walking?.75+sin(t*12)*.25:.08+b*.08+P.y*1.6;u.tail.rotation.z=sin(t*(walking?9:1.6))*(walking?.2:.07);
  u.wisp.position.y=.95+sin(t*1.7)*.07+P.y*.6;u.wisp.rotation.y=t*1.3;
- levelWeapon(u);if(u.rest&&!u.weapon)STANCE.settle(u);BLADE.ease(u);FIT.sway(u);
+ levelWeapon(u);if(u.rest&&!u.weapon)STANCE.settle(u);BLADE.ease(u);FIT.sway(u);if(u.weapon&&!u.act)GUARD.hold(u);
  const blink=t%3.6<.13;u.eyes.forEach(e=>e.scale.y=blink?.15:1)}
 const HALF=5,DIRS=[[0,-1],[1,0],[0,1],[-1,0]],$=id=>document.getElementById(id),rand=n=>rnd()*n|0;
 // dice for building dungeons. Swapping out Math.random itself does not work: a browser may have built the real one into code it has sped up
@@ -1506,7 +1506,7 @@ function bowPose(u,move,k){const w=u.weapon,[pull,bow]=u.arms,rig=u.rig;if(!w)re
  const back=loosed?Math.sin(Math.min(1,after*1.7)*Math.PI/2)*(1-rest):0,string=nockAt.clone().addScaledVector(dir,loosed?0:reachOut-.155-draw*.3525);
  if(loosed)string.lerp(grip.clone().addScaledVector(dir,-.17),rest).add(new THREE.Vector3(-.1*back,.1*back,-.36*back));
  reach(pull,new THREE.Vector3(-.27,.53,0),into(string));if(move)embody(u,move,k);else rig.position.x=rig.position.z=0}
-function pose(m,kind,swing){pose_(m,kind,swing);STANCE.now(m.userData)}
+function pose(m,kind,swing){pose_(m,kind,swing);STANCE.now(m.userData);GUARD.hold(m.userData)}
 function pose_(m,kind,swing){const u=m.userData;u.pre=new Map([u.rig,u.head,...u.legs,...u.arms].map(j=>[j,{q:j.quaternion.clone(),p:j.position.clone()}]));unsling(u);
  const live=swing>0&&u.move&&CHAINS[kind]&&CHAINS[kind].includes(u.move)?u.move:null;
  if(kind==="fists"){levelWeapon(u);fistPose(u,live,live?1-swing/u.dur:0);return}
@@ -2604,7 +2604,7 @@ function gatherAt(n){const w=lobby.wild,d=FINDS[n.kind],u=P.m.userData,p=P.m.pos
  let tool=null;if(d.st){tool=makeTool(d.st,u.E);u.arms[1].add(tool)}task={wild:true,t:0,node:n,g,tool,hit:0,dry:0,shake:0};SFX.play("step_dirt")}
 const restHands=u=>{u.rig.rotation.set(0,0,0);u.rig.position.set(0,0,0);u.rig.scale.set(1,1,1);u.arms.forEach((a,i)=>{a.position.set(i?.27:-.27,.53,0);a.rotation.set(-.4,0,i?.1:-.1)})};
 function endGather(){const k=task;if(!k||!k.wild)return;if(k.fish){task=null;if(k.tool.parent)k.tool.parent.remove(k.tool);restHands(P.m.userData);world.remove(k.bob,k.line);k.line.geometry.dispose();return}task=null;const n=k.node,u=P.m.userData;if(k.tool&&k.tool.parent)k.tool.parent.remove(k.tool);restHands(u);n.held=false;if(k.g){world.remove(k.g);empty(k.g.children[0])}if(lobby&&lobby.wild&&lobby.wild.squares.get(n.q.i+","+n.q.j)===n.q)drawFinds(n.q)}
-function makeTool(st,E=0){const t=new THREE.Group(),b=(w,h,d,x,y,z,c,l)=>part(t,w,h,d,x,y,z,c,l);t.position.set(.01,-.2-E,.05);t.rotation.x=.45;b(.06,.06,.86,0,0,.3,0x8a5a33);b(.075,.075,.14,0,0,-.04,0x3a2a22);
+function makeTool(st,E=0){const t=new THREE.Group();t.userData.tool=true;const b=(w,h,d,x,y,z,c,l)=>part(t,w,h,d,x,y,z,c,l);t.position.set(.01,-.2-E,.05);t.rotation.x=.45;b(.06,.06,.86,0,0,.3,0x8a5a33);b(.075,.075,.14,0,0,-.04,0x3a2a22);
  if(st==="fish"){t.clear();t.rotation.x=.5;b(.055,.055,.5,0,0,.1,0x6b4128);b(.04,.04,.6,0,0,.6,0xb5763b);b(.026,.026,.75,0,0,1.24,0xd6a870);b(.09,.11,.11,0,-.07,.2,0xaab4c8);return t}
  if(st==="wood"){b(.075,.14,.17,0,0,.64,0x59627a);b(.05,.24,.2,0,-.17,.64,0xaab4c8);b(.03,.07,.26,0,-.31,.64,0xe6eeff,false);b(.07,.08,.12,0,.1,.64,0x59627a)}
  else{b(.09,.16,.14,0,0,.66,0x59627a);b(.065,.3,.09,0,-.2,.63,0xaab4c8).rotation.x=.22;b(.065,.3,.09,0,.2,.63,0xaab4c8).rotation.x=-.22;b(.04,.1,.05,0,-.38,.585,0xe6eeff,false);b(.04,.1,.05,0,.38,.585,0xe6eeff,false)}t.scale.setScalar(1.15);return t}
@@ -2612,16 +2612,7 @@ function makeTool(st,E=0){const t=new THREE.Group(),b=(w,h,d,x,y,z,c,l)=>part(t,
 let chipBox=null;function chip(w,h,d,x,y,z,c){const m=new THREE.Mesh(chipBox||(chipBox=new THREE.BoxGeometry(1,1,1)),mat("l"+c,()=>new THREE.MeshLambertMaterial({color:c})));m.scale.set(w,h,d);m.position.set(x,y,z);world.add(m);return m}
 function chips(n,c,many,y){const p=P.m.position,a=Math.atan2(p.x-n.x,p.z-n.z)-(FINDS[n.kind].st==="wood"?.8:0),r=findSize(n);const g=landY(n.x,n.z);for(let i=0;i<many+3;i++){const d=a+(Math.random()-.5)*2.2,v=1.4+Math.random()*1.8;FLECK.bit(c,n.x+Math.sin(a)*r,y,n.z+Math.cos(a)*r,.07+Math.random()*.07,Math.sin(d)*v,1.4+Math.random()*2,Math.cos(d)*v,.55,14,g)}}
 const BEAT=.62;
-// the axe comes round from over the right shoulder, bites the side of the trunk edge first, sticks, then is wrenched out. Same columns as SWINGS
-const CHOP=[key(0,[74,26,.36,0,.06,0]),key(.42,[116,56,.31,42,-.08,0],"s"),key(.54,[122,62,.3,47,-.11,0],"l"),key(.74,[50,20,.45,-15,.16,-.05],"i"),key(.86,[51,20,.45,-13,.15,-.04],"l"),key(1,[74,26,.36,0,.06,0],"s")];
-function chopPose(u,tool,s){const[yaw,pitch,reach,twist,lean,lift]=sample(CHOP,s),D=Math.PI/180,y=yaw*D,p=pitch*D,tw=twist*D,arm=u.arms[1],off=u.arms[0],r=u.rig;
- r.rotation.set(lean,tw,0);r.position.y=lift;
- handV.set(Math.sin(y*.7)*reach+.05,.42+Math.sin(p)*reach*.9,Math.cos(y*.7)*reach+.03);dirV.set(.27,.53,0);dirV.subVectors(handV,dirV).normalize();arm.quaternion.setFromUnitVectors(DOWN,dirV);arm.position.copy(handV).addScaledVector(dirV,-.19-u.E);
- // rolled so that the edge, not the flat, leads the cut
- tool.position.set(0,-.19-u.E,0);bladeQ.setFromEuler(eul.set(-p,y,-1.3,"YXZ"));tool.quaternion.copy(arm.quaternion).invert().multiply(bladeQ);
- // the other hand reaches across for the end of the handle
- dirV.set(-.24,.5,.02);handV.sub(dirV).normalize();off.quaternion.setFromUnitVectors(DOWN,handV);off.position.set(-.24,.5,.02).addScaledVector(handV,.05);
- u.head.rotation.set(-lean*.4,-tw*.8,0);u.legs[0].rotation.x=-.34;u.legs[1].rotation.x=.34}
+const chopPose=(u,tool,s)=>DEEDS.chop(u,s,tool);
 const minePose=(u,s,tool)=>DEEDS.mine(u,s,tool),pickPose=(u,t)=>DEEDS.pick(u,t);
 function gatherTick(dt){if(task.fish){fishTick(dt);return}const k=task,n=k.node,d=FINDS[n.kind],u=P.m.userData;if(menu()){endGather();return}k.t+=dt;
  if(!d.st){const s=pickPose(u,k.t);
@@ -2663,7 +2654,7 @@ function startFish(at=castSpot()){if(!at||task||hover()>.05)return;const[x,z,a]=
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(27),3));const line=new THREE.Line(g,mat("fishline",()=>new THREE.LineBasicMaterial({color:0xe8f4ff,transparent:true,opacity:.8})));line.frustumCulled=false;line.userData.fixed=true;world.add(bob,line);
  task={wild:true,fish:"cast",t:0,x,z,wet:wetAt(x,z),tool,bob,line,near:0};SFX.play("cast_line")}
 const nextBite=()=>2.2+Math.random()*4-Math.min(1,workLvl("fish")*.03);
-function fishPose(u,t,phase){let a=-1.2;if(phase==="cast")a=t<.32?-1.2-1.35*Math.sin(t/.32*1.571):t<.5?-2.55+1.6*((t-.32)/.18):-.95-.25*Math.min(1,(t-.5)/.3);else if(phase==="bite")a=-1.2+Math.sin(t*34)*.05;else if(phase==="reel")a=-1.2-.75*Math.sin(Math.min(1,t/.55)*Math.PI);else a=-1.2+Math.sin(t*1.7)*.025;u.arms[1].rotation.set(a,0,-.12);u.arms[0].rotation.set(a+.25,0,.42);u.rig.rotation.x=phase==="reel"?-.14:.05}
+function fishPose(u,t,phase){let a=-1.2;if(phase==="cast")a=t<.32?-1.2-1.35*Math.sin(t/.32*1.571):t<.5?-2.55+1.6*((t-.32)/.18):-.95-.25*Math.min(1,(t-.5)/.3);else if(phase==="bite")a=-1.2+Math.sin(t*34)*.05;else if(phase==="reel")a=-1.2-.75*Math.sin(Math.min(1,t/.55)*Math.PI);else a=-1.2+Math.sin(t*1.7)*.025;u.arms[1].rotation.set(a,0,-.12);u.arms[0].rotation.set(a+.25,0,.42);u.rig.rotation.x=phase==="reel"?-.14:.05;const l=u.arms[1].children;GUARD.hold(u,l.find(c=>c.userData.tool))}
 const rodV=new THREE.Vector3();
 function fishTick(dt){const k=task,u=P.m.userData,[ix,iz]=input();if(menu()||Math.hypot(ix,iz)>.3&&k.fish!=="reel"||P.roll>0||hover()>.05){endGather();return}k.t+=dt;fishPose(u,k.t,k.fish);
  const top=k.wet+.02;let bx=k.x,bz=k.z,by=top+Math.sin(clock*2.4)*.018;const p=P.m.position;
@@ -3928,7 +3919,7 @@ function init(){if(location.hash==="#hero"&&parent!==window){heroWindow();return
    c.fov=fov;c.updateProjectionMatrix();c.position.set(px,py,pz);c.lookAt(tx,ty,tz);
    lamp.position.set(at.x,2.1,at.z+.6);lamp.intensity=INFUSE.bright()*(lobby?.5:.72)+Math.sin(now/130)*.06+J.flash;lobby?WEATHER.sunAt(sun.position,at):sun.position.set(at.x-4,11,at.z+5);sun.target.position.set(at.x,0,at.z);moteAt.value.set(tx-Math.sin(now/4000),0,tz)}
   motes.position.set(Math.sin(now/4000),Math.sin(now/2300)*.25,0);
-  WEATHER.tick(dt,motes,moteAt.value);FOLK.tick(dt);if(fallen)dropCam();if(swoop&&lobby)glideCam(dt,view==="close"&&!titled?pcam:cam);if(!titled){RITE.cam(view==="close"?pcam:cam);YULE.cam(view==="close"?pcam:cam);PHOTO.cam(view==="close"?pcam:cam,lamp)}
+  WEATHER.tick(dt,motes,moteAt.value);TRACKS.tick(dt);FLOCK.tick(dt);FOLK.tick(dt);if(fallen)dropCam();if(swoop&&lobby)glideCam(dt,view==="close"&&!titled?pcam:cam);if(!titled){RITE.cam(view==="close"?pcam:cam);YULE.cam(view==="close"?pcam:cam);PHOTO.cam(view==="close"?pcam:cam,lamp)}
   seeOn.value=P&&!titled&&!win&&!PHOTO.on&&!RITE.near()&&!YULE.near()&&(camFree||(lobby&&(lobby.place!=="home"||HOUSE.behind())))?indoors()?2:1:0;if(P)youAt.value.set(P.m.position.x,.7+P.m.position.y,P.m.position.z);
   const lens=view==="close"&&!titled&&!(fallen&&!fallen.beam)?pcam:cam;liftWorld(dt,lens,[lamp,sun,sun.target,motes]);WEATHER.lift();LOOK.time.value=dome.u.time.value=now/1000;dome.u.hor.value.copy(scene.fog.color);if(lobby)dome.u.low.value.copy(scene.fog.color);SHADE.aim(dt);paint(lens);PHOTO.after(lens);SHADE.done();dropWorld()});
  const st=$("stage");let ox=0,oy=0;const pad=$("pad"),knob=$("knob");
