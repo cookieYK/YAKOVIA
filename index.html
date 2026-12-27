@@ -536,7 +536,7 @@ button.pad{animation:padin .2s ease-out}.mkcols.in{animation:colsin .24s cubic-b
  box.addEventListener("keydown",e=>{e.stopPropagation();if(e.code==="Escape")el("ulater").click()})})();
 </script>
 <script src="lib/three.min.js"></script><script src="lib/sound.js"></script><script src="lib/nature.js"></script><script src="lib/juice.js"></script>
-<script src="lib/magic.js"></script><script src="lib/fleck.js"></script><script src="lib/blade.js"></script><script src="lib/deeds.js"></script><script src="lib/stance.js"></script><script src="lib/guard.js"></script><script src="lib/helm.js"></script><script src="lib/fit.js"></script>
+<script src="lib/magic.js"></script><script src="lib/fleck.js"></script><script src="lib/arsenal.js"></script><script src="lib/blade.js"></script><script src="lib/deeds.js"></script><script src="lib/stance.js"></script><script src="lib/guard.js"></script><script src="lib/helm.js"></script><script src="lib/fit.js"></script>
 <script src="lib/cast.js"></script><script src="lib/mobs.js"></script><script src="lib/rooms.js"></script><script src="lib/deco.js"></script><script src="lib/smash.js"></script><script src="lib/vault.js"></script><script src="lib/loot.js"></script><script src="lib/team.js"></script><script src="lib/jobs.js"></script><script src="lib/fame.js"></script><script src="lib/melt.js"></script><script src="lib/drape.js"></script><script src="lib/face.js"></script><script src="lib/ease.js"></script><script src="lib/wardrobe.js"></script><script src="lib/creator.js"></script><script src="lib/motion.js"></script><script src="lib/look.js"></script><script src="lib/shade.js"></script><script src="lib/weather.js"></script><script src="lib/tracks.js"></script><script src="lib/flock.js"></script><script src="lib/clouds.js"></script><script src="lib/mood.js"></script><script src="lib/feel.js"></script><script src="lib/spoils.js"></script><script src="lib/trophy.js"></script><script src="lib/yule.js"></script><script src="lib/works.js"></script><script src="lib/folk.js"></script><script src="lib/props.js"></script><script src="lib/facade.js"></script><script src="lib/house.js"></script><script src="lib/lava.js"></script><script src="lib/inside.js"></script><script src="lib/places.js"></script><script src="lib/areas.js"></script><script src="lib/digs.js"></script><script src="lib/lairs.js"></script><script src="lib/soul.js"></script><script src="lib/infuse.js"></script><script src="lib/alchemy.js"></script><script src="lib/rite.js"></script><script src="lib/sets.js"></script><script src="lib/tough.js"></script><script src="lib/capes.js"></script><script src="lib/bank.js"></script><script src="lib/bosses.js"></script><script src="lib/open.js"></script><script src="lib/chart.js"></script><script src="lib/log.js"></script><script src="lib/shine.js"></script><script src="lib/social.js"></script><script src="lib/titles.js"></script><script src="lib/goals.js"></script><script src="lib/photo.js"></script><script src="lib/recall.js"></script><script src="lib/card.js"></script><script src="lib/qr.js"></script><script src="lib/move.js"></script><script src="lib/visit.js"></script>
 <script>
 const mats=new Map(),mat=(key,make)=>{let m=mats.get(key);if(!m)mats.set(key,m=make());return m};
@@ -646,27 +646,23 @@ function wizardGear(o,body,head,arms,legs,glow){const{A,K}=CLOTH;
 const baseOf=id=>id?id.replace(/[23]$/,""):id,better=id=>!!id&&/[23]$/.test(id),plusOf=id=>!id?0:id.endsWith("3")?.6:id.endsWith("2")?.35:0;
 function makeWeapon(id,glow){if(!id||id==="none")return null;const kind=baseOf(id),up=better(id),w=new THREE.Group(),wrap=0x3a2a22,V=0xc77dff;w.position.set(.01,-.19,.07);
  const{A,K,L}=PLATE[up?"iron":"bronze"],along=(rings,x,y,z,c,line)=>{const m=sculpt(w,rings,x,y,z,c,line);m.rotation.x=Math.PI/2;return m};
- if(kind==="sword"){const war=id==="sword3",metal=war?0x2b2145:A,edge=war?0x8d99b3:K;
+ if(id==="sword")ARSENAL.leaf(w,A,K,wrap);else if(id==="sword2")ARSENAL.knight(w,A,K,L,glow,wrap);else if(kind==="sword"){const war=true,metal=0x2b2145;
   along([[-.075,.052,.05],[-.02,.062,.058],[.04,.052,.05],[.1,.058,.054]],0,0,0,wrap); // grip, swelling in the middle
   along([[0,.05,.05],[.02,.095,.09],[.055,.08,.075],[.07,.04,.04]],0,0,-.135,war?0x414b66:K);
   if(war){carve(w,mirror([[0,.7+.2],[.055,.79],[.085,.7],[.1,.62],[.138,.6],[.104,.535],[.1,.44],[.138,.415],[.1,.35],[.092,.27],[.135,.235],[.085,.17],[0,.17]]),.05,0,0,0,metal,{bevel:.016});
-   for(const k of[-1,1])carve(w,strip([[0,.13],[k*.1,.12],[k*.18,.155],[k*.225,.25]],.075,.018),.075,0,0,0,0x414b66);carve(w,mirror([[0,.78],[.024,.68],[.018,.24],[0,.2]]),.056,0,0,0,V,{line:false,bevel:.004});part(w,.075,.085,.075,0,0,.135,V,false).rotation.y=.785}
-  else if(up){carve(w,mirror([[0,.82],[.042,.71],[.068,.58],[.07,.2],[.05,.15],[0,.15]]),.044,0,0,0,metal,{bevel:.015});carve(w,mirror([[0,.64],[.014,.58],[.014,.19],[0,.17]]),.05,0,0,0,glow,{line:false,bevel:.004});
-   for(const k of[-1,1])carve(w,strip([[0,.12],[k*.09,.125],[k*.165,.175]],.068,.034),.066,0,0,0,K);part(w,.07,.075,.07,0,0,.125,L,false).rotation.y=.785}
-  else{carve(w,mirror([[0,.7],[.04,.6],[.068,.48],[.066,.4],[.052,.3],[.056,.18],[.045,.13],[0,.13]]),.042,0,0,0,metal,{bevel:.014});carve(w,mirror([[0,.55],[.011,.5],[.011,.17],[0,.15]]),.047,0,0,0,glow,{line:false,bevel:.004});
-   for(const k of[-1,1])carve(w,strip([[0,.12],[k*.07,.118],[k*.135,.095]],.056,.036),.062,0,0,0,K)}}
+   for(const k of[-1,1])carve(w,strip([[0,.13],[k*.1,.12],[k*.18,.155],[k*.225,.25]],.075,.018),.075,0,0,0,0x414b66);carve(w,mirror([[0,.78],[.024,.68],[.018,.24],[0,.2]]),.056,0,0,0,V,{line:false,bevel:.004});part(w,.075,.085,.075,0,0,.135,V,false).rotation.y=.785;ARSENAL.drifts(w,[[V,[.022,.022,.055],.19,.02,.36],[0x8a4ae0,[.018,.018,.045],-.185,-.01,.5,1.7],[V,[.016,.016,.04],.165,0,.66,3.4]])}}
  const span=(t,a,b,c,line)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],len=Math.hypot(...d),m=part(w,t,t,len,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,c,line);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(...d).normalize());return m};
  if(kind==="bow"){const howl=id==="bow3",limb=up?A:HIDE.A,trim=up?K:HIDE.K; // one long recurve, thick at the grip and flicking forward at the tips
   const limbs=[-1,1].map(()=>{const g=new THREE.Group();w.add(g);return g});if(howl)howler(w,limbs);else for(const k of[-1,1]){const W=limbs[k>0?1:0];carve(W,strip([[.0,k*.03],[-.012,k*.14],[-.07,k*.25],[-.145,k*.345],[-.158,k*.4],[-.115,k*.46]],up?.082:.07,.026,18),up?.062:.052,0,0,0,limb,{plane:"zy",bevel:.012});
    carve(W,strip([[-.152,k*.375],[-.148,k*.415],[-.112,k*.463]],.046,.034,6),up?.072:.06,0,0,0,trim,{plane:"zy",line:false,bevel:.01});
-   if(up)carve(W,strip([[.03,k*.1],[.0,k*.19],[-.058,k*.28]],.016,.01,10),.07,0,0,0,glow,{plane:"zy",line:false,bevel:.003});if(up)carve(W,[[.03,k*.09],[.085,k*.17],[.012,k*.185]],.04,0,0,0,trim,{plane:"zy"})}
+   if(up)ARSENAL.frostBow(W,k)}
   if(!howl)sculpt(w,[[-.1,.066,.08],[-.05,.076,.09],[0,.07,.084],[.05,.076,.09],[.1,.066,.08]],0,0,0,trim);if(!howl)for(const y of[-.075,.075])sculpt(w,[[-.01,.086,.1],[.01,.086,.1]],0,y,0,up?L:0xffc857,false);
   const strings=[-1,1].map(()=>{const m=cube(.012,.012,1,0,0,0,howl?0xffa050:0xf4f1ea,1);w.add(m);return m});
   const arrow=new THREE.Group();arrow.add(cube(.022,.022,.42,0,0,.21,0xe9d2a8));const tip=carve(arrow,mirror([[0,.53],[.034,.44],[.012,.45],[0,.45]]),.026,0,0,0,howl?0xff8a3a:up?0xc6d0e2:0xd9b07a,{line:false});tip.castShadow=false;for(const r of[0,Math.PI/2])carve(arrow,mirror([[0,.1],[.042,.05],[.042,.0],[0,.03]]),.008,0,0,0,glow,{line:false,bevel:.002}).rotation.z=r;w.add(arrow);arrow.visible=false;
   // the string bends back to wherever the arrow is nocked
   // and the limbs give with it, a little past straight when it snaps home
   const pull=d=>{const nock=-.155-d*.15,b=d*.075,c=Math.cos(b),s=Math.sin(b),Y=howl?.41:.385;limbs.forEach((g,i)=>g.rotation.x=i?-b:b);strings.forEach((m,i)=>{const k=i?1:-1,y=k*(Y*c-.155*s),z=-.155*c-Y*s,len=Math.hypot(y,nock-z);m.position.set(0,y/2,(z+nock)/2);m.scale.z=len;m.rotation.set(Math.atan2(y,nock-z),0,0)});arrow.position.z=nock};
-  pull(0);w.userData={arrow,pull}}
+  pull(0);w.userData={arrow,pull,live:[...limbs,arrow],keep:strings}}
  if(kind==="crossbow"){const wood=up?K:HIDE.A,trim=up?A:HIDE.K,W=up?.33:.265,Z=up?.33:.3; // a shaped stock with a swept bow across the front
   carve(w,[[.34,.035],[.34,-.03],[.12,-.045],[.07,-.05],[.045,-.15],[-.01,-.15],[-.01,-.05],[-.09,-.045],[-.2,-.105],[-.235,-.1],[-.23,.02],[-.12,.04]],.085,0,0,0,wood,{plane:"zy",bevel:.018});
   carve(w,[[.33,.06],[.33,.03],[-.06,.03],[-.09,.045],[-.06,.06]],.05,0,0,0,trim,{plane:"zy",line:false});
@@ -675,11 +671,11 @@ function makeWeapon(id,glow){if(!id||id==="none")return null;const kind=baseOf(i
   const cord=[-1,1].map(()=>{const m=cube(.013,.013,1,0,0,0,0xf4f1ea,1);w.add(m);return m}),bolt=new THREE.Group();w.add(bolt);
   carve(w,mirror([[0,Z+.1],[.05,Z+.02],[.05,Z-.03],[0,Z-.03]]),.09,0,.005,0,trim);
   bolt.add(cube(.024,.024,Z+.06,0,.078,Z/2+.06,0xe9d2a8));carve(bolt,mirror([[0,Z+.2],[.034,Z+.1],[0,Z+.08]]),.036,0,.078,0,up?0xc6d0e2:0xd9b07a,{line:false});part(w,.05,.035,.05,0,.075,.01,up?glow:0xffc857,false);
-  const far=Z-.12,near=.02,pull=k=>{const z=far+(near-far)*k;cord.forEach((m,i)=>{const x=(i?1:-1)*W,dz=z-(Z-.14),dy=.016;m.position.set(x/2,.058,(z+Z-.14)/2);m.scale.z=Math.hypot(x,dz,dy);m.rotation.set(0,Math.atan2(-x,dz),0)})};pull(1);w.userData={bolt,pull,far,near}}
+  const far=Z-.12,near=.02,pull=k=>{const z=far+(near-far)*k;cord.forEach((m,i)=>{const x=(i?1:-1)*W,dz=z-(Z-.14),dy=.016;m.position.set(x/2,.058,(z+Z-.14)/2);m.scale.z=Math.hypot(x,dz,dy);m.rotation.set(0,Math.atan2(-x,dz),0)})};pull(1);if(up)ARSENAL.siege(w,W,Z,A,K,L);w.userData={bolt,pull,far,near,live:[bolt],keep:cord}}
  if(kind==="staff"){const shaft=up?0x3b2d5c:0x7a5230,gold=0xffc857;
   sculpt(w,up?[[-.4,.04,.04],[-.3,.06,.06],[.2,.054,.054],[.56,.062,.062]]:[[-.33,.044,.044],[-.2,.058,.058],[.1,.05,.05],[.5,.066,.066]],0,0,0,shaft);for(const y of up?[-.3,.1,.5]:[-.22,.42])sculpt(w,[[-.018,.078,.078],[.018,.078,.078]],0,y,0,gold,false);
   if(up){for(const k of[-1,1])carve(w,strip([[0,.55],[k*.12,.6],[k*.17,.74],[k*.11,.9]],.07,.016),.06,0,0,0,CLOTH.A,{plane:"xy"});for(const k of[-1,1])carve(w,strip([[0,.56],[k*.075,.6],[k*.1,.68]],.05,.02,8),.09,0,0,0,gold,{plane:"xy",line:false});
-   const c=sculpt(w,[[-.17,.012,.012],[-.05,.13,.13],[.05,.12,.12],[.2,.012,.012]],0,.77,0,glow);c.rotation.y=.4;part(w,.045,.12,.045,.0,.77,0,0xffffff,false);for(const[x,y]of[[.2,.62],[-.21,.86]])sculpt(w,[[-.05,.008,.008],[0,.045,.045],[.05,.008,.008]],x,y,.02,glow,false)}
+   const c=sculpt(w,[[-.17,.012,.012],[-.05,.13,.13],[.05,.12,.12],[.2,.012,.012]],0,.77,0,glow);c.rotation.y=.4;part(w,.045,.12,.045,.0,.77,0,0xffffff,false);ARSENAL.crown(w,glow)}
   else{carve(w,strip([[0,.46],[-.1,.53],[-.125,.66],[-.03,.77],[.085,.73],[.1,.655]],.066,.026,20),.06,0,0,0,shaft,{plane:"xy"});const orb=part(w,.1,.1,.1,-.012,.635,0,glow,false);orb.geometry=orbGeo();orb.add(new THREE.Mesh(orbGeo(),ink));orb.children[0].scale.setScalar(1.09);part(w,.026,.026,.02,.008,.665,.062,0xffffff,false)}}
  return w}
 let orbG=null;const orbGeo=()=>{if(!orbG){orbG=new THREE.IcosahedronGeometry(.075,2);geos.set("orb",orbG)}return orbG};
@@ -798,7 +794,7 @@ function animate(a,dt,walking,sitting,gait){const u=a.userData,sin=Math.sin,abs=
  u.tail.rotation.x=walking?.75+sin(t*12)*.25:.08+b*.08+P.y*1.6;u.tail.rotation.z=sin(t*(walking?9:1.6))*(walking?.2:.07);
  u.wisp.position.y=.95+sin(t*1.7)*.07+P.y*.6;u.wisp.rotation.y=t*1.3;
  levelWeapon(u);if(u.rest&&!u.weapon)STANCE.settle(u);BLADE.ease(u);FIT.sway(u);if(u.weapon&&!u.act)GUARD.hold(u);
- const blink=t%3.6<.13;u.eyes.forEach(e=>e.scale.y=blink?.15:1);if(u.whole){FACE.step(u,a,dt);FACE.sway(u,a,dt);DRAPE.step(u,a,dt)}}
+ const blink=t%3.6<.13;u.eyes.forEach(e=>e.scale.y=blink?.15:1);if(u.weapon&&u.weapon.userData.drift)ARSENAL.idle(u.weapon,u.t);if(u.whole){FACE.step(u,a,dt);FACE.sway(u,a,dt);DRAPE.step(u,a,dt)}}
 const HALF=5,DIRS=[[0,-1],[1,0],[0,1],[-1,0]],$=id=>document.getElementById(id),rand=n=>rnd()*n|0;
 // dice for building dungeons. Swapping out Math.random itself does not work: a browser may have built the real one into code it has sped up
 let rnd=()=>Math.random();
@@ -1286,7 +1282,7 @@ function coldTick(f,dt){if(!(f.chill>0))return 1;f.chill-=dt;if(f.frozen>0){f.fr
 // fire that stays: three more small hits, and hitting something already alight only keeps it going
 function burn(f,s){const until=clock+1.6;if((f.lit||0)>clock+.5)return;f.lit=until;const mine=mineOf(s),d=s.dmg*.14,style=s.style;for(let i=1;i<4;i++)later({t:-.45*i,dur:.01,done:()=>{if(!playing||f.hp<=0)return;const q=f.m.position;for(let k=0;k<5;k++)mote(q.x+(Math.random()-.5)*f.r*1.6,.25+Math.random()*.7,q.z+(Math.random()-.5)*f.r*1.6,k%2?0xffc25a:0xff7a2a,.09);strike(f,d,0,0,style,mine)}})}
 // what happens where a special shot lands
-function landed(s,f,x,z){if(s.id==="bow2"){chill(f,2);for(let i=0;i<5;i++)mote(x,.5,z,0xbff0ff,.09);SFX.play("ice",{x,z,vol:.35,rate:1.4})}
+function landed(s,f,x,z){if(!s.mini)ARSENAL.land(s.id||s.kind,x,z,s.dx,s.dz);if(s.id==="bow2"){chill(f,2);for(let i=0;i<5;i++)mote(x,.5,z,0xbff0ff,.09);SFX.play("ice",{x,z,vol:.35,rate:1.4})}
  else if(s.id==="bow3"){burn(f,s);for(let i=0;i<5;i++)mote(x,.5,z,0xff9a3c,.09);if(s.hound){spark(x,z,0xff9a3c,.6);SFX.play("bark",{x,z,vol:.5,gap:.08})}else SFX.play("fire",{x,z,vol:.3,rate:1.5})}
  else if(s.id==="crossbow2"){spark(x,z,0xff9a3c,.45);for(const o of foes)if(o!==f&&o.hp>0&&Math.hypot(o.m.position.x-x,o.m.position.z-z)<1+o.r)strike(o,s.dmg*.3,0,0,s.style,mineOf(s));SFX.play("boom",{x,z,vol:.35,rate:1.7})}
  else if(s.id==="staff2"&&!s.mini){for(let i=0;i<3;i++){const a=Math.atan2(s.dx,s.dz)+(i-1)*1.1,g=MAGIC.gem("staff2",.5);send(g,x+Math.sin(a)*.2,z+Math.cos(a)*.2,a,7,{own:mineOf(s),dmg:s.dmg*.34,style:s.style,mini:true,id:"staff2",life:.6,hit:new Set([f]),home:7})}}}
@@ -1389,7 +1385,7 @@ function attack(m,kind,aim,power,triple,step,target){const p=m.position,w=WEAPON
  // ranged and magic
  const at=target?target.m.position:{x:p.x+Math.sin(aim)*3.5,z:p.z+Math.cos(aim)*3.5},volley={left:0,hit:false,fin,mine};
  const fire=(off,dmg,side,extra)=>{const x=p.x+Math.sin(aim)*.45+Math.cos(aim)*(side||0),z=p.z+Math.cos(aim)*.45-Math.sin(aim)*(side||0);volley.left++;shoot(x,z,Math.sin(aim+off)*w.speed,Math.cos(aim+off)*w.speed,true,dmg*boost,kind,id);Object.assign(shots[shots.length-1],{volley,style},extra)};
- const spread=triple?[-.22,0,.22]:[0];
+ const spread=triple?[-.22,0,.22]:[0];if(kind!=="staff"&&step!=="rain")ARSENAL.loose(id||kind,p.x+Math.sin(aim)*.45,p.z+Math.cos(aim)*.45,aim,step==="blast"||step==="twin");
  if(kind==="staff"&&step!=="meteor")MAGIC.muzzle(p.x+Math.sin(aim)*.45,p.z+Math.cos(aim)*.45,aim,id==="staff2"?id:"staff",step==="orbs"?1.35:1);
  if(step==="quick"||step==="bolt"||step==="orb")for(const off of spread)fire(off,w.dmg);
  else if(step==="twin")for(const off of spread)for(const side of[-.17,.17])fire(off,w.dmg,side);
@@ -3904,7 +3900,7 @@ function init(){if(location.hash==="#hero"&&parent!==window){heroWindow();return
   if(playing){if((!$("bag").hidden||!$("queue").hidden||!$("bigmap").hidden)&&!mates().length){}else if(win){winTick(dt);lairTick(dt)}else if(dying)dyingTick(dt);else if(climb)climbTick(dt);else if(J.intro){J.intro.t+=dt;lairTick(dt);animate(P.m,dt,false,false,"walk");for(const a of allies)animate(a.m,dt,false,false,"walk");
      for(const f of foes){f.m.rotation.y=Math.atan2(P.m.position.x-f.m.position.x,P.m.position.z-f.m.position.z);if(f.human)animate(f.m,dt,false,false,"walk")}if(J.intro.t>=J.intro.dur)J.intro=null}
     else{tick(gdt);if(playing)lairTick(gdt)}}else if(lobby){if(MOVE.film)MOVE.filmTick(dt);else if(titled)titleTick(dt);else if(fallen){dropTick(dt);if(lobby.lands)outTick(dt)}else{lobbyTick(dt);RECALL.tick(dt)}}
-  if(playing&&run)mateTick(dt);TEAM.tick(dt);JOBS.tick(dt);FLECK.tick(gdt);INFUSE.tick(dt);SHINE.tick(gdt);MELT.tick(dt);DRAPE.tick(gdt);FACE.tick(gdt);SPOILS.tick(gdt);SOCIAL.tick(dt);YULE.tick(dt);FAME.tick();MOVE.tick(dt);VISIT.tick();COMFY.tick(dt);LOG.tick(gdt);TITLES.tick(dt);GOALS.tick(dt);NATURE.tick(dt);PHOTO.tick(dt);outState();if(P){burstTick(dt);foeBarTick(dt);buzzTick()}dangerTick(dt);$("stage").classList.toggle("reading",!$("bag").hidden||!$("vault").hidden);$("stage").classList.toggle("banking",!$("vault").hidden&&tab==="bank");
+  if(playing&&run)mateTick(dt);TEAM.tick(dt);JOBS.tick(dt);FLECK.tick(gdt);INFUSE.tick(dt);SHINE.tick(gdt);MELT.tick(dt);DRAPE.tick(gdt);ARSENAL.tick(gdt);FACE.tick(gdt);SPOILS.tick(gdt);SOCIAL.tick(dt);YULE.tick(dt);FAME.tick();MOVE.tick(dt);VISIT.tick();COMFY.tick(dt);LOG.tick(gdt);TITLES.tick(dt);GOALS.tick(dt);NATURE.tick(dt);PHOTO.tick(dt);outState();if(P){burstTick(dt);foeBarTick(dt);buzzTick()}dangerTick(dt);$("stage").classList.toggle("reading",!$("bag").hidden||!$("vault").hidden);$("stage").classList.toggle("banking",!$("vault").hidden&&tab==="bank");
   if(playing&&cur&&cur.fade>0){cur.fade-=dt;lightRoom(cur,cur.fade>.2?.2:cur.fade>.1?.45:cur.fade>0?.72:1)}
   markLock();aimMark.visible=!!(playing&&!PHOTO.on&&!win&&!dying&&!J.intro&&P&&!(P.roll>0));if(aimMark.visible){aimMark.position.set(P.m.position.x,0,P.m.position.z);aimMark.rotation.y=P.aim||0}
   ambience(dt);musicTick(dt);soundscape(dt);previewTick(dt);windowTick(dt);if(playing&&!win&&(mapT-=dt)<0){mapT=.045;drawMap()}CHART.bigTick(dt);
