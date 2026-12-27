@@ -10,6 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.view.Display;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -36,6 +37,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        screenSpeed(0);
         web = new WebView(this);
         web.setBackgroundColor(getResources().getColor(R.color.background));
         WebSettings settings = web.getSettings();
@@ -79,6 +81,34 @@ public class MainActivity extends Activity {
         if (state == null) updater.check();
     }
 
+    /**
+     * Many phones show 60 pictures a second unless an app asks for more. Picks the screen's fastest speed, or with a
+     * limit the slowest one that still shows every picture evenly. The resolution stays as it is.
+     */
+    private void screenSpeed(int limit) {
+        Display display = getWindowManager().getDefaultDisplay();
+        Display.Mode now = display.getMode(), best = null;
+        for (Display.Mode mode : display.getSupportedModes()) {
+            if (mode.getPhysicalWidth() != now.getPhysicalWidth() || mode.getPhysicalHeight() != now.getPhysicalHeight()) continue;
+            if (best == null || better(mode.getRefreshRate(), best.getRefreshRate(), limit)) best = mode;
+        }
+        if (best == null) return;
+        WindowManager.LayoutParams window = getWindow().getAttributes();
+        window.preferredDisplayModeId = best.getModeId();
+        getWindow().setAttributes(window);
+    }
+
+    static boolean better(float speed, float than, int limit) {
+        if (limit <= 0) return speed > than;
+        boolean a = even(speed, limit), b = even(than, limit);
+        return a != b ? a : a ? speed < than : speed > than;
+    }
+
+    private static boolean even(float speed, int limit) {
+        int times = Math.round(speed / limit);
+        return times > 0 && Math.abs(speed / limit - times) < .03f * times;
+    }
+
     /** What the game can ask of the app, as window.YakoviaApp. */
     private class Bridge {
         @JavascriptInterface
@@ -88,6 +118,17 @@ public class MainActivity extends Activity {
             } catch (PackageManager.NameNotFoundException e) {
                 return "?";
             }
+        }
+
+        /** The frame limit chosen in Settings, or 0 for none. */
+        @JavascriptInterface
+        public void frames(final int limit) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    screenSpeed(limit);
+                }
+            });
         }
 
         @JavascriptInterface

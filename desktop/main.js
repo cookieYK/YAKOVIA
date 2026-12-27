@@ -18,6 +18,9 @@ protocol.registerSchemesAsPrivileged([
 // On a Steam Deck, or anything else opened from Steam's big screen, fill the screen: there is no F11 key there.
 const BIG = process.platform === "linux" && (process.env.SteamDeck === "1" || process.env.SteamGamepadUI === "1" || process.env.XDG_CURRENT_DESKTOP === "gamescope");
 
+// On a laptop with two graphics chips, use the fast one.
+app.commandLine.appendSwitch("force_high_performance_gpu");
+
 let win, download;
 
 // Calls the pop-up built into the game.

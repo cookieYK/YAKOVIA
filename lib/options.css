@@ -1,0 +1,22 @@
+/* Settings: what groups there are on the left page, the open one on the right */
+#stabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px;margin:4px 3px 12px}
+#stabs button{display:flex;align-items:center;gap:10px;min-width:0;min-height:52px;padding:5px 8px 8px;font:italic 800 15px/1.1 var(--head);text-transform:uppercase;text-align:left;color:#3b2614;background:#ead4a0;border:0;border-radius:3px;box-shadow:inset 0 3px 0 #f8ebcb,inset 0 -4px 0 #c3a469,0 0 0 2px #3b2614;transform:none;clip-path:none;text-shadow:none;cursor:pointer}
+#stabs button:hover{filter:brightness(1.05)}#stabs button[aria-selected=true]{color:#2a1204;background:#ffc857;box-shadow:inset 0 3px 0 #ffe9a8,inset 0 -4px 0 #c98a24,0 0 0 2px #0b0620}
+#stabs i{flex:none;display:grid;place-content:center;width:34px;height:34px;background:var(--c);border-radius:3px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.28),0 0 0 2px #0b0620}#stabs svg{display:block;margin-top:-2px}#stabs span{min-width:0;overflow-wrap:anywhere}
+#stabs button.pad{outline:3px solid #14857a;outline-offset:3px}
+#pgsettings .set{flex-wrap:wrap;gap:3px 10px;padding:10px 0}#pgsettings .set[hidden]{display:none}#pgsettings .set>b{flex:1 1 80px;min-width:0}#pgsettings .set small{flex:1 1 100%;font:600 12px/1.35 var(--head);color:#6b4d28}#pgsettings #padsee{flex:1 1 150px}
+#pgsettings h3{margin:14px 0 6px;font:italic 800 14px var(--head);text-transform:uppercase;color:#8f2f1c}#pgsettings [data-g]>.set:last-child{border-bottom:0}
+.pick{position:relative;flex:none;display:grid;grid-template-columns:38px 108px 38px;height:38px;background:#fff7e0;border-radius:4px;box-shadow:0 0 0 2px #3b2614}
+#pgsettings .pick button{min-width:0;width:auto;height:38px;margin:0;border:0;border-radius:0;background:none;box-shadow:none;transform:none;clip-path:none;padding:0 2px 5px;font:italic 800 14px/1.05 var(--head);color:#2a1204;text-shadow:none}
+#pgsettings .pick button[data-skip]{padding:0 0 5px;font:800 26px/1 var(--head);background:#ffc857;box-shadow:inset 0 2px 0 #ffe9a8,inset 0 -4px 0 #c98a24}#pgsettings .pick button[data-skip]:first-child{border-radius:4px 0 0 4px}#pgsettings .pick button[aria-label$=next]{border-radius:0 4px 4px 0}
+#pgsettings .pick button[data-skip]:disabled{opacity:1;color:#a78b58;background:#dcc48e;box-shadow:inset 0 2px 0 #ecdab0,inset 0 -4px 0 #bfa36c;cursor:default}#pgsettings .pick button[data-skip]:active:not(:disabled){box-shadow:inset 0 1px 0 #ffe9a8,inset 0 -1px 0 #c98a24;padding-bottom:2px}
+#pgsettings .pick button.pad{outline:3px solid #14857a;outline-offset:-1px;background:#d8f5ee}
+.pips{position:absolute;left:38px;right:38px;bottom:4px;display:flex;justify-content:center;gap:4px;pointer-events:none}.pips u{width:9px;height:4px;border-radius:2px;background:#d8c08c}.pips u.on{background:#8f2f1c}
+/* on and off look like a switch */
+#pgsettings .set button.flip{position:relative;flex:none;min-width:74px;width:74px;height:38px;padding:0 9px;border:0;border-radius:19px;text-align:left;font:italic 800 13px/38px var(--head);color:#fff6dc;text-shadow:none;background:#2b7a4b;box-shadow:inset 0 3px 0 rgba(0,0,0,.25),0 0 0 2px #3b2614;transform:none;clip-path:none}
+#pgsettings .set button.flip:after{content:"";position:absolute;right:4px;top:4px;width:30px;height:30px;border-radius:50%;background:#fff6dc;box-shadow:inset 0 -4px 0 #d9c48f,0 0 0 2px #3b2614;transition:right .14s}
+#pgsettings .set button.flip[aria-pressed=false]{text-align:right;color:#4a3518;background:#c7ad79}#pgsettings .set button.flip[aria-pressed=false]:after{right:40px}
+.calm .flip:after{transition:none!important}
+@media(max-width:819px){#stabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#stabs button{flex-direction:column;justify-content:center;gap:5px;min-height:70px;padding:7px 3px 10px;font-size:13px;text-align:center}#pgsettings .leaf+.leaf{border-top:0;padding-top:0}#pgsettings #setexit{border-top:1px dashed rgba(143,100,48,.45)}}
+@media(min-width:820px){#pgsettings .leaf:first-child{position:sticky;top:20px;align-self:start}}@media(min-width:820px) and (max-height:480px){#pgsettings.page{padding-top:12px}#pgsettings .leaf:first-child{top:12px}#stabs{gap:8px;margin-bottom:6px}#stabs button{min-height:46px;font-size:13px;gap:8px;padding:4px 6px 7px}#stabs i{width:30px;height:30px}#pgsettings #setexit{padding:5px 0}}
+#pgsettings #setexit{border-bottom:0}
