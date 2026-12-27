@@ -746,12 +746,19 @@ function animate(a,dt,walking,sitting,gait){const u=a.userData,sin=Math.sin,abs=
  const P={hip:0,up:[0,0],y:0,sq:b*.015,rx:0,ry:0,rz:sin(t*1.1)*.018,l:[0,0],ax:[sin(t*1.7)*.07,sin(t*1.7+1.4)*.07],az:[-.08-b*.05,.08+b*.05],hx:0,hy:0,hz:sin(t*.9)*.035};
  if(walking||sitting)u.act=null;
  if(sitting){P.l=[-1.45+sin(t*3)*.16,-1.45+sin(t*3+PI)*.16];P.ax=[-.45,-.45];P.hz=sin(t*1.3)*.08}
- else if(walking){const own=gait==="skip"||gait==="hop",k=own?1:Math.min(1.12,.35+u.sp*.2);u.p=(u.p||0)+dt*(gait==="skip"?8.5:gait==="hop"?7:Math.max(6,Math.min(22,u.sp*4.8)));const p=u.p,s=sin(p),air=abs(s);{const n=Math.floor(p/PI+.5);if(n!==u.st){if(u.st!==undefined&&u.sp>.6)footfall(a);u.st=n}}
+ else if(walking){const own=gait==="skip"||gait==="hop",k=own?1:Math.min(1.12,.35+u.sp*.2);u.p=(u.p||0)+dt*(gait==="skip"?8.5:gait==="hop"?7:Math.max(4.4,Math.min(14.5,1.9+u.sp*2.58)));const p=u.p,s=sin(p),air=abs(s);{const n=Math.floor(p/PI+.5);if(n!==u.st){if(u.st!==undefined&&u.sp>.6)footfall(a);u.st=n}}
   if(gait==="hop"){P.y=air*.24;P.sq=air*.2-.11;P.l=[-air*.7,-air*.7];P.ax=[-air*1.5,-air*1.5];P.az=[-.2-air*.7,.2+air*.7];P.rx=.08;P.hx=-sin(p*2-.9)*.12}
   else if(gait==="skip"){const h=abs(sin(p)),lead=s>0?0:1;P.y=h*.19+abs(sin(p*2))*.035;P.sq=h*.16-.08;P.l[lead]=-1.15*h;P.l[1-lead]=.55*h;P.ax=[s*1.3,-s*1.3];P.az=[-.35-h*.35,.35+h*.35];P.rz=s*.13;P.ry=s*.18;P.hz=-s*.14;P.rx=.05}
   else{ // sideways the hips turn toward the way you go; backward the steps run in reverse
    let rel=turnBy((u.go??a.rotation.y)-a.rotation.y),back=1;if(abs(rel)>1.75){rel=turnBy(rel+PI);back=-1}u.hip=(u.hip||0)+(rel-(u.hip||0))*Math.min(1,dt*14);P.hip=u.hip;const lean=back*Math.cos(rel);
-   P.y=air*.095*k-.035*k;P.sq=air*.11*k-.055;P.l=[s*.92*k*back,-s*.92*k*back];{const c=Math.cos(p);P.up=[Math.max(0,-c)*.075*k,Math.max(0,c)*.075*k]} /* the foot swinging through lifts, the other stays planted */P.ax=[-s*1.05*k*back,s*1.05*k*back];P.az=[-.22-sin(p*2)*.16,.22+sin(p*2)*.16];P.rx=.12*lean*k;P.rz=s*.06-Math.sin(rel)*back*.09*k;P.ry=s*.09;P.hz=-sin(p-.6)*.07;P.hx=sin(p*2-.9)*.07}}
+   // run: 0 at a stroll, 1 flat out. Legs, hips, chest, arms and head each follow a little after the other, so nothing moves as one block
+   const run=Math.max(0,Math.min(1,(u.sp-1.7)/1.9)),w=k*back,mx=(a,b)=>a+(b-a)*run,hop=(1+Math.cos(p*2+mx(.15,.5)))/2,hit=Math.pow(Math.max(0,Math.cos(p*2-PI-.35)),3);
+   P.y=(mx(.1,.165)*Math.pow(1-hop,.8)-.03)*k;P.sq=(mx(.06,.1)*(1-hop)-mx(.09,.13)*hit)*k; // up between steps, down into each one
+   // each leg: a long push while it carries you, then a quick swing through with the knee up
+   P.l=[0,PI].map(o=>{const q=p+o,s=sin(q+.42*Math.cos(q));return(-s*mx(.98,1)-mx(.04,.16))*w});P.up=[0,PI].map(o=>Math.pow(Math.max(0,Math.cos(p+o)),1.4)*mx(.1,.125)*k);
+   {const g=sin(p-.38),h=sin(p-.38-.5);P.ax=[g*mx(1.05,1.14)*w-mx(.05,.42),-g*mx(1.05,1.14)*w-mx(.05,.42)];P.az=[-mx(.13,.24)-mx(.05,.14)*Math.max(0,-h),mx(.13,.24)+mx(.05,.14)*Math.max(0,h)]}
+   P.ry=-sin(p-.2)*mx(.22,.2)*w;P.rz=Math.cos(p-.25)*mx(.12,.05)*k-Math.sin(rel)*back*.09*k;P.rx=(mx(.07,.19)+(hop-.5)*mx(.02,.06))*lean*k;P.hip-=P.ry*.6;
+   P.hx=-P.rx*.55+sin(p*2-1.5)*mx(.03,.075)*k;P.hy=-P.ry*.75;P.hz=-P.rz*.6-sin(p-.9)*mx(.035,.05)*k}}
  else if(u.out>0&&!u.act){ // just fought: knees bent, weight shifting foot to foot
   const s=sin(t*5.2);P.y=abs(s)*.03;P.sq=-.05+abs(s)*.05;P.ry=-.24+s*.05;P.rz=s*.045;P.rx=.09;P.l=[-.34,.34];P.hy=.2;P.hz=-s*.05;P.ax[0]=-.75+s*.12;P.az[0]=-.3}
  else{if(!u.act&&(u.wait=(u.wait??2)-dt)<0){u.wait=3+Math.random()*4;u.fid=Math.random()*3|0;u.ft=1.3}
@@ -777,7 +784,7 @@ function animate(a,dt,walking,sitting,gait){const u=a.userData,sin=Math.sin,abs=
  to(r.rotation,"x",P.rx);to(r.rotation,"z",P.rz);u.ry=(u.ry||0)+(P.ry-(u.ry||0))*m;r.rotation.y=u.ry+(P.spin||0);
  if(!walking)u.hip=0;u.legs.forEach((l,i)=>{const x=i?.11:-.11;to(l.rotation,"x",P.l[i]);to(l.rotation,"y",P.hip);to(l.rotation,"z",0);to(l.position,"x",x*Math.cos(P.hip));to(l.position,"z",-x*Math.sin(P.hip));to(l.position,"y",.22+P.up[i])});
  to(u.mouth.scale,"y",P.mo||1);to(u.mouth.scale,"x",1);u.brows.forEach((b,i)=>{to(b.rotation,"z",i?.16:-.16);to(b.position,"y",.285)});
- for(const f of u.flaps){const goal=f.stiff*(walking?.62+sin(t*11)*.1:.07+b*.05)+P.y*1.4;f.v=(f.v||0)+((goal-f.rotation.x)*95-(f.v||0)*8)*Math.min(dt,.03);const most=u.caped&&u.weapon&&u.weapon.parent===u.body?f.stiff>.5?.1:.14:1.5;f.rotation.x=Math.max(-.05,Math.min(most,f.rotation.x+f.v*dt))} /* a weapon slung over a cape holds it down */u.arms.forEach((l,i)=>{to(l.rotation,"x",P.ax[i]);to(l.rotation,"y",u.shield&&!i&&!u.act?walking?.3:u.out>0?1:.12:0);to(l.rotation,"z",P.az[i]);const up=Math.max(0,Math.abs(l.rotation.z)-1.2,Math.abs(l.rotation.x)-1.6);to(l.position,"x",(i?1:-1)*(.27+Math.min(up,1)*.09))});
+ for(const f of u.flaps){const goal=f.stiff*(walking?.3+Math.min(1,(u.sp||0)/4)*.34+sin((u.p||0)*2-1)*.1:.07+b*.05)+P.y*1.4;f.v=(f.v||0)+((goal-f.rotation.x)*95-(f.v||0)*8)*Math.min(dt,.03);const most=u.caped&&u.weapon&&u.weapon.parent===u.body?f.stiff>.5?.1:.14:1.5;f.rotation.x=Math.max(-.05,Math.min(most,f.rotation.x+f.v*dt))} /* a weapon slung over a cape holds it down */u.arms.forEach((l,i)=>{to(l.rotation,"x",P.ax[i]);to(l.rotation,"y",u.shield&&!i&&!u.act?walking?.3:u.out>0?1:.12:0);to(l.rotation,"z",P.az[i]);const up=Math.max(0,Math.abs(l.rotation.z)-1.2,Math.abs(l.rotation.x)-1.6);to(l.position,"x",(i?1:-1)*(.27+Math.min(up,1)*.09))});
  to(u.head.rotation,"x",P.hx);to(u.head.rotation,"y",P.hy);to(u.head.rotation,"z",P.hz);
  u.tail.rotation.x=walking?.75+sin(t*12)*.25:.08+b*.08+P.y*1.6;u.tail.rotation.z=sin(t*(walking?9:1.6))*(walking?.2:.07);
  u.wisp.position.y=.95+sin(t*1.7)*.07+P.y*.6;u.wisp.rotation.y=t*1.3;
@@ -3142,7 +3149,8 @@ const NOTES=[
   "Over thirty for inside. A piano you can play, big beds, a throne, a bathtub, a grandfather clock, plants, rugs and things for the walls",
   "Five new wall styles and four new floors for your rooms",
   "The Colour button dyes chairs, beds, rugs, banners and more, before or after you place them. New colours open as you level Crafting",
-  "The Retreat and your house play a slow, quiet version of the main theme. The music box can still play the old one"],
+  "The Retreat and your house play a slow, quiet version of the main theme. The music box can still play the old one",
+  "Walking and running are redone. Slower legs with longer strides, a push off the ground and a soft landing, and arms, chest and head that follow through instead of moving as one block"],
  ["0.4.19",
   "Swords flow: a cut one way, a cut back the other way, and if one of them lands, a leaping slam to finish. The first two keep going even when you miss",
   "The blade leaves a clean arc behind it, leaves a mark where it cuts, and the slam cracks the floor",
