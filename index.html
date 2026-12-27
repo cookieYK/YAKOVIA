@@ -869,7 +869,7 @@ function anyGear(){const held=new Set(drops.map(d=>d.kind)),all=[],top=[];for(co
  if(!all.length)return null;const iron=all.filter(([set])=>SETS[set].tier);if(iron.length&&Math.random()<.65){const[set,slot]=iron[rand(iron.length)];return"gear:"+set+":"+slot}
  const mine=all.filter(([set])=>SETS[set].style===STYLE[P.kind]),pool=mine.length&&Math.random()<.6?mine:all,[set,slot]=pool[rand(pool.length)];return"gear:"+set+":"+slot}
 function gain(kind){const[,set,slot]=kind.split(":"),name=gearName(set,slot);addGear(kind);(haul.gear=haul.gear||[]).push(name);
- const on=!gear.worn[slot]&&canWear(kind);if(on){const before=hearts();gear.worn[slot]=set;refit();const more=hearts()-before;P.max+=more;P.hp+=more;P.pace=pace()}else if(room(kind))packIn(kind);saveVault();COMFY.found(kind);
+ const on=!gear.worn[slot]&&canWear(kind);if(on){const before=hearts();putOn(kind);refit();const more=hearts()-before;P.max+=more;P.hp+=more;P.pace=pace()}else if(room(kind))packIn(kind);saveVault();COMFY.found(kind);
  say(name+(on?" equipped":pack[kind]?" found. It's in your bag":" found. Your bag is full, so it went to your bank")+(canWear(kind)?"":". "+wearNeeds(kind)));hud()}
 // swap the character model for one wearing the new gear, without moving you
 function refit(){if(!P)return;const old=P.m,m=makeHuman(hero());m.position.copy(old.position);m.rotation.copy(old.rotation);
@@ -979,7 +979,7 @@ function askOut(){const q=$("queue"),el=$("modes");q.classList.remove("going");e
 // leaving a run early
 function giveUp(){const b=runFrom,least=(now,was)=>{for(const k in now)if(!isGear(k))now[k]=Math.min(now[k]||0,was[k]||0)};
  // found gear goes, worn gear is back the way it was, and potions you drank stay drunk
- if(b){least(pack,b.pack);least(bank,b.bank);for(const k in pack)if(isGear(k)||!pack[k])delete pack[k];for(const k in b.pack)if(isGear(k))pack[k]=b.pack[k];gear.owned={...b.owned};gear.worn={...b.worn};bar=bar.map(id=>id&&isGear(id)&&!gear.owned[ownKey(id)]?null:id);saveVault();saveGear()}
+ if(b){least(pack,b.pack);least(bank,b.bank);for(const k in pack)if(isGear(k)||!pack[k])delete pack[k];for(const k in b.pack)if(isGear(k))pack[k]=b.pack[k];gear.owned={...b.owned};gear.worn={...b.worn};gear.soul={...b.soul};bar=bar.map(id=>id&&isGear(id)&&!gear.owned[ownKey(id)]?null:id);saveVault();saveGear()}
  leaveRun();runFrom=null;atLadder=false}
 function climbOut(){giveUp();SFX.play("ladder");$("queue").hidden=true;const k=townOf(dest),s=stopOf(dest);openLobby(k,[s.x,s.z+2.4]);armed=null;P.m.rotation.y=0;P.face=[0,1];beamIn()}
 // ---- rooms of every shape ----
@@ -1645,7 +1645,7 @@ const UNDER={ruins:[0x9ad4e4,0x3a3040,.66,0xffdcaa,.78,0x14486c,0xb0f0f0],crypt:
 function underAir(){const U=UNDER[dest]||UNDER.ruins,q=dome.u;hemi.color.setHex(U[0]);hemi.groundColor.setHex(U[1]);hemi.intensity=U[2];moon.color.setHex(U[3]);moon.intensity=U[4];q.low.value.setHex(U[5]).multiplyScalar(.62);q.top.value.setHex(theme.sky);q.glow.value.setHex(0);q.stars.value=.5;LOOK.rimC.value.setHex(U[6])}
 const scrub=()=>{MAGIC.clear();if(net)for(const q of net.peers.values())q.m=q.tool=null;world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose()});world.clear()};
 let had=new Set();
-function start(){COMFY.begin();SHINE.begin();LOG.reset();INFUSE.reset();lockTold=false;lockT=null;tierOn=run?run.t||1:picked(dest);tierPick={};tally("run");if(run)tally("crew");role=0;ghost=null;outbox=[];LOOT.begin();$("stage").classList.toggle("crewed",!!run);runFrom=JSON.parse(JSON.stringify({pack,bank,owned:gear.owned,worn:gear.worn}));atLadder=false;debris=[];scrub();turnCam=tiltCam=0;lookId=null;lobby=null;scene.background=sky();mode(false);theme=DUNGEONS[dest];underAir();fetchBoss(theme.lair);win=null;had=new Set(Object.keys(UNLOCK).filter(unlocked));ren.setClearColor(theme.sky);scene.fog.color.setHex(theme.sky);haul={coin:0,gel:0,cloth:0,iron:0,core:0,xp:{melee:0,range:0,magic:0}};pending=[];trails=[];
+function start(){COMFY.begin();SHINE.begin();LOG.reset();INFUSE.reset();lockTold=false;lockT=null;tierOn=run?run.t||1:picked(dest);tierPick={};tally("run");if(run)tally("crew");role=0;ghost=null;outbox=[];LOOT.begin();$("stage").classList.toggle("crewed",!!run);runFrom=JSON.parse(JSON.stringify({pack,bank,owned:gear.owned,worn:gear.worn,soul:gear.soul||{}}));atLadder=false;debris=[];scrub();turnCam=tiltCam=0;lookId=null;lobby=null;scene.background=sky();mode(false);theme=DUNGEONS[dest];underAir();fetchBoss(theme.lair);win=null;had=new Set(Object.keys(UNLOCK).filter(unlocked));ren.setClearColor(theme.sky);scene.fog.color.setHex(theme.sky);haul={coin:0,gel:0,cloth:0,iron:0,core:0,xp:{melee:0,range:0,magic:0}};pending=[];trails=[];
  P={m:makeHuman(hero()),kind:inHand(),swing:0,chain:0,chainT:0,after:0,hp:hearts(),max:hearts(),pace:pace(),safe:0,inv:0,roll:0,rollCd:0,cd:0,face:[0,1],list:[]};
  const wisp=P.m.userData.wisp;wisp.parent.remove(wisp);fxs=[];MAGIC.warm();FLECK.warm();
  allies=NAMES.slice(0,size-1).map((n,i)=>{const m=makeHuman({...LOOKS[i],...kit(Object.keys(KITS)[i])});return{m,name:n,cd:i*.3,swing:0}});
@@ -3001,22 +3001,26 @@ function plainly(f){const was=seeOn.value;seeOn.value=0;f();seeOn.value=was}
 function iconRig(){const r=LOOK.finish(new THREE.WebGLRenderer({antialias:true,alpha:true}));r.setSize(112,112);
  const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(30,1,.1,10);c.position.set(.35,.4,1.25);c.lookAt(0,0,0);sc.add(new THREE.HemisphereLight(0xffffff,0x3a2a44,.95));const sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(2,3,3);sc.add(sun);
  const snap=(m,key="")=>{const holder=new THREE.Group();holder.add(m);const box=new THREE.Box3().setFromObject(m),mid=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());m.position.sub(mid);holder.scale.setScalar((key==="soul"||INFUSE.isGem(key)?.68:.52)/Math.max(size.x,size.y,size.z));if(key.startsWith("weapon:"))holder.rotation.set(0,0,-.75);sc.add(holder);plainly(()=>r.render(sc,c));const url=r.domElement.toDataURL();sc.remove(holder);return url};return{snap,c,end:()=>{r.dispose();r.forceContextLoss&&r.forceContextLoss()}}}
-function itemIcons(){if(icons)return SOUL.dress(icons,iconRig);icons={};const rig=iconRig(),{c}=rig,snap=(key,m)=>{icons[key]=rig.snap(m,key)};
+function itemIcons(){if(icons)return icons;icons={};const rig=iconRig(),{c}=rig,snap=(key,m)=>{icons[key]=rig.snap(m,key)};
  for(const[k]of ITEMS)snap(k,itemModel(k));for(const set in SETS)for(const slot in SLOTS)snap("gear:"+set+":"+slot,itemModel("gear:"+set+":"+slot));snap("gear:santa:hat",itemModel("gear:santa:hat"));for(const k in CAPES)snap("gear:"+k+":cape",itemModel("gear:"+k+":cape"));
  for(const w of ALL_ARMS){const m=makeWeapon(w,0x5ff5e0);m.position.set(0,0,0);if(baseOf(w)==="crossbow")m.rotation.set(Math.PI/2,0,0);else if(baseOf(w)!=="staff")m.rotation.y=Math.PI/2;snap("weapon:"+w,m)}
  for(const k in SPELLS)if(baseOf(k)==="staff")icons["spell:"+k]=COMFY.spellPic(k);else snap("spell:"+k,spellIcon(k));for(const k in PETS)snap("pet:"+k,PETS[k].make());c.position.set(.75,.75,1.05);c.lookAt(0,0,0);for(const k in PIECES)if(!PROPS.is(k))snap("piece:"+k,pieceModel(k));HOUSE.STAGE.forEach((q,i)=>snap("stage:"+i,HOUSE.model("stage:"+i)));for(const k of HOUSE.KINDS)snap("room:"+k,HOUSE.model("room:"+k));HOUSE.MEAL.forEach((q,i)=>snap("meal:"+i,HOUSE.model("meal:"+i)));if(YULE.live)for(const k of["gift","hat","santa"])snap("yule:"+k,YULE.model(k));
- rig.end();for(const k in PIECES)if(PROPS.is(k))lateIcon("piece:"+k,()=>pieceModel(k));for(const id of HOUSE.pics())lateIcon(id,()=>HOUSE.model(id));return SOUL.dress(icons,iconRig)}
+ rig.end();for(const k in PIECES)if(PROPS.is(k))lateIcon("piece:"+k,()=>pieceModel(k));for(const id of HOUSE.pics())lateIcon(id,()=>HOUSE.model(id));for(const set in SETS)for(const slot in SLOTS)for(const s of SOUL.IDS)if(SOUL.fits(set,s))lateIcon(gid(set+":"+s,slot),()=>gearModel(set,slot,s),[.35,.4,1.25]);return icons}
 // pictures that are only drawn once something asks for them. They share one small stage, put away again when nobody has asked for a while
-let lateRig=null,lateT=0;function lateIcon(key,make){Object.defineProperty(icons,key,{configurable:true,enumerable:true,get(){if(!lateRig){lateRig=iconRig();lateRig.c.position.set(.75,.75,1.05);lateRig.c.lookAt(0,0,0)}clearTimeout(lateT);lateT=setTimeout(()=>{lateRig.end();lateRig=null},4000);const m=make(),v=lateRig.snap(m,key);m.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep&&!sharedGeo(o.geometry))o.geometry.dispose()});Object.defineProperty(icons,key,{value:v,configurable:true,enumerable:true,writable:true});return v}})}
+let lateRig=null,lateT=0;function lateIcon(key,make,eye=[.75,.75,1.05]){Object.defineProperty(icons,key,{configurable:true,enumerable:true,get(){if(!lateRig)lateRig=iconRig();lateRig.c.position.set(...eye);lateRig.c.lookAt(0,0,0);clearTimeout(lateT);lateT=setTimeout(()=>{lateRig.end();lateRig=null},4000);const m=make(),v=lateRig.snap(m,key);m.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep&&!sharedGeo(o.geometry))o.geometry.dispose()});Object.defineProperty(icons,key,{value:v,configurable:true,enumerable:true,writable:true});return v}})}
 // the backpack is what you carry; everything else you own that isn't worn sits in the bank
 const PACK=20;let pack={},sel=null,tab="bank",note="";try{Object.assign(pack,JSON.parse(localStorage.getItem("dgpack")))}catch(e){}
-const isGear=id=>id.startsWith("gear:")||id.startsWith("weapon:"),parts=id=>id.split(":").slice(1),gid=(set,slot)=>"gear:"+set+":"+slot;
+const isGear=id=>id.startsWith("gear:")||id.startsWith("weapon:"),parts=id=>id.split(":").slice(1),gid=(set,slot)=>{const[a,b]=set.split(":");return"gear:"+a+":"+slot+(b?":"+b:"")};
+// a piece with a stone in it is an item of its own: "gear:bronze:chest:frost". Plain ones and other stones are counted apart from it
+const stoneOf=id=>id.startsWith("gear:")&&parts(id)[2]||"",setOf=id=>valOf(id)+(stoneOf(id)?":"+stoneOf(id):"");
 // which equipment slot an item goes in, what that slot holds, and the item currently in a slot
-const slotOf=id=>id.startsWith("weapon:")?"weapon":parts(id)[1],valOf=id=>parts(id)[0],ownKey=id=>id.startsWith("weapon:")?"w_"+valOf(id):valOf(id)+"_"+slotOf(id);
-const inSlot=slot=>!gear.worn[slot]?null:slot==="weapon"?"weapon:"+gear.worn.weapon:gid(gear.worn[slot],slot);
-const gearIds=()=>[...ALL_ARMS.map(w=>"weapon:"+w),...Object.keys(SETS).flatMap(set=>Object.keys(SLOTS).map(slot=>gid(set,slot))),"gear:santa:hat",...Object.keys(CAPES).map(k=>gid(k,"cape"))];
-// gear.owned counts how many you have of each: one may be worn, pack says how many are in your bag, and the rest are in the bank. Stones and upgrades belong to the kind, not to one copy of it
-const ownN=id=>+gear.owned[ownKey(id)]||0,looseN=id=>Math.max(0,ownN(id)-(gear.worn[slotOf(id)]===valOf(id)?1:0)),loose=id=>looseN(id)>0,vaultN=id=>Math.max(0,looseN(id)-(pack[id]||0));
+const slotOf=id=>id.startsWith("weapon:")?"weapon":parts(id)[1],valOf=id=>parts(id)[0],ownKey=id=>id.startsWith("weapon:")?"w_"+valOf(id):valOf(id)+"_"+slotOf(id)+(stoneOf(id)?":"+stoneOf(id):"");
+const inSlot=slot=>!gear.worn[slot]?null:slot==="weapon"?"weapon:"+gear.worn.weapon:gid(gear.worn[slot],slot)+((gear.soul||{})[gear.worn[slot]+"_"+slot]?":"+gear.soul[gear.worn[slot]+"_"+slot]:"");
+// gear.soul only says which stones are in what you have on
+function putOn(id){const s=slotOf(id);gear.worn[s]=valOf(id);if(s==="weapon")return;const l={};for(const k in gear.soul)if(!k.endsWith("_"+s))l[k]=gear.soul[k];if(stoneOf(id))l[valOf(id)+"_"+s]=stoneOf(id);gear.soul=l}
+const gearIds=()=>[...ALL_ARMS.map(w=>"weapon:"+w),...Object.keys(SETS).flatMap(set=>Object.keys(SLOTS).map(slot=>gid(set,slot))),"gear:santa:hat",...Object.keys(CAPES).map(k=>gid(k,"cape")),...Object.keys(gear.owned).filter(k=>k.includes(":")).map(k=>{const[a,g]=k.split(":"),i=a.lastIndexOf("_");return gid(a.slice(0,i)+":"+g,a.slice(i+1))})];
+// gear.owned counts how many you have of each: one may be worn, pack says how many are in your bag, and the rest are in the bank. Upgrades belong to the kind, not to one copy of it. ownAll also counts the ones with a stone in them
+const ownN=id=>+gear.owned[ownKey(id)]||0,looseN=id=>Math.max(0,ownN(id)-(inSlot(slotOf(id))===id?1:0)),ownAll=k=>Object.keys(gear.owned).reduce((n,q)=>n+(q===k||q.startsWith(k+":")?+gear.owned[q]||0:0),0),loose=id=>looseN(id)>0,vaultN=id=>Math.max(0,looseN(id)-(pack[id]||0));
 function addGear(id){gear.owned[ownKey(id)]=ownN(id)+1}
 function loseGear(id){if(ownN(id)>1)gear.owned[ownKey(id)]=ownN(id)-1;else{delete gear.owned[ownKey(id)];bar=bar.map(b=>b===id?null:b)}}
 function packIn(id){pack[id]=(pack[id]||0)+1}
@@ -3036,7 +3040,7 @@ function bagIt(id,n){const m=Math.min(n,spare(id));if(m)pack[id]=(pack[id]||0)+m
 function trimPack(){for(let over=packStacks().length-PACK;over>0;over--){const id=packList().filter(k=>!isGear(k)).sort((a,b)=>pack[b]-pack[a])[0];if(!id)return;deposit(id,(pack[id]-1)%STACK+1)}}
 function withdraw(id,n){if(!room(id)){note="Your backpack is full.";return}if(isGear(id))pack[id]=(pack[id]||0)+Math.min(n,vaultN(id),spare(id));else{const m=Math.min(n,bank[id],spare(id));bank[id]-=m;pack[id]=(pack[id]||0)+m}}
 function deposit(id,n){if(!isGear(id)){const m=Math.min(n,pack[id]||0);bank[id]=(bank[id]||0)+m;pack[id]-=m;if(pack[id]>0)return}else if((pack[id]-=n)>0)return;delete pack[id]}
-function equip(id){if(!canWear(id))return tooHard(id);const slot=slotOf(id),old=inSlot(slot),carried=pack[id];if(old===id)return true;if(carried)packOut(id);gear.worn[slot]=valOf(id);if(slot==="cape")pvSpin=1;if(old&&carried)packIn(old);wearSound(id);return true}
+function equip(id){if(!canWear(id))return tooHard(id);const slot=slotOf(id),old=inSlot(slot),carried=pack[id];if(old===id)return true;if(carried)packOut(id);putOn(id);if(slot==="cape")pvSpin=1;if(old&&carried)packIn(old);wearSound(id);return true}
 function takeOff(slot){const id=inSlot(slot);const fits=room(id);delete gear.worn[slot];if(fits)packIn(id);wearSound(id)}
 let bar=null,bsel=null,potionAt=0;try{bar=JSON.parse(localStorage.getItem("dgbar"))}catch(e){}
 function autobind(id){if(bar.includes(id))return;const i=DRINKS[id]&&!bar[3]?3:bar.indexOf(null),low=better(id)?Math.max(bar.indexOf(id.slice(0,-1)),bar.indexOf(id.slice(0,-1)+"2")):-1;if(i>=0)bar[i]=id;else if(low>=0)bar[low]=id}
@@ -3054,7 +3058,7 @@ function drawBar(){drawLock();const el=$("bar");if(!el||!bar)return;const ic=ite
   b.append(key);b.setAttribute("aria-label","Slot "+(i+1)+": "+(id?nameOf(id):"empty"));b.dataset.drop="bar";b.dataset.i=i;b.onpointerdown=e=>{e.preventDefault();if($("bag").hidden)useSlot(i);else beginDrag(e,id,"bar",i)};el.append(b)});
 }
 // put something on: what it replaces goes back into your backpack
-function swapTo(id){if(!canWear(id))return tooHard(id);const slot=slotOf(id),old=inSlot(slot),before=hearts();if(old===id)return true;if(pack[id])packOut(id);gear.worn[slot]=valOf(id);if(slot==="cape")pvSpin=1;if(old&&room(old))packIn(old);changed(before);wearSound(id);return true}
+function swapTo(id){if(!canWear(id))return tooHard(id);const slot=slotOf(id),old=inSlot(slot),before=hearts();if(old===id)return true;if(pack[id])packOut(id);putOn(id);if(slot==="cape")pvSpin=1;if(old&&room(old))packIn(old);changed(before);wearSound(id);return true}
 function unwear(slot){if(!room(inSlot(slot))){bagFull("Make room before you take that off");return}const before=hearts();takeOff(slot);changed(before)}
 function changed(before){refit();
  // swapping armour changes your most health, but never heals you
@@ -3140,6 +3144,8 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
+ ["0.4.21",
+  "Fixed: a stone at the infusion station goes into one piece of armor, not into every copy you own. The one you wear and your spares are listed apart, and each piece with a stone in it is an item of its own"],
  ["0.4.20",
   "Clear land works again. The button had stopped doing anything, so your yard could not grow. Now it opens the next field",
   "Two more meadows wait at the very back, so the yard can grow to five times the size it started at",
@@ -3384,7 +3390,7 @@ const pay=c=>{for(const k in c)if(c[k])spend(k,c[k])};
 // ---------- one shop front for everything: the merchant, the bench, the cauldron, the smelter and the seed box ----------
 const shop_={cat:{},sel:{}};let sv=null;
 // the big turning model in the window: armor is shown on you, everything else on its own
-function windowModel(id,soul){let m;if(id.startsWith("gear:")){const[set,slot]=parts(id);m=makeHuman(heroOf({...myLook,hideHat:false,hideCape:false},{worn:{...gear.worn,weapon:null,[slot]:set},soul:soul?{...gear.soul,[ownKey(id)]:soul}:gear.soul}));m.userData.wisp.visible=false}
+function windowModel(id,soul){let m;if(id.startsWith("gear:")){const[set,slot]=parts(id);m=makeHuman(heroOf({...myLook,hideHat:false,hideCape:false},{worn:{...gear.worn,weapon:null,[slot]:set},soul:{...gear.soul,[set+"_"+slot]:soul||stoneOf(id)}}));m.userData.wisp.visible=false}
  else if(id.startsWith("weapon:")){m=makeWeapon(valOf(id),0x5ff5e0);m.position.set(0,0,0);const k=baseOf(valOf(id));if(k==="crossbow")m.rotation.set(-.6,0,0);else m.rotation.set(-1.1,0,0)}else m=id.startsWith("piece:")?pieceModel(id.slice(6)):/^(stage|room|meal|look|land):/.test(id)?HOUSE.model(id,true):itemModel(id);
  const box=new THREE.Box3().setFromObject(m),s=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3()),turn=new THREE.Group(),fit=(id.startsWith("gear:")?1.18:.95)/Math.max(s.x,s.y,s.z);m.position.sub(c);turn.add(m);turn.scale.setScalar(fit);turn.position.y=.12;turn.hero=id.startsWith("gear:")?m:null;return turn}
 function showWindow(box,id,soul){if(!sv){const r=LOOK.finish(new THREE.WebGLRenderer({antialias:true,alpha:true}));r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(150,150);const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(30,1,.1,20);c.position.set(0,.55,2.7);c.lookAt(0,.06,0);sc.add(new THREE.HemisphereLight(0xfff4e0,0x3a2450,.95));const l=new THREE.DirectionalLight(0xffffff,.7);l.position.set(2,3,3);sc.add(l);
@@ -3415,7 +3421,7 @@ const aboutOf=id=>DRINKS[id]?DRINKS[id].desc:id.startsWith("s_")?"Grows in "+clo
 function crafted(what,xp_){const up=gainCraft(xp_);craftNote="Made "+what+". +"+xp_+" Crafting XP"+(up?". Level up!":"");SFX.play(/potion|brew|tonic|stew|pie/i.test(what)?"potion":/cloth|gel|leather|robe|hood|bow|staff/i.test(what)?"build":"anvil")}
 function showCraft(){const lvl=cLvl(),items=[],one=(cat,id,name,[req,gain],cost,desc,{owned,missing,n}={},make)=>items.push({cat,id,name,n:n||"",tag:gain+" XP",low:lvl<req?req:0,owned,desc,cost,acts:[{t:missing||"Craft",sub:missing?"":"+"+gain+" XP",off:!!missing||!can(cost),go:()=>{pay(cost);const w=make();crafted(name.toLowerCase(),gain);after(w)}}]});
  for(const[k,req,gain,cost]of MAKE)one("goods",k,nameOf(k),[req,gain],cost,aboutOf(k),{},()=>{if(DRINKS[k])addPotion(1,k);else if(bagIt(k,1))bagFull("It went to your bank")});
- for(const set in SETS)for(const slot in SLOTS){const id=gid(set,slot);one(set,id,gearName(set,slot),(SETS[set].tier===3?RECIPE3:SETS[set].tier?RECIPE2:RECIPE)[slot],costOf(set,slot),statOf(slot,set)+". "+SKILL[SETS[set].style]+" set."+(SETS[set].from?" Also found in "+DUNGEONS[SETS[set].from].name.replace(/^The /,"the ")+".":"")+(levelFor(id)>1?" "+SKILL[SETS[set].style]+" "+levelFor(id)+" to wear.":""),{n:ownN(id)},()=>{addGear(id);const wearIt=!gear.worn[slot]&&canWear(id);if(wearIt)gear.worn[slot]=set;else if(room(id))packIn(id);else bagFull("It went to your bank");return wearIt})}
+ for(const set in SETS)for(const slot in SLOTS){const id=gid(set,slot);one(set,id,gearName(set,slot),(SETS[set].tier===3?RECIPE3:SETS[set].tier?RECIPE2:RECIPE)[slot],costOf(set,slot),statOf(slot,set)+". "+SKILL[SETS[set].style]+" set."+(SETS[set].from?" Also found in "+DUNGEONS[SETS[set].from].name.replace(/^The /,"the ")+".":"")+(levelFor(id)>1?" "+SKILL[SETS[set].style]+" "+levelFor(id)+" to wear.":""),{n:ownAll(ownKey(id))},()=>{addGear(id);const wearIt=!gear.worn[slot]&&canWear(id);if(wearIt)putOn(id);else if(room(id))packIn(id);else bagFull("It went to your bank");return wearIt})}
  for(const w of ARMS){const id="weapon:"+w+"2";one("arms",id,ARM_NAME[w+"2"],REFORGE,{bar:6,core:1},trains(id).replace(/\s+$/,"")+" "+SKILL[STYLE[w]]+" "+levelFor(id)+" to use."+(rankOf(w)>1?" Keeps half the upgrades from your "+ARM_NAME[w].toLowerCase()+".":""),{n:ownN(id),missing:gear.owned["w_"+w]?"":"Find a "+ARM_NAME[w].toLowerCase()+" first"},()=>{addGear(id);(gear.up=gear.up||{})[w+"2"]=Math.max(rankOf(w+"2"),rankOf(w)>>1);if(room(id))packIn(id);else bagFull("It went to your bank");autobind(id)})}
  for(const w of ALL_ARMS){if(!gear.owned["w_"+w])continue;const id="weapon:"+w,r=rankOf(w),st=STYLE[w],lv=levelOf(xp[st]),S=SPELLS[w],max=r>=MAXRANK,nx=r+1,pct=v=>"+"+Math.round(v*100)+"%",gain=20+15*r,cost=max?null:upCost(w,r),grows=nx%3===0;
   items.push({cat:"up",id,name:ARM_NAME[w]+(r?" +"+r:""),n:r?"+"+r:"",tag:max?"Max":"+"+nx,low:!max&&lv<skillFor(nx)?skillFor(nx):0,lowText:"Rank +"+nx+" needs "+SKILL[st]+" "+skillFor(nx),cost,desc:"Weapon damage "+pct(boostOf(w))+(max?"":", next "+pct(boostOf(w)+.06))+". Your "+SKILL[st]+" level adds "+pct(bonus(st)-1)+" more to hits and spells. "+S.name+" "+ROMAN[spellRank(w)]+(max?".":grows?" becomes "+ROMAN[spellRank(w)+1]+": "+S.more+", and it recharges faster.":". It grows stronger at +"+(Math.floor(r/3)*3+3)+"."),
@@ -3426,7 +3432,7 @@ const PRICE={minnow:[3],perch:[6],koi:[14],eel:[22],pike:[36],moonfin:[45],raine
 // what the merchant gives for a piece of gear
 const gearPrice=id=>id==="gear:santa:hat"?0:id.startsWith("weapon:")?ARMS.includes(valOf(id))?12:better(id)?35:80:slotOf(id)==="cape"?90:[12,30,60,60][SETS[valOf(id)].tier||0];
 // the last one you have stays yours while there is a stone in it
-const forSale=id=>gearPrice(id)?INFUSE.inside(id)&&ownN(id)<2?0:looseN(id):0;
+const forSale=id=>gearPrice(id)?stoneOf(id)?0:looseN(id):0;
 function sellGear(id,m){for(let i=0;i<m;i++){if(!vaultN(id))packOut(id);loseGear(id)}}
 function showShop(){const items=[],coins=stock("coin"),ding=()=>{SFX.play("coins");saveVault();showVault()};
  for(const k in PRICE){const[sell,buy]=PRICE[k],n=stock(k),seed=k.startsWith("s_")?CROPS[k.slice(2)]:null,name=nameOf(k);
@@ -3453,7 +3459,7 @@ function vaultTick(dt){const s=lobby.spot,v=lobby.vault;if(!s)return;const p=P.m
   f.m.position.set(f.from.x+(v.x-f.from.x)*k,.9+.55*k+Math.sin(k*Math.PI)*1.2,f.from.z+(v.z-f.from.z)*k);f.m.rotation.y+=dt*7}
  v.open+=((near==="bank"||busy?1:0)-v.open)*Math.min(1,dt*9);v.lid.rotation.x=-1.85*v.open;v.light.intensity=1.6*v.open}
 // what only this dungeon has, less what you already own
-const spoils=k=>{const l=[],set=Object.keys(SETS).find(s=>SETS[s].from===k);if(set&&Object.keys(SLOTS).some(s=>!gear.owned[set+"_"+s]))l.push(set==="ash"?"ashen robes":"crystal armor");if(k==="deep"&&!gear.owned.w_bow3)l.push("a bow, The Howler");if(CAPES[k]&&!gear.owned[k+"_cape"])l.push("a cape, "+CAPES[k].name);return l.length?" Only found here: "+l.join(", and ")+".":""};
+const spoils=k=>{const l=[],set=Object.keys(SETS).find(s=>SETS[s].from===k);if(set&&Object.keys(SLOTS).some(s=>!ownAll(set+"_"+s)))l.push(set==="ash"?"ashen robes":"crystal armor");if(k==="deep"&&!gear.owned.w_bow3)l.push("a bow, The Howler");if(CAPES[k]&&!gear.owned[k+"_cape"])l.push("a cape, "+CAPES[k].name);return l.length?" Only found here: "+l.join(", and ")+".":""};
 function panel(){const q=$("queue"),d=DUNGEONS[dest],ok=open_(dest);q.classList.remove("going");q.querySelector("h1").textContent=d.name;
  q.querySelector("p").textContent=d.tell?d.tell+" "+TOUGH.say(dest,picked(dest))+spoils(dest):dest==="ruins"?"Two floors. Find the stairs to find the boss. You start with your fists unless you have a weapon equipped. "+TOUGH.say(dest,picked(dest))+" "+(net?"Everyone who goes in together shares one dungeon. Each of you gets your own loot.":"Other players here are stand-ins."):!ok?"Closed for now. It is being rebuilt with new rooms and will open again in a later update.":dest==="crypt"?"Three floors, and only one hides the boss. Skeletons guard iron ore, iron armor and better weapons. "+TOUGH.say(dest,picked(dest)):"Four floors. Tougher enemies that hit hard. "+TOUGH.say(dest,picked(dest));
  for(const b of $("modes").children)b.disabled=!ok&&b.id!=="notnow"}
