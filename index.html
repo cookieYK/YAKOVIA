@@ -2620,7 +2620,7 @@ function gatherTick(dt){if(task.fish){fishTick(dt);return}const k=task,n=k.node,
   if(s>=1){const got=d.n[0]+rand(d.n[1]-d.n[0]+1),seed=CROPS[d.item]&&Math.random()<.4;yields(d.item,got,n.x,n.z);JOBS.did("herb",got);if(seed)yields("s_"+d.item,1,n.x,n.z);use_up(n,d);endGather();saveVault();SFX.play("herb",{vol:1.3});chips(n,d.chip,6,.4);ALCH.picked(d.item)}return}
  // wind up slowly, strike fast, then a short recoil
  const s=(k.t%BEAT)/BEAT,wood=d.st==="wood";
- {const p=P.m.position,x=p.x-n.x,z=p.z-n.z,l=Math.hypot(x,z)||1,far=(wood?.88:.82)+findSize(n)*n.k-l;if(far>.01&&k.t<.5){const q=Math.min(far,2.4*dt)/l;move(P.m,x*q,z*q,.28)}}if(wood)chopPose(u,k.tool,s); else minePose(u,s,k.tool);
+ {const p=P.m.position,x=p.x-n.x,z=p.z-n.z,l=Math.hypot(x,z)||1,far=(wood?.88:1.1)+findSize(n)*n.k-l;if((far>.01||!wood&&far<-.06)&&k.t<.5){const q=Math.max(-2.4*dt,Math.min(far,2.4*dt))/l;move(P.m,x*q,z*q,.28)}}if(wood)chopPose(u,k.tool,s); else minePose(u,s,k.tool);
  if(Math.floor(k.t/BEAT+.26)>k.hit){k.hit++;k.shake=1;k.st=0;SFX.play(wood?"chop":"mine");chips(n,d.chip,5,wood?.55:.5);DEEDS.blow(k,wood);if(!calm)shake=Math.max(shake,.05);
   const odds=Math.min(.85,d.odds+(workLvl(d.st)-d.lv)*.025);
   if(k.dry>=4||Math.random()<odds){k.dry=0;n.left--;yields(d.item,1,n.x,n.z,wood?1.1:.6);if(d.rare&&Math.random()<d.rare[1]){yields(d.rare[0],1,n.x,n.z,wood?1.3:.8);SFX.play("gem",{delay:.12})}SFX.play(wood?"log":"stone",{delay:.06});gainXp(d.st,d.xp);JOBS.did(wood?"wood":"mine");saveVault();
@@ -2886,7 +2886,7 @@ function harvest(list){let n={},gain=0,back={};for(const it of list){const c=CRO
 function plant(kind){const it=stationAt&&stationAt.it;if(!it)return 0;home.seed=kind;let n=0;for(const o of home.items)if(o.k==="crop"&&!o.s&&Math.max(Math.abs(o.x-it.x),Math.abs(o.y-it.y))<=1&&stock("s_"+kind)>0){spend("s_"+kind,1);o.s=kind;o.t=Date.now();n++}SFX.play("step_dirt",{vol:1.5});saveVault();saveHome();drawHome();return n}
 function clearLand(i){if(home.land.includes(i)||landWhy(i))return;const c=LAND[i].cost;if(c)pay(c);home.land.push(i);if(!c){gather_("wood",10);gather_("stone",10)}saveVault();saveHome();const open=!$("vault").hidden;craftNote=LAND[i].name+" is yours to build on."+(c?"":" +10 wood, +10 stone.");HOUSE.redraw();if(!open)cut(LAND[i].name,c?"Yours to build on":"Land cleared. +10 wood, +10 stone",2.4);SFX.play("level")}
 // chopping and mining: a few swings, then it drops at your feet
-function taskTick(dt){const k=task,u=P.m.userData,wood=k.n.item==="wood",B=.5;if(!k.tool){k.tool=makeTool(wood?"wood":"mine",u.E);u.arms[1].add(k.tool);u.act=null;u.out=0;levelWeapon(u)}k.t+=dt;const s=(k.t%B)/B;wood?chopPose(u,k.tool,s):minePose(u,s,k.tool);
+function taskTick(dt){const k=task,u=P.m.userData,wood=k.n.item==="wood",B=.5;if(!k.tool){k.tool=makeTool(wood?"wood":"mine",u.E);u.arms[1].add(k.tool);u.act=null;u.out=0;levelWeapon(u)}k.t+=dt;const s=(k.t%B)/B;if(!wood&&k.t<.4){const p=P.m.position,x=p.x-k.x,z=p.z-k.z,l=Math.hypot(x,z)||1,far=1.74-l;if(Math.abs(far)>.05){const q=Math.max(-2.4*dt,Math.min(far,2.4*dt))/l;move(P.m,x*q,z*q,.28)}}wood?chopPose(u,k.tool,s):minePose(u,s,k.tool);
  if(Math.floor(k.t/B+.26)>k.hit){k.hit++;const p=P.m.position,a=Math.atan2(p.x-k.x,p.z-k.z);SFX.play(wood?"chop":"mine");for(let i=0;i<8;i++){const d=a+(Math.random()-.5)*2.2,v=1.4+Math.random()*1.8;FLECK.bit(wood?0xc08a55:0xaab4c8,k.x+Math.sin(a)*.35,.55,k.z+Math.cos(a)*.35,.07+Math.random()*.07,Math.sin(d)*v,1.4+Math.random()*2,Math.cos(d)*v,.5)}if(wood)DEEDS.leaves(k.x,k.z,"leaf",5,1.9,.8,0);if(!calm)shake=Math.max(shake,.04)}
  if(k.hit>=3){dropTask();home.cut[k.i]=Date.now()+k.n.back*1000;yields(k.n.item,k.n.n,k.x,k.z,.8);saveVault();saveHome();drawHome();SFX.play(wood?"log":"rock_break");gainCraft(k.n.xp)}}
 function dropTask(){const k=task;task=null;if(k&&!k.wild&&k.tool){if(k.tool.parent)k.tool.parent.remove(k.tool);restHands(P.m.userData)}}
@@ -3133,6 +3133,9 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
+ ["0.4.22",
+  "Mining looks right: the pickaxe comes up over your shoulder and straight down, and the point goes into the rock. It used to hit with the side of its head",
+  "You step to the right distance from a rock before the first blow, in the wilds and in your yard"],
  ["0.4.21",
   "Fixed: a stone at the infusion station goes into one piece of armor, not into every copy you own. The one you wear and your spares are listed apart, and each piece with a stone in it is an item of its own",
   "The axe and the pickaxe no longer pass through your body. Both swings are new, and nothing you hold can go through you any more, whatever armor you wear",
