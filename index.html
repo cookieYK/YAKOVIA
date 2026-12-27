@@ -599,8 +599,10 @@ function plateArmor(o,body,head,arms,legs,glow){const E=o.E||0;
  // a full matching set carries a kite shield alongside a sword
  FIT.shield(o,arms[0])}
 // the same shapes laid out on their own, for icons and drops
-function gearModel(set,slot,soul){const g=new THREE.Group(),o={hair:0x2a1e58,glow:0x5ff5e0,["a"+slot]:set,souls:soul&&{[slot]:soul}},body=joint(g,0,0,0),head=joint(g,0,.56,.01),arms=[-1,1].map(k=>joint(g,k*.27,.53,0)),legs=[-.11,.11].map(x=>joint(g,x,.22,0));
- plateArmor(o,body,head,arms,legs,o.glow);leatherGear(o,body,head,arms,legs,o.glow);wizardGear(o,body,head,arms,legs,o.glow);crystalGear(o,body,head,arms,legs,o.glow);ashGear(o,body,head,arms,legs,o.glow);SOUL.at();capeOn(o,body,[]);if(o.ahat==="santa")YULE.hat(head);if(soul)SOUL.wrap(g);const b=new THREE.Box3().setFromObject(g),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()),t=new THREE.Group(),k=.44/Math.max(s.x,s.y,s.z);g.position.sub(c);t.add(g);t.scale.setScalar(k);t.rotation.y=slot==="boots"?-.35:slot==="cape"?Math.PI+.5:0;return t}
+function gearModel(set,slot,soul){const g=new THREE.Group(),o={hair:0x2a1e58,glow:0x5ff5e0,empty:true,["a"+slot]:set,souls:soul&&{[slot]:soul}},body=joint(g,0,0,0),head=joint(g,0,.56,.01),arms=[-1,1].map(k=>joint(g,k*.27,.53,0)),legs=[-.11,.11].map(x=>joint(g,x,.22,0));
+ plateArmor(o,body,head,arms,legs,o.glow);leatherGear(o,body,head,arms,legs,o.glow);wizardGear(o,body,head,arms,legs,o.glow);crystalGear(o,body,head,arms,legs,o.glow);ashGear(o,body,head,arms,legs,o.glow);SOUL.at();if(HOODED[o.ahat]){ // nobody in it: the dark inside, lighter where the light still reaches
+  for(const[w,h,y,z,c]of[[.5,.45,.222,.185,0x2b1c14],[.42,.37,.215,.188,0x1d120e],[.33,.28,.208,.191,0x120a0a]])carve(head,roundRect(w,h,.16,y,8),.004,0,0,z,c,{plane:"xy",bevel:.001,line:false})}
+ capeOn(o,body,[]);if(o.ahat==="santa")YULE.hat(head);if(soul)SOUL.wrap(g);const b=new THREE.Box3().setFromObject(g),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()),t=new THREE.Group(),k=.44/Math.max(s.x,s.y,s.z);g.position.sub(c);t.add(g);t.scale.setScalar(k);t.rotation.y=slot==="boots"?-.35:slot==="cape"?Math.PI+.5:0;return t}
 // a flat shape with bevelled edges. plane "xz" lies along the blade, "zy" stands in the plane of a bow, "xy" faces front
 const cuts=new Map();
 function cutGeo(pts,thick,bevel,plane,hole,grow=0){const key=JSON.stringify([pts,thick,bevel,plane,hole,grow]);if(cuts.has(key))return cuts.get(key);const path=(P,S)=>{const s=new S();P.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath&&s.closePath();return s},s=path(pts,THREE.Shape);if(hole)s.holes.push(path(hole,THREE.Path));
@@ -643,7 +645,7 @@ function wizardGear(o,body,head,arms,legs,glow){const{A,K}=CLOTH;
   sculpt(head,[[.385,.8,.74],[.41,.86,.8],[.432,.78,.72]],0,0,-.01,A);sculpt(head,[[.396,.876,.816],[.418,.874,.814]],0,0,-.01,K,false);
   sculpt(head,[[.41,.6,.52],[.52,.545,.47,-.005],[.64,.42,.37,-.025],[.76,.29,.26,-.06,.004],[.85,.2,.18,-.11,.018],[.91,.135,.125,-.165,.045],[.945,.075,.07,-.215,.08],[.955,.03,.03,-.235,.095]],0,0,-.01,A);sculpt(head,[[.432,.61,.53],[.478,.592,.514]],0,0,-.01,K,false);
   part(head,.075,.075,.075,.1,.95,-.255,K,false).rotation.set(.6,.3,.78);
-  part(head,.075,.075,.02,0,.455,.262,glow,false).rotation.z=.785;sculpt(head,[[.0,.5,.12],[.2,.55,.14],[.42,.53,.12]],0,0,-.2,o.hair)}}
+  part(head,.075,.075,.02,0,.455,.262,glow,false).rotation.z=.785;if(!o.empty)sculpt(head,[[.0,.5,.12],[.2,.55,.14],[.42,.53,.12]],0,0,-.2,o.hair)}}
 // ---------- weapons hang from the right hand; blades and barrels point along +z ----------
 const baseOf=id=>id?id.replace(/[23]$/,""):id,better=id=>!!id&&/[23]$/.test(id),plusOf=id=>!id?0:id.endsWith("3")?.6:id.endsWith("2")?.35:0;
 function makeWeapon(id,glow){if(!id||id==="none")return null;const kind=baseOf(id),up=better(id),w=new THREE.Group(),wrap=0x3a2a22,V=0xc77dff;w.position.set(.01,-.19,.07);
@@ -3136,6 +3138,10 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
+ ["0.4.24",
+  "Hoods look like hoods in your bag, open and dark inside. With a stone in them they used to look filled in",
+  "Fixed: the glow of infused armor showed as black squares in some menus",
+  "Wizard hats no longer have a blue block under them in their pictures"],
  ["0.4.23",
   "XP now rises to a round counter at the top middle of the screen, one ring for each skill you are training. A level up is only a glow, so it no longer gets in the way of a fight",
   "Capes and hair swing as you move. Heroes look around, wince and smile, metal armor shines like metal, and a hit rocks you back from where it came",
@@ -3411,7 +3417,7 @@ const shop_={cat:{},sel:{}};let sv=null;
 // the big turning model in the window: armor is shown on you, everything else on its own
 function windowModel(id,soul){let m;if(id.startsWith("gear:")){const[set,slot]=parts(id);m=makeHuman(heroOf({...myLook,hideHat:false,hideCape:false},{worn:{...gear.worn,weapon:null,[slot]:set},soul:{...gear.soul,[set+"_"+slot]:soul||stoneOf(id)}}));m.userData.wisp.visible=false}
  else if(id.startsWith("weapon:")){m=makeWeapon(valOf(id),0x5ff5e0);m.position.set(0,0,0);const k=baseOf(valOf(id));if(k==="crossbow")m.rotation.set(-.6,0,0);else m.rotation.set(-1.1,0,0)}else m=id.startsWith("piece:")?pieceModel(id.slice(6)):/^(stage|room|meal|look|land):/.test(id)?HOUSE.model(id,true):itemModel(id);
- const box=new THREE.Box3().setFromObject(m),s=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3()),turn=new THREE.Group(),fit=(id.startsWith("gear:")?1.18:.95)/Math.max(s.x,s.y,s.z);m.position.sub(c);turn.add(m);turn.scale.setScalar(fit);turn.position.y=.12;turn.hero=id.startsWith("gear:")?m:null;return turn}
+ let air=null;m.traverse(o=>{if(o.userData.aura)air=o});if(air)m.remove(air);const box=new THREE.Box3().setFromObject(m),s=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3()),turn=new THREE.Group(),fit=(id.startsWith("gear:")?1.18:.95)/Math.max(s.x,s.y,s.z);if(air)m.add(air);m.position.sub(c);turn.add(m);turn.scale.setScalar(fit);turn.position.y=.12;turn.hero=id.startsWith("gear:")?m:null;return turn}
 function showWindow(box,id,soul){if(!sv){const r=LOOK.finish(new THREE.WebGLRenderer({antialias:true,alpha:true}));r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(150,150);const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(30,1,.1,20);c.position.set(0,.55,2.7);c.lookAt(0,.06,0);sc.add(new THREE.HemisphereLight(0xfff4e0,0x3a2450,.95));const l=new THREE.DirectionalLight(0xffffff,.7);l.position.set(2,3,3);sc.add(l);
   const st=new THREE.Mesh(new THREE.CylinderGeometry(.56,.62,.1,28),new THREE.MeshLambertMaterial({color:0x8a5a33}));st.position.y=-.52;const rim=new THREE.Mesh(new THREE.CylinderGeometry(.585,.585,.03,28),new THREE.MeshBasicMaterial({color:0xffc857}));rim.position.y=-.5;sc.add(st,rim);r.domElement.setAttribute("aria-hidden","true");sv={r,sc,c,m:null,id:null}}
  const key=id+(id.startsWith("gear:")?JSON.stringify([gear.worn,myLook,gear.soul,soul]):/^(stage|look|land):/.test(id)?JSON.stringify([home.out,home.stage,home.land]):"");if(sv.id!==key){if(sv.m){sv.m.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep&&!sharedGeo(o.geometry))o.geometry.dispose()});sv.sc.remove(sv.m)}sv.m=windowModel(id,soul);sv.sc.add(sv.m);sv.id=key;sv.turn=-.5}
