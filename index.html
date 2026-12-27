@@ -2868,7 +2868,7 @@ function findUse(){if(VISIT.on)return VISIT.uses();let best=null,bd=.95;const tr
   tryIt(d-.12,ripe.length?{at:[X,Z],text:"Harvest"+(ripe.length>1?" "+ripe.length:""),go:()=>harvest(ripe)}:empty.length&&!it.s?{at:[X,Z],text:"Plant",go:()=>openStation(it,"seeds",[X,Z])}:it.s?{off:true,text:clockText(leftOf(it))}:null)}
  if(indoors())return best;
  NODES.forEach(([kind,x,z,l],i)=>{if(!home.land.includes(l))return;const n=NODE[kind],left=Math.ceil((home.cut[i]-Date.now())/1000);tryIt(reach(x,z,.5),left>0?{off:true,text:clockText(left)}:{at:[x,z],text:n.verb,go:()=>{task={t:0,i,n,x,z,hit:0};P.m.rotation.y=Math.atan2(x-P.m.position.x,z-P.m.position.z)}})});
- LAND.forEach(({lv,a,name},i)=>{if(home.land.includes(i))return;const p=P.m.position,x0=GX+a[0]-(a[0]?0:2),x1=GX+a[1]+(a[1]===GW?2:0),z0=GZ+a[2],z1=GZ+a[3],d=Math.hypot(Math.max(x0-p.x,0,p.x-x1),Math.max(z0-p.z,0,p.z-z1));tryIt(d+.05,cLvl()<lv?{off:true,text:"Crafting "+lv}:{at:[p.x,p.z],text:"Clear land",go:()=>claim(i)})});
+ LAND.forEach(({lv,a,name},i)=>{if(home.land.includes(i))return;const p=P.m.position,x0=GX+a[0]-(a[0]?0:2),x1=GX+a[1]+(a[1]===GW?2:0),z0=GZ+a[2],z1=GZ+a[3],d=Math.hypot(Math.max(x0-p.x,0,p.x-x1),Math.max(z0-p.z,0,p.z-z1));tryIt(d+.05,cLvl()<lv?{off:true,text:"Crafting "+lv}:{at:[p.x,p.z],text:"Clear land",go:()=>clearLand(i)})});
  tryIt(reach(CLANGATE.x,CLANGATE.z,.9),{at:[CLANGATE.x,CLANGATE.z+.4],text:"Clan gate",go:()=>openStation(null,"clan",[CLANGATE.x,CLANGATE.z])});return best}
 function openStation(it,view_,at){stationAt={it,at};sel=null;note="";tab=view_;$("vault").scrollTop=0;$("vault").hidden=false;showVault();SFX.play("tap")}
 function doUse(){if(!lobby||build||HOUSE.busy()||(task&&!task.wild)||menu()||!use||use.off)return;$("use").blur();use.go()}
@@ -2876,7 +2876,7 @@ function harvest(list){let n={},gain=0,back={};for(const it of list){const c=CRO
  const txt=Object.keys(n).map(k=>"+"+n[k]+" "+CROPS[k].name+(back[k]?", +"+back[k]+" seeds":"")).join(", ");
  SFX.play("herb",{vol:1.3});saveVault();saveHome();drawHome();if(!gainCraft(gain))say(txt)}
 function plant(kind){const it=stationAt&&stationAt.it;if(!it)return 0;home.seed=kind;let n=0;for(const o of home.items)if(o.k==="crop"&&!o.s&&Math.max(Math.abs(o.x-it.x),Math.abs(o.y-it.y))<=1&&stock("s_"+kind)>0){spend("s_"+kind,1);o.s=kind;o.t=Date.now();n++}SFX.play("step_dirt",{vol:1.5});saveVault();saveHome();drawHome();return n}
-function claim(i){home.land.push(i);gather_("wood",10);gather_("stone",10);saveVault();saveHome();const p=P.m.position,at=[p.x,p.z],ry=P.m.rotation.y;openLobby("home",at);P.m.rotation.y=ry;cut(LAND[i].name,"Land cleared. +10 wood, +10 stone",2.4);SFX.play("level")}
+function clearLand(i){if(home.land.includes(i))return;home.land.push(i);gather_("wood",10);gather_("stone",10);saveVault();saveHome();const p=P.m.position,at=[p.x,p.z],ry=P.m.rotation.y;openLobby("home",at);P.m.rotation.y=ry;cut(LAND[i].name,"Land cleared. +10 wood, +10 stone",2.4);SFX.play("level")}
 // chopping and mining: a few swings, then it drops at your feet
 function taskTick(dt){const k=task,u=P.m.userData;k.t+=dt;const s=(k.t%.36)/.36,a=s<.55?-.6-2*(s/.55):-2.6+2.3*((s-.55)/.45);for(const m of u.arms)m.rotation.x=a;u.rig.rotation.x=s<.55?-.1:.16;
  if(Math.floor(k.t/.36)>k.hit){k.hit++;const wood=k.n.item==="wood";SFX.play(wood?"chop":"mine");for(let i=0;i<5;i++){const m=cube(.1,.1,.1,k.x,.6,k.z,wood?0xc08a55:0xaab4c8);world.add(m);const d=Math.random()*6.28;fxs.push({m,vx:Math.sin(d)*2.4,vz:Math.cos(d)*2.4,life:.3})}}
@@ -3114,6 +3114,7 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
+ ["0.4.20","Clear land works again. The button at the edge of your yard had stopped doing anything, so your homestead could not grow. Now it opens the next field."],
  ["0.4.19",
   "Swords flow: a cut one way, a cut back the other way, and if one of them lands, a leaping slam to finish. The first two keep going even when you miss",
   "The blade leaves a clean arc behind it, leaves a mark where it cuts, and the slam cracks the floor",
