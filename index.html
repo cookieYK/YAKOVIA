@@ -1104,7 +1104,7 @@ function buildRoom(r){if(theme.plan)HALL.tint(r);const g=r.g=new THREE.Group();g
   for(const k of[-1.55,1.55])add(cube(.3,d===0?1.4:.8,.3,dz?k:dx*5.7,d===0?.7:.4,dz?dz*5.7:k,jamb()));
   r.gates.push(DECO.gate(add,dx,dz,5.7,d===0))}
  r.lamps=add(new THREE.Group());for(const[x,z]of[[-5,-5],[5,-5],[-5,5],[5,5]]){if(inStairs(r,x,z))continue;r.lamps.add(lampAt(x,z))}r.fires=add(FLECK.lanterns(r.lamps.children.map(q=>[q.position.x,q.position.z]),theme.lamp||0xffb347))}
- r.solids=[];if(theme.bones)cryptDecor(r,add);if(r.stairs)cornerStairs(r,add);if(ladderAt(r))ladder(r,add);DECO.big(r,add);
+ r.solids=[];if(theme.bones)cryptDecor(r,add);if(r.stairs)cornerStairs(r,add);if(ladderAt(r)){const n=g.children.length;ladder(r,add);r.rungs=[g.children.slice(n),r.solids[r.solids.length-1]]}DECO.big(r,add);
  r.crates=[];const n=r.type==="path"?3+pick(3):boss||r.type==="chest"||r.type==="start"||r.type==="landing"?0:1+pick(2);
  for(let t=0;r.crates.length<n&&t<200;t++){const[x,z]=r.cells?r.spots[pick(r.spots.length)]||[0,0]:[pick(7)-3,pick(7)-3];if(inStairs(r,x,z)||(Math.abs(x)<2&&Math.abs(z)<2)||x===0||z===0||r.crates.some(c=>c.x===x&&c.z===z))continue;r.crates.push({x,z,hp:2})}
  for(const c of r.crates){const b=c.m=add(SMASH.crate());b.position.set(c.x,0,c.z)}
