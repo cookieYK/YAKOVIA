@@ -28,3 +28,9 @@
 @media(max-height:440px){#peek{padding:26px 34px 18px}#pkview{min-height:150px}.pkrow i{width:34px;height:34px}.pkrow img{width:31px;height:31px}#pkbox .bbtn{min-height:40px}#pkbody{padding-bottom:4px}}
 @media(max-width:560px){#peek{padding:36px 24px 20px}#pkbody{grid-template-columns:1fr;grid-template-rows:auto auto;overflow-y:auto}#pkview{min-height:210px}#pklist{overflow:visible}#pkacts{justify-content:center}#emow{grid-template-columns:repeat(2,82px)}}
 @media(prefers-reduced-motion:reduce){#emow,#peek,#pkbox{animation:none}}
+
+/* the book with a controller: a cursor you can't miss, and what each button does along the bottom */
+.padplay #bag button.pad{outline:3px solid #ffd257!important;outline-offset:1px!important;box-shadow:0 0 0 7px #2a0f5e,0 0 16px 6px #8f5bffaa!important;z-index:3}
+.padplay #turn>button,.padplay #turn>span,#padline{display:none}.padplay #turn{justify-content:center}.padplay #turn #padline{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;align-items:center}.title.padplay #turn{visibility:visible}
+#padline span{display:flex;align-items:center;gap:5px;white-space:nowrap;font:800 14px/1 var(--head);font-style:normal;color:#fff3cf;text-transform:none}#padline i{min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;display:grid;place-content:center;border-radius:11px;background:#e9e2ff;color:#1b0f3d;font:800 12px/1 var(--head)}#padline i.kA{background:#6fdc6a}#padline i.kB{background:#ff7a72}#padline i.kX{background:#6fb4ff}#padline i.kY{background:#ffd257}
+@media(max-height:480px),(max-width:700px){#padline{gap:3px 10px!important}#padline span{font-size:12px}#padline i{min-width:19px;height:19px;padding:0 5px}}
