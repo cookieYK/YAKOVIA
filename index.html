@@ -367,7 +367,7 @@ button.pad,#vault button.slot.pad,.mkcol.pad{outline:4px solid var(--gold);outli
 @media(max-height:480px){#mkpane{gap:5px;padding-bottom:9px}#mkhead{font-size:18px;padding:4px 28px 6px}#mkpane #mkpen,#mkpane #mkdie,#uname{height:32px}.mkrow{margin:2px 0}#mkpane .mkarr{height:40px}.mkdot{width:32px;height:32px}.mkval b{font-size:16px}#mkfoot #mdone{font-size:20px;padding:5px}#mkfoot button{padding:6px 14px}}
 #tchars{position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;max-width:900px;margin:0 auto;padding:14px max(16px,calc(env(safe-area-inset-right,0px)/var(--z,1))) 20px max(16px,calc(env(safe-area-inset-left,0px)/var(--z,1)))}#tchars[hidden]{display:none}#title:has(#tchars:not([hidden])),#title:has(#tmode:not([hidden])){background:rgba(14,7,38,.84)}
 #tchars h1{margin:0;font:italic 800 clamp(24px,calc(7vw/var(--z,1)),42px)/1.05 var(--head);text-transform:uppercase;color:#fff6dc;text-shadow:3px 3px 0 #6a3bb0}
-#tgrid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(112px,34%) minmax(0,1fr);gap:14px}#tslots{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:10px;min-height:0;max-height:600px}
+#tgrid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(112px,34%) minmax(0,1fr);gap:14px}#tslots{display:grid;grid-auto-rows:max(84px,22.5%);gap:10px;min-height:0;max-height:600px;box-sizing:border-box;position:relative;margin:-6px -5px;padding:6px 5px 24px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 6px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 6px,#000 calc(100% - 26px),transparent)}#tslots::-webkit-scrollbar{display:none}
 .cslot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:0;min-width:0;padding:4px;overflow:hidden;background:#2c1558;color:#fff6dc;border-color:#170b30;text-transform:none;font-size:15px;line-height:1.15;letter-spacing:0}
 .cslot[aria-pressed=true]{background:#5a33a0;border-color:#ffc857}.cslot img{flex:0 1 92px;min-height:0;width:auto;max-width:100%;object-fit:contain;aspect-ratio:1}.cslot i{flex:0 1 60px;display:grid;place-items:center;font:800 40px var(--head);color:#8d7bd0}.cslot span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cslot small{display:block;font:600 11px var(--head);color:#ffc857}.cslot.empty small{color:#b7a6e6}
 #tbody{display:flex;flex-direction:column;min-width:0;min-height:0;max-height:600px;background:radial-gradient(ellipse at 50% 58%,#6b4fc0,#2c1558 72%);border:3px solid #170b30;box-shadow:inset 0 0 0 3px #ffc857,5px 5px 0 #170b30;border-radius:4px;overflow:hidden}
@@ -726,17 +726,18 @@ const WORN={bronze:1,iron:1,leather:1,wizard:1,crystal:1,ash:1},HOODED={leather:
 const FOREARM=.06;
 function makeHuman(o){const E=o.E=o.stubby?0:baseOf(o.weapon)==="staff"?FOREARM+.03:FOREARM,g=new THREE.Group(),shade=(c,k)=>new THREE.Color(c).multiplyScalar(k).getHex(),{skin,hair,shirt,pants,shoe,glow}=o,hat=o.ahat&&o.ahat!=="none",style=hat?"short":o.style,drapes=o.drapes=[],cowl=HOODED[o.ahat]||style==="hood"&&!o.skull;
  const legs=[-.11,.11].map(x=>{const j=joint(g,x,.22,0);j.rotation.order="YXZ";WORN[o.apants]?part(j,.14,.17,.16,0,-.08,0,pants):WARDROBE.leg(j,x>0?1:0,o);if(!o.aboots||o.aboots==="none"){part(j,.18,.08,.24,0,-.185,.02,shoe);part(j,.182,.02,.242,0,-.214,.02,0xf4f1ea,false)}return j});
- const body=joint(g,0,0,0);WORN[o.achest]?part(body,.34,.29,.2,0,.385,0,shirt):part(body,.43,.33,.28,0,.385,0,shirt);
- if(WORN[o.achest]||WORN[o.apants])part(body,.36,.06,.24,0,.24,0,shade(pants,.7),false);else if(o.top!=="tunic"){part(body,.436,.055,.285,0,.245,0,shade(pants,.7),false);part(body,.07,.045,.012,0,.245,.145,0xffc857,false)}
- if(!WORN[o.achest]&&o.top!=="hoodie")part(body,.16,.05,.012,0,.53,.142,skin,false);if(!WORN[o.achest])WARDROBE.top(body,o);const[cuff,long]=WORN[o.achest]?[shirt,1]:WARDROBE.sleeve(o);
- const arms=[-1,1].map(k=>{const j=joint(g,k*.27,.53,0),off=WORN[o.achest]?k*.02:0;if(off)part(j,.1,.1+E,.13,off,-.1-E/2,0,shirt,false);else if(long<1){const h=(.14+E)*long;part(j,.1,.14+E,.14,0,-.06-E/2,0,skin);part(j,.122,h,.17,0,.01-h/2,0,cuff)}else part(j,.11,.14+E,.16,0,-.06-E/2,0,cuff);part(j,.104,.11,.14,off,-.185-E,0,skin);return j});
+ const body=joint(g,0,0,0);WORN[o.achest]?part(body,.34,.29,.2,0,.385,0,shirt):WORN[o.apants]?part(body,.43,.285,.28,0,.4075,0,shirt):part(body,.43,.33,.28,0,.385,0,shirt);
+ if(WORN[o.achest]||WORN[o.apants])part(body,.36,.06,.24,0,.24,0,shade(pants,.7),false);
+ if(!WORN[o.achest])o.gown=WARDROBE.top(body,o);else if(o.leg==="skirt"&&!WORN[o.apants]){WARDROBE.kilt(body,o);o.gown=true}
+ const arms=[-1,1].map(k=>{const j=joint(g,k*.27,.53,0),off=WORN[o.achest]?k*.02:0;if(off)part(j,.1,.1+E,.13,off,-.1-E/2,0,shirt,false);else WARDROBE.arm(j,k,o,E);part(j,.104,.11,.14,off,-.185-E,0,skin);return j});
  const head=joint(g,0,.56,.01);
  PLATE[o.ahat]?part(head,.4,.38,.34,0,.22,0,skin):cowl?part(head,.495,.42,.13,0,.226,.135,skin):part(head,.5,.42,.4,0,.22,0,skin);
- const eyes=[-.12,.12].map(x=>{const j=joint(head,x,.2,.205);part(j,.08,.1,.014,0,0,0,0x17121f,false);j.add(cube(.05,.062,.012,0,-.008,.008,o.eye||glow,1),cube(.022,.026,.012,.016,.024,.012,0xffffff,1));return j});
- const brows=[-.12,.12].map(x=>{const b=part(head,.1,.022,.012,x,.285,.205,shade(hair,.6),false);b.rotation.z=x<0?-.16:.16;return b});
+ const face=FACE.of(PLATE[o.ahat]?"bold":o.face),brow=FACE.two(face.brow);if(!PLATE[o.ahat])FACE.marks(head,face,skin);
+ const eyes=[-.12,.12].map(x=>{const j=joint(head,x,.2,.205);FACE.eye(j,face,x<0?-1:1,skin,o.eye||glow);return j});
+ const brows=[-.12,.12].map(x=>{const b=part(head,.1,.022*(face.thin||1),.012,x,.285+brow[x<0?0:1][1],.205,shade(hair,.6),false);b.rotation.z=x<0?-brow[0][0]:brow[1][0];return b});
  if(!PLATE[o.ahat])part(head,.045,.04,.03,0,.145,.21,shade(skin,.9),false);
- const mouth=part(head,.09,.022,.012,0,.08,.205,0x8c4a48,false),flaps=[];
- if(!PLATE[o.ahat]&&!cowl){for(const k of[-1,1])part(head,.05,.1,.08,k*.27,.19,0,skin);WARDROBE.hair(head,o,style,hat,flaps)}else if(cowl&&!HOODED[o.ahat])hoodOn(head,shade(shirt,.85),shade(shirt,.55),o.beard);
+ const mouth=part(head,.09,.022,.012,0,.08,.205,0x8c4a48,false),flaps=[];if(o.face)FACE.mouth(mouth,face);
+ if(!PLATE[o.ahat]&&!cowl){if(hat||!WARDROBE.COVERS[style])for(const k of[-1,1])part(head,.05,.1,.08,k*.27,.19,0,skin);WARDROBE.hair(head,o,style,hat,flaps)}else if(cowl&&!HOODED[o.ahat])hoodOn(head,shade(shirt,.85),shade(shirt,.55),o.beard);
  const tail=joint(body,-.12,.52,-.18);
  const wisp=joint(g,.44,.95,-.08);wisp.add(cube(.085,.085,.085,0,0,0,glow,1),cube(.035,.035,.035,-.09,-.09,0,glow,1));wisp.children[0].rotation.set(.78,0,.78);
  capeOn(o,body,flaps);
@@ -748,7 +749,7 @@ function makeHuman(o){const E=o.E=o.stubby?0:baseOf(o.weapon)==="staff"?FOREARM+
  if(weapon){if(grip)grip.visible=false;stow({weapon,kind:baseOf(o.weapon),body,grip,caped:!!CAPES[o.acape]})}
  const shade_=contact();g.add(shade_);{if(o.souls||charm)SOUL.wrap(g);const q=SOUL.four(o);if(q)SOUL.aura(g,q)}
  if(o.shield)arms[0].rotation.order="XZY";
- g.userData={hooded:!!cowl,chest:o.achest,skirt:o.skirt,shield:o.shield?1:0,stride:o.skirt?.46:WORN[o.achest]?.88:1,bulk:WORN[o.achest]?.07:0,E,caped:!!CAPES[o.acape],shade:shade_,weapon,grip,brows,mouth,flaps,out:0,kind:baseOf(o.weapon),armId:o.weapon,motes,rig,legs,arms,head,body,eyes,tail,wisp,drapes,t:Math.random()*5};BRAWL.wear(g.userData,arms,o.weapon,g);if(o.whole){g.userData.whole=1;g.userData.tip=tip;FACE.wear(g.userData);g.userData.mop=DRAPE.mopOf(g.userData);MELT.hero(g)}return g}
+ g.userData={hooded:!!cowl,wide:hat||!WARDROBE.COVERS[style]?.09:.15,chest:o.achest,skirt:o.skirt,shield:o.shield?1:0,stride:o.skirt?.46:o.gown?.7:WORN[o.achest]?.88:1,bulk:WORN[o.achest]?.07:0,E,caped:!!CAPES[o.acape],shade:shade_,weapon,grip,brows,face,brow,mouth,flaps,out:0,kind:baseOf(o.weapon),armId:o.weapon,motes,rig,legs,arms,head,body,eyes,tail,wisp,drapes,t:Math.random()*5};BRAWL.wear(g.userData,arms,o.weapon,g);if(o.whole){g.userData.whole=1;g.userData.tip=tip;FACE.wear(g.userData);g.userData.mop=DRAPE.mopOf(g.userData);MELT.hero(g)}return g}
 const EMOTES={hop:.9,wave:1.8,wiggle:1.8,dance:3.2,spin:1,cheer:2,sit:.4,laugh:2.1,bow:1.7};
 const emote=(a,name)=>{const u=a.userData;u.act=name;u.at=0;u.till=0};
 // Poses are targets; joints ease toward them so nothing snaps.
@@ -797,8 +798,8 @@ function animate(a,dt,walking,sitting,gait){const u=a.userData,sin=Math.sin,abs=
  to(r.position,"y",P.y);to(r.position,"x",0);to(r.position,"z",0);to(r.scale,"y",1+P.sq);r.scale.x=r.scale.z=1-(r.scale.y-1)*.6;
  to(r.rotation,"x",P.rx);to(r.rotation,"z",P.rz);u.ry=(u.ry||0)+(P.ry-(u.ry||0))*m;r.rotation.y=u.ry+(P.spin||0);
  if(!walking)u.hip=0;u.legs.forEach((l,i)=>{const x=i?.11:-.11;to(l.rotation,"x",P.l[i]);to(l.rotation,"y",P.hip);to(l.rotation,"z",0);to(l.position,"x",x*Math.cos(P.hip));to(l.position,"z",-x*Math.sin(P.hip));to(l.position,"y",.22+P.up[i])});
- to(u.mouth.scale,"y",P.mo||1);to(u.mouth.scale,"x",1);u.brows.forEach((b,i)=>{to(b.rotation,"z",i?.16:-.16);to(b.position,"y",.285)});
- for(const f of u.flaps){const goal=f.stiff*(walking?.3+Math.min(1,(u.sp||0)/4)*.34+sin((u.p||0)*2-1)*.1:.07+b*.05)+P.y*1.4;f.v=(f.v||0)+((goal-f.rotation.x)*95-(f.v||0)*8)*Math.min(dt,.03);const most=u.caped&&u.weapon&&u.weapon.parent===u.body?f.stiff>.5?.1:.14:1.5;f.rotation.x=Math.max(-.05,Math.min(most,f.rotation.x+f.v*dt))} /* a weapon slung over a cape holds it down */if(u.mitts){BRAWL.hang(u,dt);if(!u.act)P.az=P.az.map((v,i)=>v+(i?1:-1)*(u.kind==="claw"?.24:.2))}u.arms.forEach((l,i)=>{to(l.rotation,"x",P.ax[i]);to(l.rotation,"y",u.shield&&!i&&!u.act?walking?.3:u.out>0?1:.12:0);to(l.rotation,"z",P.az[i]);const up=Math.max(0,Math.abs(l.rotation.z)-1.2,Math.abs(l.rotation.x)-1.6);to(l.position,"x",(i?1:-1)*(.27+Math.min(up,1)*.09))});
+ to(u.mouth.scale,"y",P.mo||1);to(u.mouth.scale,"x",1);u.brows.forEach((b,i)=>{const q=u.brow[i];to(b.rotation,"z",i?q[0]:-q[0]);to(b.position,"y",.285+q[1])});
+ for(const f of u.flaps){const goal=f.stiff*(walking?.3+Math.min(1,(u.sp||0)/4)*.34+sin((u.p||0)*2-1)*.1:.07+b*.05)+P.y*1.4;f.v=(f.v||0)+((goal-f.rotation.x)*95-(f.v||0)*8)*Math.min(dt,.03);const most=u.caped&&u.weapon&&u.weapon.parent===u.body?f.stiff>.5?.1:.14:1.5;f.rotation.x=Math.max(-.05,Math.min(most,f.rotation.x+f.v*dt))} /* a weapon slung over a cape holds it down */if(u.mitts){BRAWL.hang(u,dt);if(!u.act)P.az=P.az.map((v,i)=>v+(i?1:-1)*(u.kind==="claw"?.24:.2))}u.arms.forEach((l,i)=>{to(l.rotation,"x",P.ax[i]);to(l.rotation,"y",u.shield&&!i&&!u.act?walking?.3:u.out>0?1:.12:0);to(l.rotation,"z",P.az[i]);const up=Math.max(0,Math.abs(l.rotation.z)-1.2,Math.abs(l.rotation.x)-1.6);to(l.position,"x",(i?1:-1)*(.27+Math.min(up,1)*u.wide))});
  to(u.head.rotation,"x",P.hx);to(u.head.rotation,"y",P.hy);to(u.head.rotation,"z",P.hz);
  u.tail.rotation.x=walking?.75+sin(t*12)*.25:.08+b*.08+P.y*1.6;u.tail.rotation.z=sin(t*(walking?9:1.6))*(walking?.2:.07);
  u.wisp.position.y=.95+sin(t*1.7)*.07+P.y*.6;u.wisp.rotation.y=t*1.3;
@@ -812,8 +813,14 @@ const UNLOCK={mohawk:["Total level 5",()=>total()>=5],cap:["Break 20 crates",()=
  0xffc857:["Beat the boss",()=>stat.bosses>=1],0xb78bff:["Total level 15",()=>total()>=15]};
 const UNLOCK_NAME={mohawk:"Mohawk",cap:"Cap",0xffc857:"Gold accent",0xb78bff:"Violet accent"};
 const unlocked=k=>!UNLOCK[k]||UNLOCK[k][1]();
-const SWATCH={skin:[0xf6d0b1,0xe9b98f,0xc98e66,0x8d5a3c,0x5c3826],hair:[0x1d1620,0x4a2c1d,0x8a4a24,0xc9582f,0xe8c15a,0xf0ece4,0xbfc2d6,0x6b4bd1,0x2f8fb8,0xff7fb0],eye:[0x5ff5e0,0x7ab8ff,0x8dff7a,0xffb347,0xff6f91,0xb78bff],
- shirt:[0x3b3566,0x6b2443,0x2f5a4a,0x34406b,0x6a5344,0xd9d4e8,0xb23a48,0x2f86b8,0xd9a441,0x24222e],pants:[0x262a40,0x2b2638,0x39402f,0x4a3428,0x6b6f8a,0x17161d,0x9a8a68,0x5e2a3e],shoe:[0xf4f1ea,0x2b2f45,0x6b2443,0x4a3428,0x5ff5e0],glow:[0x5ff5e0,0xff6f91,0x8dff7a,0xffc857,0xb78bff]};
+const SWATCH={skin:[0xfde0cb,0xf6d0b1,0xe9b98f,0xdca77a,0xc98e66,0xae7349,0x8d5a3c,0x744830,0x5c3826,0x432a20],
+ hair:[0x1d1620,0x4a2c1d,0x8a4a24,0xc9582f,0xe8c15a,0xf0ece4,0xbfc2d6,0x6b4bd1,0x2f8fb8,0xff7fb0,0x74655c,0x7a2c26,0xe59a68,0xf5e3ae,0xd4383c,0xf08a2a,0x4faa5a,0x8fe0c4,0x2f478c,0xc4a8f0],
+ eye:[0x5ff5e0,0x7ab8ff,0x8dff7a,0xffb347,0xff6f91,0xb78bff,0xa0643a,0xc4a24e,0xb4c0d4,0xff5247],
+ shirt:[0x3b3566,0x6b2443,0x2f5a4a,0x34406b,0x6a5344,0xd9d4e8,0xb23a48,0x2f86b8,0xd9a441,0x24222e,0x7a4ac0,0x2a9a92,0xe07a35,0xe583ae,0x8a8fa0,0x86bf4a,0x6d7038,0xf0e2c0,0x9fd4f0,0xf0665c],
+ pants:[0x262a40,0x2b2638,0x39402f,0x4a3428,0x6b6f8a,0x17161d,0x9a8a68,0x5e2a3e,0x44689e,0xe4e0ea,0xa2363e,0x2f6450,0x5f4296,0xc99a4a,0x2a7f86],
+ shoe:[0xf4f1ea,0x2b2f45,0x6b2443,0x4a3428,0x5ff5e0,0x1d1a24,0xc93b3f,0xf0b93a,0xe583ae,0x4fa35c],
+ glow:[0x5ff5e0,0xff6f91,0x8dff7a,0xffc857,0xb78bff,0x5aa2ff,0xff9a4a,0xff5a5a,0xf4f1ff,0xc9ff5a],
+ cap:[0x6b2443,0x24222e,0xb23a48,0x2f86b8,0x2f6450,0xd9a441,0xe07a35,0x7a4ac0,0xe583ae,0xf0ece4]};
 const css=n=>"#"+n.toString(16).padStart(6,"0");
 // one small 3D window, shared by the character screen and the vault
 let pv=null,pvTurn=0;
@@ -861,10 +868,10 @@ const hearts=()=>5+tierOf("chest")+tierOf("pants")+(capeOf(gear.worn)||{hearts:0
 const statOf=(slot,set)=>slot==="cape"?capeStat(set):slot==="amulet"?AMULET.stat(set):"Blocks "+TOUGH.piece(slot,set)+"%, "+(set&&SETS[set].tier===3?{hat:"+16% damage",chest:"+60 health, +8% damage",pants:"+60 health",boots:"+12% speed"}:set&&SETS[set].tier?{hat:"+12% damage",chest:"+40 health, +6% damage",pants:"+40 health",boots:"+9% speed"}:{hat:"+8% damage",chest:"+20 health, +4% damage",pants:"+20 health",boots:"+6% speed"})[slot];
 const trains=id=>{const w=valOf(id);return(boostOf(w)?"+"+Math.round(boostOf(w)*100)+"% damage. ":"")+"Trains "+SKILL[STYLE[w]]+". "+(TRAIT[w]?TRAIT[w]+" ":"")+spellText(w)};
 // how you look is separate from what you wear: looks never change your stats
-const DEFAULT_LOOK={name:"",skin:0xe9b98f,hair:0x1d1620,eye:0x5ff5e0,shirt:0x3b3566,pants:0x262a40,shoe:0xf4f1ea,style:"short",top:"jacket",leg:"trousers",glow:0x5ff5e0,cap:0x6b2443,hideHat:false,hideCape:false};
+const DEFAULT_LOOK={name:"",skin:0xe9b98f,hair:0x1d1620,eye:0x5ff5e0,shirt:0x3b3566,pants:0x262a40,shoe:0xf4f1ea,style:"short",top:"jacket",leg:"trousers",face:"calm",glow:0x5ff5e0,cap:0x6b2443,hideHat:false,hideCape:false};
 let look0=null;try{look0=JSON.parse(localStorage.getItem("dglook"))}catch(e){}
-// a hair style that is no longer offered turns into the plain one
-const styleFrom=l=>{const o={...DEFAULT_LOOK,...l};if(!Object.hasOwn(WARDROBE.HAIRS,o.style))o.style=DEFAULT_LOOK.style;return o};
+// a hair style that is no longer offered turns into the plain one, and heroes from before there were faces keep the one they had
+const styleFrom=l=>{const o={...DEFAULT_LOOK,...l};if(!Object.hasOwn(WARDROBE.HAIRS,o.style))o.style=DEFAULT_LOOK.style;if(l&&!Object.hasOwn(FACE.FACES,l.face))o.face="bold";return o};
 let myLook=styleFrom(look0);
 const saveLook=()=>{try{localStorage.setItem("dglook",JSON.stringify(myLook))}catch(e){}};
 let stat={kills:0,crates:0,bosses:0,hard:0,fish:0};try{Object.assign(stat,JSON.parse(localStorage.getItem("dgstat")))}catch(e){}
@@ -1483,7 +1490,7 @@ function liven(m,kind,swing,dt,moving,going){const u=m.userData,r=u.rig,live=swi
  // squint and grit while winding up, shout as it lands
  if(live){const wind=k<at?Math.min(1,k/at*1.6):0,yell=k<at?Math.max(0,(k/at-.75)*4):Math.max(0,1-(k-at)/(1-at)*1.5),big=live===CHAINS[kind][2]?1.35:1;
   u.eyes.forEach(e=>e.scale.y=1-.5*wind*(1-yell)+.14*yell);u.mouth.scale.y=1+3.4*yell*big;u.mouth.scale.x=1+.35*wind*(1-yell)-.1*yell;
-  u.brows.forEach((b,i)=>{b.rotation.z=(i?1:-1)*(.16+.26*Math.max(wind,yell));b.position.y=.285-.026*wind*(1-yell)+.012*yell})}
+  u.brows.forEach((b,i)=>{const q=u.brow[i],w=Math.max(wind,yell);b.rotation.z=(i?1:-1)*(q[0]+(.42-q[0])*w);b.position.y=.285+q[1]*(1-w)-.026*wind*(1-yell)+.012*yell})}
  // flow out of whatever you were doing instead of snapping into the first frame. The blend tilts the legs a little, and that added up over a long fight until it was cleared
  const id=live||"guard";if(u.was!==id||k<(u.wasK||0)){u.was=id;u.mix=u.pre?.08:0;u.from=u.pre}u.wasK=k;
  if(u.mix>0&&u.from){const w=u.mix/.08;joints(u).forEach((j,i)=>{const o=u.from.get(j);if(!o)return;j.quaternion.slerp(qA.copy(o.q),w);if(j===r)j.position.lerp(o.p,w)});for(const l of u.legs)l.rotation.z=0;u.mix-=dt}FIT.sway(u);if(live&&kind==="sword")BLADE.keep(u)}
@@ -2002,8 +2009,8 @@ function hitFeel(aim,heavy,hits){J.stop=heavy?.05:.03;J.punch=Math.max(J.punch,h
  if(P.kind==="sword")SFX.play("steel",{vol:heavy?.9:.5});
  J.combo+=hits;J.comboT=2;const c=$("combo");if(J.combo>1){c.hidden=false;c.textContent=J.combo;const t=document.createElement("small");t.textContent="HITS";c.append(t);c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop")}}
 const NAMES=["Mossback","Pixelgran","Nib","Tundra Tim","Juniper","Vex"];
-const look=(skin,hair,shirt,style,glow)=>({skin,hair,shirt,pants:0x262a40,shoe:0x2b2f45,style,glow});
-const LOOKS=[look(0xf6d0b1,0xbfc2d6,0x6b2443,"long",0xff6f91),look(0x8d5a3c,0x1d1620,0x2b2f45,"hood",0xb78bff),look(0xc98e66,0xc9582f,0x2f5a4a,"bun",0x8dff7a),look(0xf6d0b1,0xe8c15a,0x34406b,"mohawk",0xffc857),look(0x5c3826,0x1d1620,0x6a5344,"curly",0x7ab8ff),look(0xe9b98f,0x4a2c1d,0x3b3566,"cap",0x5ff5e0)];
+const look=(skin,hair,shirt,style,glow,face)=>({face,skin,hair,shirt,pants:0x262a40,shoe:0x2b2f45,style,glow});
+const LOOKS=[look(0xf6d0b1,0xbfc2d6,0x6b2443,"long",0xff6f91,"bright"),look(0x8d5a3c,0x1d1620,0x2b2f45,"hood",0xb78bff,"cool"),look(0xc98e66,0xc9582f,0x2f5a4a,"bun",0x8dff7a,"kind"),look(0xf6d0b1,0xe8c15a,0x34406b,"mohawk",0xffc857,"wild"),look(0x5c3826,0x1d1620,0x6a5344,"curly",0x7ab8ff,"happy"),look(0xe9b98f,0x4a2c1d,0x3b3566,"cap",0x5ff5e0,"curious")];
 LOOKS[5].cap=0x6b2443;
 let mapT=0,size=1,queue=null,fx={flames:[],mist:[],lights:[]},clock=0;
 function mode(inLobby){$("wmap").hidden=true;$("bigmap").hidden=true;$("invite").hidden=true;$("stage").classList.toggle("lobbying",inLobby);$("stage").classList.remove("won");$("bag").hidden=true;$("tag").hidden=true;ORBS.hide();$("xpdrops").textContent="";$("vault").hidden=true;$("signs").textContent="";$("chain").hidden=true;$("chain").dataset.n="";$("fire").textContent="Attack";$("fire").classList.remove("ready");J.intro=null;J.combo=0;J.slow=J.stop=0;$("combo").hidden=true;$("cut").hidden=true;$("queue").hidden=true;$("hint").hidden=!inLobby;armed=null;$("fire").hidden=inLobby;$("roll").hidden=false;document.querySelector(".hud").hidden=inLobby;if(inLobby){$("boss").hidden=true;$("msg").textContent=""}}
@@ -2509,8 +2516,8 @@ function tower(x,z,{half,deep,W,tall,tint,hue,shut,big},R){const[dark,mid,light]
  const bars=Math.round(half*2/.36);for(let i=0;i<bars;i++){const px=x-half+(i+.5)*half*2/bars;shut?bulk(.09,door,.09,px,door/2,z-.3,0xaab4c8):bulk(.09,.45,.09,px,door-.28,z-.3,0xaab4c8)}if(shut)for(const y of[.7,1.4,2.1])bulk(half*2,.08,.08,x,y,z-.26,0x8a94ac);
  if(big)for(const k of[-1,1])turret(x+k*(W+.35),z-.5,1.7,tall+.6,[mid,light,dark],0x2c6f78,R);
  for(let i=0;i<7;i++){const q=(big?W*1.25:W*1.7)*(1-i*.135);bulk(q,.46,q*Math.min(1,deep/(W*2)),x,tall+.6+i*.44,m,i%2?mid:dark)}glim(.24,.44,.24,x,tall+3.85,m,hue)}
-const KEEPER={skin:0xe9b98f,hair:0x9a5a32,shirt:0x2f9a86,pants:0x4a3428,shoe:0x2b2433,style:"bun",glow:0xffc857,eye:0x6fdc6a};
-const BANKER={skin:0xc98e66,hair:0xd8d4e6,shirt:0x3b3566,pants:0x2b2f45,shoe:0x1d1620,style:"short",glow:0xffc857,eye:0x7ab8ff};
+const KEEPER={face:"happy",skin:0xe9b98f,hair:0x9a5a32,shirt:0x2f9a86,pants:0x4a3428,shoe:0x2b2433,style:"bun",glow:0xffc857,eye:0x6fdc6a};
+const BANKER={face:"kind",skin:0xc98e66,hair:0xd8d4e6,shirt:0x3b3566,pants:0x2b2f45,shoe:0x1d1620,style:"short",glow:0xffc857,eye:0x7ab8ff};
 function keeperModel(kind){const bank=kind==="bank",m=makeHuman({...(bank?BANKER:KEEPER),...(YULE.live?{ahat:"santa"}:{})}),u=m.userData;if(bank){part(u.body,.08,.3,.02,-.1,.36,.15,0xffc857);part(u.body,.08,.3,.02,.1,.36,.15,0xffc857);part(u.body,.1,.1,.03,0,.42,.16,0xf1e6d0,false)}else{part(u.body,.3,.3,.02,0,.36,.15,0xf1e6d0);part(u.body,.12,.08,.02,0,.32,.165,0xd8c3a0,false)}u.wisp.visible=false;return LEAN.person(m,ink)}
 function keeper(kind){const m=keeperModel(kind);m.position.set(0,.46,-1.95);world.add(m);return{m,wait:2,met:false}}
 // the merchant and the banker outside their doors: they turn to whoever comes near, and wave once
@@ -3278,13 +3285,22 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
+  ["0.4.37",
+  "25 hairstyles to choose from, 17 of them new: afro, locs, curls, braids, buns, a pompadour, a mullet, pigtails and more. The old ones are redone too",
+  "Your hero gets a face: 13 to pick from, from calm and cheeky to sleepy and grumpy. Heroes you already have keep theirs until you change it",
+  "Shirts and pants are redone, with new ones such as a varsity jacket, sweater, waistcoat, overalls, cargo pants and a skirt",
+  "Twice as many colors for skin, hair, shirts, pants, shoes and more, and caps now have their own color",
+  "Hair reads as one piece from the top down, and long hair and braids lie over capes and stay clear of shoulders and ears",
+  "Room for 10 heroes instead of 4",
+  "Five players can go into a dungeon together, up from 4. Enemies and bosses take more to bring down with each player, as before",
+  "Fixed: the main menu and the character screen no longer turn white when you stay on them"],
   ["0.4.36",
   "Your hero is drawn sharp in every menu on big screens: the character screen, the book, the bank and when you look at another player",
   "Hero portraits, emote pictures and the turning items in the shops are sharper too"],
   ["0.4.35",
   "New quest: Somebody else's memories. Beat all five bosses with your hero, again if you already have, and the skull in Gravemoor opens its teeth",
   "The last dungeon so far: a hall with three wings, each with a trick of its own, and a boss that is never the same twice",
-  "It is meant to be hard. Bring full crystal armor with stones in it or the best robes, and up to three friends",
+  "It is meant to be hard. Bring full crystal armor with stones in it or the best robes, and up to four friends",
   "Follow the quest in the boss log and under Next goal",
   "The way into every dungeon is rebuilt: a giant frog you walk into, three stone hounds in the cliff, two dragons at the peak and a horned mask over the castle gate",
   "Stone knights guard the castle road, and its towers have proper slate roofs",
@@ -3741,7 +3757,7 @@ function lobbyTick(dt){
  if(!queue){if(!busyMaker&&Math.hypot(ix,iz)>.12){P.face=[ix,iz];if(!(P.roll>0)){walking=true;glide(dt,ix,iz,3.5*(1-Math.min(.5,wet*1.3))*roadPace(dt,p.x,p.z,wet<.05));P.m.rotation.y+=turnBy(Math.atan2(ix,iz)-P.m.rotation.y)*Math.min(1,dt*16)}}else if(!(P.roll>0)&&!P.sit&&!task){roadPace(dt,0,0,false);glide(dt,0,0,0);walking=drift()}else if(P.sit||task)P.vx=P.vz=0;
   if(!busyMaker){const at=stairAt(p,0);if(at&&at!==armed)choose(at);else if(armed&&!stairAt(p,.5)){armed=null;dismiss()}}}
  else{queue.t+=dt;const party=["You",...(queue.crew?crewNames():NAMES.slice(0,size-1))];if(queue.crew)crewTick();
-  if(queue.phase==="walk"){const{x:at,z:mouth}=stopOf(dest),spots=[[at,mouth+.5],[at+.85,mouth+.7],[at-.85,mouth+.7]];
+  if(queue.phase==="walk"){const{x:at,z:mouth}=stopOf(dest),spots=[[at,mouth+.5],[at+.85,mouth+.7],[at-.85,mouth+.7],[at+.45,mouth+1.45],[at-.45,mouth+1.45]];
    const go=(m,[x,z])=>{const dx=x-m.position.x,dz=z-m.position.z,d=Math.hypot(dx,dz);if(d<.08){m.rotation.y=Math.PI;return false}const v=Math.min(d,3.4*dt);m.position.x+=dx/d*v;m.position.z+=dz/d*v;m.rotation.y=Math.atan2(dx,dz);return true};
    walking=go(P.m,spots[queue.crew?myPlace():0]);let moving=walking;lobby.others.slice(0,size-1).forEach((o,i)=>{o.going=go(o.m,spots[i+1]);moving=moving||o.going});
    $("party").textContent="Party: "+party.join(", ");if(!moving){queue.phase=queue.crew&&!queue.go?"wait":"count";queue.t=0}}
@@ -3765,10 +3781,10 @@ function ambience(dt){clock+=dt;if(!lobby)return;fx.glow.intensity=1.4+Math.sin(
  fx.flames.forEach((f,i)=>{f.scale.y=1+Math.sin(clock*11+i*2)*.18+Math.sin(clock*23+i)*.1;f.rotation.y=f.isGroup?Math.sin(clock*3+i)*.35:clock*2+i;if(f.isGroup)f.rotation.z=Math.sin(clock*5+i*1.7)*.07});fx.lights.forEach((l,i)=>l.intensity=.9+Math.sin(clock*13+i*3)*.15);
  for(const s of fx.spin||[]){if(s.flow){s.m.position.z+=dt*s.flow;if(s.m.position.z>9.2)s.m.position.z=-3}else if(s.sway)s.m.rotation.x=Math.sin(clock*1.15)*s.sway;else if(s.orbit!==undefined){const a=s.orbit+clock*.5;s.m.position.set(s.cx+Math.cos(a)*s.r,1.4+Math.sin(clock*1.4+s.orbit*2)*.18,s.cz+Math.sin(a)*s.r)}else{s.m.rotation[s.axis]+=dt*s.v;if(s.bob)s.m.position.y=s.bob+Math.sin(clock*1.2)*.12}}
  for(const m of fx.mist){m.position.y+=dt*.45;if(m.position.y>1.4)m.position.y=-1.8;m.material.opacity=.4*(1-Math.max(0,m.position.y)/1.4);m.rotation.y+=dt}}
-// ---------- title screen and the four character slots ----------
+// ---------- title screen and the character slots ----------
 // The character in play lives in its own saved keys; the others wait here as full copies.
 const CHAR_KEYS=["dgbank","dgpack","dgbar","dggear","dglook","dgxp","dgcraft","dgstat","dgpets","dghome","dgfloor","dgtabs","dgspot","dgtale"];
-let slots={on:0,list:[null,null,null,null]},titled=false,chosen=0,sure=false;
+const HEROES=10;let slots={on:0,list:Array(HEROES).fill(null)},titled=false,chosen=0,sure=false;
 const snapshot=()=>JSON.parse(JSON.stringify({bank,pack,bar,gear,look:myLook,xp,craft:craftXp,stat,pets,home:VISIT.mine(),floor:floor_,tabs:BK,spot:lastAt,tale:WAKE.mine()}));
 const saveSlots=()=>{try{localStorage.setItem("dgslots",JSON.stringify(slots))}catch(e){}};
 // where you were standing last, so the next visit starts there and not in the first town
@@ -3781,7 +3797,7 @@ function comeBack(){const s=lastAt,at=s&&s.at,room=at==="bank"||at==="shop";if(!
  let to=ok(p.x,p.z)?[p.x,p.z]:null;for(let i=0;i<220&&!to;i++){const a=i*2.4,r=.3+i*.025,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;if(ok(x,z))to=[x,z]}
  if(!to){openLobby(at);return}p.x=to[0];p.z=to[1];P.m.rotation.y=s.ry;P.face=[Math.sin(s.ry),Math.cos(s.ry)];if(TOWNS[at]||at==="wild")armed=stairAt(p,0)}
 function stash(){if(slots.list[slots.on]&&!slots.list[slots.on].away)slots.list[slots.on]=snapshot();saveSlots()}
-function bootSlots(){try{const s=JSON.parse(localStorage.getItem("dgslots"));if(s&&Array.isArray(s.list))slots={on:Math.min(3,Math.max(0,s.on|0)),list:[0,1,2,3].map(i=>s.list[i]||null)}}catch(e){}
+function bootSlots(){try{const s=JSON.parse(localStorage.getItem("dgslots"));if(s&&Array.isArray(s.list))slots={on:Math.min(HEROES-1,Math.max(0,s.on|0)),list:Array.from({length:HEROES},(_,i)=>s.list[i]||null)}}catch(e){}
  // a save from before there were slots becomes the first character
  let half=null;try{half=localStorage.getItem("dgfresh");localStorage.removeItem("dgfresh")}catch(e){}if(half){for(const k of CHAR_KEYS)localStorage.removeItem(k);if(!slots.list[slots.on])slots.on=Math.max(0,slots.list.findIndex(c=>c&&!c.away));loadAll(slots.list[slots.on]);saveSlots();return} // the game was closed halfway through making a hero
  if((look0||xp.melee+xp.range+xp.magic>0)&&!(slots.list[slots.on]&&slots.list[slots.on].away))slots.list[slots.on]=snapshot();else if(slots.list[slots.on])loadAll(slots.list[slots.on]);saveSlots()}
@@ -3796,10 +3812,12 @@ function mug(c){const key=JSON.stringify([c.look,c.gear.worn,c.gear.soul]);mugs=
  const sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(26,1,.1,10);cm.position.set(.5,1.08,2.65);cm.lookAt(0,.9,0);sc.add(new THREE.HemisphereLight(0xdcecff,0x2a1e44,1));const l=new THREE.DirectionalLight(0xffffff,.6);l.position.set(2,3,3);sc.add(l);
  const m=makeHuman(heroOf(c.look,c.gear));m.userData.wisp.visible=false;m.rotation.y=.12;sc.add(m);r.render(sc,cm);const url=r.domElement.toDataURL();m.traverse(o=>{if(o.geometry)o.geometry.dispose()});mugs.set(key,url);return url}
 const nameIn=c=>(c.look.name||"").trim()||"Adventurer";
-function showChars(){const el=$("tslots");el.innerHTML="";slots.list.forEach((c,i)=>{const b=document.createElement("button");b.className="cslot"+(c?c.away?" away":"":" empty");b.setAttribute("aria-pressed",i===chosen);
+function showChars(){const el=$("tslots"),was=el.scrollTop;el.innerHTML="";slots.list.forEach((c,i)=>{const b=document.createElement("button");b.className="cslot"+(c?c.away?" away":"":" empty");b.setAttribute("aria-pressed",i===chosen);
   if(c){const img=new Image();img.src=mug(c);img.alt="";b.append(img)}else{const e=document.createElement("i");e.textContent="+";b.append(e)}
   const d=document.createElement("span"),t=document.createElement("small");d.textContent=c?nameIn(c):"New";t.textContent=c?c.away?"Ready for takeoff":"Level "+totalOf(c.xp):"Empty slot";d.append(t);b.append(d);b.setAttribute("aria-label",c?nameIn(c)+", total level "+totalOf(c.xp):"Empty slot "+(i+1));
   b.onclick=()=>{chosen=i;sure=false;SFX.play("tap");pvTurn=0;showChars()};el.append(b)});
+ // the list stays where you scrolled it, as long as the one you chose is in sight
+ {const b=el.children[chosen],top=b.offsetTop-el.offsetTop-14,low=top+b.offsetHeight+40-el.clientHeight;el.scrollTop=Math.min(Math.max(was,low),top)}
  const c=slots.list[chosen];$("tview").classList.toggle("ghost",!c);preview($("tview"),c?heroOf(c.look,c.gear):{...DEFAULT_LOOK});
  const info=$("tinfo");info.innerHTML="<h2></h2><p></p>";info.firstChild.textContent=c?nameIn(c):"Empty slot";
  const w=c&&c.gear.worn.weapon,n=c?Object.keys(SLOTS).filter(k=>c.gear.worn[k]).length:0,pt=c&&c.pets&&PETS[c.pets.active];
@@ -3908,9 +3926,9 @@ const ownOf=n=>{const c=n.seen?null:slots.list[chosen],l=c?c.look:n.seen?myLook:
 function myWho(n){const c=n.seen?null:slots.list[chosen],l=c?c.look:n.seen?myLook:DEFAULT_LOOK,g=(c?c.gear:n.seen?gear:null)||{},w=g.worn||{},o={n:(l.name||"").trim()||"Adventurer",l:{},g:{},r:(g.up||{})[w.weapon]||0,v:c?totalOf(c.xp):n.seen?total():totalOf({melee:0,range:0,magic:0})};
  for(const k in DEFAULT_LOOK)if(k!=="name")o.l[k]=l[k]===undefined?DEFAULT_LOOK[k]:l[k];for(const k of["weapon",...WORN_ON])if(w[k])o.g[k]=w[k];const so=SOUL.wornSouls(g);if(so)o.g.s=so;const pt=c?c.pets||{}:n.seen?pets:{};if(pt.active&&pt.owned&&pt.owned[pt.active])o.g.p=pt.active;const tt=n.seen?TITLES.mine():TITLES.ok(c&&c.stat?c.stat.title:"");if(tt)o.t=tt;return o}
 // keep only what the game itself could have sent
-function cleanWho(w){w=w&&typeof w==="object"?w:{};const l=w.l&&typeof w.l==="object"?w.l:{},g=w.g&&typeof w.g==="object"?w.g:{},look={...DEFAULT_LOOK},worn={},int=(v,a,b)=>Number.isInteger(v)?Math.min(b,Math.max(a,v)):a;
+function cleanWho(w){w=w&&typeof w==="object"?w:{};const l=w.l&&typeof w.l==="object"?w.l:{},g=w.g&&typeof w.g==="object"?w.g:{},look={...DEFAULT_LOOK,face:"bold"},worn={},int=(v,a,b)=>Number.isInteger(v)?Math.min(b,Math.max(a,v)):a;
  for(const k of["skin","hair","eye","shirt","pants","shoe","glow","cap"])if(Number.isInteger(l[k])&&l[k]>=0&&l[k]<=0xffffff)look[k]=l[k];
- for(const[k,all]of[["style",WARDROBE.HAIRS],["top",WARDROBE.TOPS],["leg",WARDROBE.LEGS]])if(typeof l[k]==="string"&&Object.hasOwn(all,l[k]))look[k]=l[k];look.hideHat=l.hideHat===true;look.hideCape=l.hideCape===true;
+ for(const[k,all]of[["style",WARDROBE.HAIRS],["top",WARDROBE.TOPS],["leg",WARDROBE.LEGS],["face",FACE.FACES]])if(typeof l[k]==="string"&&Object.hasOwn(all,l[k]))look[k]=l[k];look.hideHat=l.hideHat===true;look.hideCape=l.hideCape===true;
  if(ALL_ARMS.includes(g.weapon))worn.weapon=g.weapon;for(const k in SLOTS)if(typeof g[k]==="string"&&isPiece(g[k],k))worn[k]=g[k];if(typeof g.cape==="string"&&Object.hasOwn(CAPES,g.cape))worn.cape=g.cape;if(AMULET.has(g.amulet))worn.amulet=g.amulet;
  const soul={},gs=g.s&&typeof g.s==="object"?g.s:{};for(const k in SLOTS)if(worn[k]&&typeof gs[k]==="string"&&Object.hasOwn(SOUL.STONES,gs[k]))soul[worn[k]+"_"+k]=gs[k];
  const pt=typeof g.p==="string"&&Object.hasOwn(PETS,g.p)?g.p:null;
@@ -3960,7 +3978,7 @@ function showPeer(q,ox,oz,dt,tags,c,W,H){
 // ---------- sharing a dungeon ----------
 // Everyone builds the same rooms from the same number. In each room one player's game runs the enemies and tells the others where they are;
 // if that player leaves, the next one takes over. Hits are told to everyone and taken off everywhere. Each player checks only their own bruises and gets their own loot
-const FOES=["slime","big","zombie","archer","boss","odd","nest"],ACTS=["roar","slam","rocks","leap","charge","sweep","rings","lunge","fan","tongue","flop","spit","gulp","fire","beam","bite","howl","butt","eyes","jaw","faces","frost","dive","cover","cross","drop","fall","bones","bounce","row","weep","pull","hail","ram","scream","breath","hands","swap"],CREW=4,r2=v=>Math.round(v*100)/100;
+const FOES=["slime","big","zombie","archer","boss","odd","nest"],ACTS=["roar","slam","rocks","leap","charge","sweep","rings","lunge","fan","tongue","flop","spit","gulp","fire","beam","bite","howl","butt","eyes","jaw","faces","frost","dive","cover","cross","drop","fall","bones","bounce","row","weep","pull","hail","ram","scream","breath","hands","swap"],CREW=5,r2=v=>Math.round(v*100)/100;
 const mates=()=>{if(!run||!net)return[];const now=performance.now();return[...net.peers.values()].filter(q=>q.run===run.id&&now-q.runAt<2500)};
 const share=(...e)=>{if(run&&net&&!ghost)outbox.push(e.map(v=>typeof v==="number"?r2(v):v))};
 // true if the effect comes from the player who runs this room, so there is nothing to do here
@@ -4039,7 +4057,7 @@ const crewOf=id=>[...net.peers.values()].filter(q=>q.run===id&&performance.now()
 // the dungeon this player is waiting at, or is in with room for you
 function callOf(q){const now=performance.now();if(q.ready&&now-q.readyAt<7000)return q.ready;return q.info&&q.run===q.info.id&&now-q.runAt<2500&&crewOf(q.run)<CREW?q.info.dest:""}
 const readyFor=k=>net?[...net.peers.values()].filter(q=>q.ready===k&&!q.run&&performance.now()-q.readyAt<7000).sort((a,b)=>a.id<b.id?-1:1):[];
-const crewNames=()=>readyFor(dest).slice(0,CREW-1).map(q=>q.name),myPlace=()=>net?Math.min(2,readyFor(dest).filter(q=>q.id<net.id).length):0;
+const crewNames=()=>readyFor(dest).slice(0,CREW-1).map(q=>q.name),myPlace=()=>net?Math.min(CREW-1,readyFor(dest).filter(q=>q.id<net.id).length):0;
 function callCrew(){if(net&&net.id)tell(net,JSON.stringify({t:"s",s:{q:queue&&queue.crew&&!queue.go?dest:"",w:picked(dest)}}))}
 function crewModes(el){const world=net.mode==="world",n=[...net.peers.values()].filter(q=>callOf(q)===dest).length;
  for(const[name,sub,f]of[[world?"With others":"With friends",n?n+(n>1?" are here":" is here"):world?"Wait for a partner":"Wait for your friends",()=>join(1,true)],["Alone","Start right away",()=>join(1)]]){const b=document.createElement("button"),t=document.createElement("small");b.textContent=name;t.textContent=sub;b.append(t);b.onclick=f;el.append(b)}
