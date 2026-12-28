@@ -12,7 +12,7 @@ const SIDE = 400, DOTS = 6, TILE = 40; // the land is 400 steps wide; 6 dots to 
   await p.addInitScript(() => { const D = Date, off = new D(new D().getFullYear(), 6, 1) - D.now(); window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + off); } static now() { return D.now() + off; } }; });
   await p.goto("https://yakovia.invalid/"); await p.waitForTimeout(500);
   await p.evaluate(({ SIDE, DOTS, TILE }) => {
-    enterAs(0); if (fallen) endDrop(); trip = null; openLobby("wild", [0, 4]); ren.setAnimationLoop(null);
+    enterAs(0); if (fallen) endDrop(); trip = null; openLobby("wild", [0, 4]); ren.setAnimationLoop(null); WEATHER.hold({ h: 13, rain: 0, fog: 0, storm: 0 });
     for (const l of Object.values(lobby.lands)) { l.g.visible = true; for (const o of l.others.concat(l.staff)) o.m.visible = false; }
     for (const o of scene.children.concat(world.children)) if (o !== world && !o.isLight && !(o.userData.fixed && o.type === "Group") && o !== moon.target && !o.isGroup) o.visible = false;
     P.m.visible = false; if (pet) pet.m.visible = false; aimMark.visible = lockMark.visible = false; dome.m && (dome.m.visible = false);
@@ -29,7 +29,7 @@ const SIDE = 400, DOTS = 6, TILE = 40; // the land is 400 steps wide; 6 dots to 
       for (let a = Math.floor((x - R + EDGE) / SQ); a <= Math.floor((x + R + EDGE) / SQ); a++) for (let e = Math.floor((z - R + EDGE) / SQ); e <= Math.floor((z + R + EDGE) / SQ); e++) if (a >= -2 && e >= -2 && a <= SQS + 1 && e <= SQS + 1) { const q = makeSquare(a, e); w.squares.set(a + "," + e, q); lobby.lands.wild.g.add(q.g); }
       for (const q of lobby.lands.wild.sites) q.g.visible = true;
       eye.position.set(x, 70, z); eye.lookAt(x, 0, z); moon.position.set(x - 14, 60, z - 11); moon.target.position.set(x, 0, z); moon.target.updateMatrixWorld();
-      ren.render(scene, eye); g.drawImage(ren.domElement, i * TILE * DOTS, j * TILE * DOTS, TILE * DOTS, TILE * DOTS);
+      SHADE.aim(1); ren.render(scene, eye); SHADE.done(); g.drawImage(ren.domElement, i * TILE * DOTS, j * TILE * DOTS, TILE * DOTS, TILE * DOTS);
     };
   }, { SIDE, DOTS, TILE });
   const n = SIDE / TILE; for (let j = 0; j < n; j++) { for (let i = 0; i < n; i++) await p.evaluate(([i, j]) => TAKE(i, j), [i, j]); process.stdout.write("."); }
