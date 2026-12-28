@@ -155,7 +155,7 @@ button.pad,#vault button.slot.pad,.mkcol.pad{outline:4px solid var(--gold);outli
 #bar{gap:6px 14px;flex-wrap:wrap}#bar>div{position:relative;display:flex;gap:6px}#stage:not(.lobbying) #bar .none{display:none}
 #bar u{position:absolute;left:50%;top:-15px;translate:-50% 0;padding:0 7px;border-radius:7px;background:var(--ink);color:#d8ceff;font:800 11px/15px var(--head);text-decoration:none}
 @media(max-width:560px) and (max-aspect-ratio:1/1){#stage:not(.keyplay):not(.padplay) #bar{right:98px}#stage.bar2:not(.keyplay):not(.padplay):not(.lobbying) #boosts{bottom:268px}}
-.padplay #bar>div{transition:opacity .12s,scale .12s;transform-origin:50% 100%}.padplay #bar>div+div{opacity:.72}.padplay #bar.shift>div{opacity:.5}.padplay #bar.shift>div+div{opacity:1;scale:1.12}.padplay #bar.shift>div+div button{border-color:var(--gold)}.padplay #bar.shift u{background:var(--gold);color:var(--ink)}.calm #bar>div{transition:none!important}
+.padplay #bar{column-gap:30px}.padplay #bar>div{transition:opacity .12s,scale .12s;transform-origin:50% 100%}.padplay #bar>div+div{opacity:.72}.padplay #bar.shift>div{opacity:.5}.padplay #bar.shift>div+div{opacity:1;scale:1.12}.padplay #bar.shift>div+div button{border-color:var(--gold)}.padplay #bar.shift u{background:var(--gold);color:var(--ink)}.calm #bar>div{transition:none!important}
 #bar button{position:relative;width:46px;height:46px;padding:0;background:rgba(27,23,48,.92);border:2px solid var(--paper);box-shadow:3px 3px 0 var(--ink);color:var(--mute);font-size:18px}
 #bar button *{pointer-events:none}#bar img{display:block;width:100%;height:100%}#bar button.on{border-color:var(--gold);background:#4a3d22}#bar button.gone img,#bar button.cool img{opacity:.3}
 #bar b{position:absolute;left:2px;top:0;font:italic 800 10px var(--head);color:var(--gold);text-shadow:1px 1px 0 #000,-1px -1px 0 #000}#bar em{position:absolute;right:0;bottom:0;font:italic 800 11px var(--head);color:var(--ink);background:var(--teal);padding:0 3px}
@@ -1725,8 +1725,8 @@ function unfocus(){if(padFocus)padFocus.classList.remove("pad");padFocus=null}
 function focusOn(b){unfocus();padFocus=b;b.classList.add("pad");b.scrollIntoView({block:"nearest"});padSpot=middle(b)}
 const nearest=(list,[x,y])=>list.map(b=>{const[a,c]=middle(b);return[Math.hypot(a-x,c-y),b]}).sort((a,b)=>a[0]-b[0])[0]?.[1];
 // the closest button in the direction you pressed
-function steer(m,dx,dy){const list=choices(m);if(!padFocus)return;if(dx&&padFocus.turn){padFocus.turn(dx);return}const[x,y]=middle(padFocus);let best=null,score=1e9;
- for(const b of list){if(b===padFocus)continue;const[a,c]=middle(b),along=(a-x)*dx+(c-y)*dy,side=Math.abs((a-x)*dy-(c-y)*dx);if(along<6)continue;const v=along+side*2.5;if(v<score){score=v;best=b}}
+function steer(m,dx,dy){const list=choices(m);if(!padFocus)return;if(dx&&padFocus.turn){padFocus.turn(dx);return}const[x,y]=middle(padFocus),o=padFocus.getBoundingClientRect();let best=null,score=1e9;
+ for(const b of list){if(b===padFocus)continue;const[a,c]=middle(b),along=(a-x)*dx+(c-y)*dy,side=Math.abs((a-x)*dy-(c-y)*dx);if(along<6)continue;const r=b.getBoundingClientRect(),gap=Math.max(0,dx?Math.max(r.top-o.bottom,o.top-r.bottom):Math.max(r.left-o.right,o.left-r.right)),v=along+gap*2.5+side*.4+(dx&&gap>0?160:0);if(v<score){score=v;best=b}}
  if(best)focusOn(best);else LEAF.scroller(m).scrollBy(0,dy*80)}
 // a menu that redraws itself keeps the cursor where it was
 function cursorIn(m,list=choices(m)){if(list.length&&(!padFocus||!list.includes(padFocus))){const first=m.id==="title"?$(!$("tmode").hidden?$("tfriend").hidden?"wworld":"whost":$("tchars").hidden?"tplay":"tgo"):m.id==="photo"?$($("phcard").hidden?"phshot":"phsave"):m.id==="end"?$($("again").hidden?"go":"again"):m.id==="queue"?list[0]:LEAF.on(m)?LEAF.first(list):null;focusOn(padMenu===m&&padSpot?nearest(list,padSpot):first||list.find(e=>e.classList.contains("bi"))||list.find(e=>e.id!=="vclose")||list[0])}padMenu=m}
