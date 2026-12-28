@@ -1,0 +1,9 @@
+Sounds in music/past-*.mp3
+--------------------------
+The pieces were written and mixed for this game. The recordings they are made of are in the public domain (CC0 1.0,
+https://creativecommons.org/publicdomain/zero/1.0/):
+
+- Versilian Community Sample Library, by Versilian Studios and contributors (https://github.com/sgossner/VCSL)
+- RPG Audio and Impact Sounds, by Kenney (https://kenney.nl)
+
+CC0 asks for no credit. Thank you all the same.
