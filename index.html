@@ -630,10 +630,13 @@ function leatherGear(o,body,head,arms,legs,glow){const E=o.E||0,{A,K,C,thread:S}
  if(o.aboots==="leather"&&SOUL.at("boots",o))for(const l of legs){sculpt(l,[[-.218,.2,.286,.026],[-.175,.196,.276,.024],[-.14,.182,.21,0],[-.075,.188,.212,-.004]],0,0,0,A);sculpt(l,[[-.224,.208,.294,.026],[-.204,.209,.295,.026]],0,0,0,K,false);sculpt(l,[[-.09,.2,.224,-.004],[-.06,.203,.227,-.004]],0,0,0,K,false)}
  if(o.ahat==="leather"&&SOUL.at("hat",o))hoodOn(head,A,K)}
 // the hood: a deep opening round the face, a full back, and a soft point behind. Some folk wear one in their own cloth
-function hoodOn(head,A,K){
+// open: no edge under the chin, for someone with a beard
+const hoodEdge=(w,h,r,W,H,R,cy,low,n=6)=>{const p=[],side=(w,h,r,k)=>{for(let i=0;i<=n;i++){const t=i/n*Math.PI/2;p.push([+(k*(w/2-r+Math.cos(t)*r)).toFixed(4),+(cy+h/2-r+Math.sin(t)*r).toFixed(4)])}};p.push([W/2-.012,low],[W/2,low+.09]);side(W,H,R,1);const m=p.length;for(let i=m-1;i>=0;i--)p.push([-p[i][0],p[i][1]]);const q=p.length;p.push([-w/2+.006,low]);side(w,h,r,1);const a=p.splice(q+1);p.push(...a.slice().reverse().map(([x,y])=>[-x,y]).reverse(),...a.reverse(),[w/2-.006,low]);return p};
+function hoodOn(head,A,K,open){
   sculpt(head,[[-.47,.04,.04,-.12],[-.4,.17,.17,-.09],[-.31,.4,.38,-.035],[-.2,.56,.51,-.008],[-.03,.63,.565],[.1,.625,.565],[.175,.59,.535]],0,.262,0,A).rotation.x=Math.PI/2;
-  carve(head,roundRect(.6,.545,.21,.262,8),.075,0,0,.19,A,{plane:"xy",hole:roundRect(.478,.425,.16,.222,8),bevel:.028});carve(head,roundRect(.545,.49,.185,.243,8),.02,0,0,.225,K,{plane:"xy",hole:roundRect(.492,.438,.165,.226,8),bevel:.006,line:false});
-  sculpt(head,[[-.035,.5,.44],[.02,.54,.47],[.05,.44,.38]],0,0,-.01,A);sculpt(head,[[-.043,.51,.45],[-.022,.516,.456]],0,0,-.01,K,false)}
+  if(open){carve(head,hoodEdge(.478,.425,.16,.6,.545,.21,.262,.03),.075,0,0,.19,A,{plane:"xy",bevel:.02});carve(head,hoodEdge(.492,.438,.165,.545,.49,.185,.262,.045),.02,0,0,.225,K,{plane:"xy",bevel:.006,line:false})}
+  else{carve(head,roundRect(.6,.545,.21,.262,8),.075,0,0,.19,A,{plane:"xy",hole:roundRect(.478,.425,.16,.222,8),bevel:.028});carve(head,roundRect(.545,.49,.185,.243,8),.02,0,0,.225,K,{plane:"xy",hole:roundRect(.492,.438,.165,.226,8),bevel:.006,line:false})}
+  const d=open?.13:0;sculpt(head,[[-.035,.5,.44-d],[.02,.54,.47-d],[.05,.44,.38-d]],0,0,-.01-d/2,A);sculpt(head,[[-.043,.51,.45-d],[-.022,.516,.456-d]],0,0,-.01-d/2,K,false)}
 // ---------- the wizard's robes: one bolt of cloth, one gold edge ----------
 const CLOTH={A:0x513aa0,K:0xffc857};
 function wizardGear(o,body,head,arms,legs,glow){const E=o.E||0,{A,K}=CLOTH;
@@ -733,7 +736,7 @@ function makeHuman(o){const E=o.E=o.stubby?0:baseOf(o.weapon)==="staff"?FOREARM+
  const brows=[-.12,.12].map(x=>{const b=part(head,.1,.022,.012,x,.285,.205,shade(hair,.6),false);b.rotation.z=x<0?-.16:.16;return b});
  if(!PLATE[o.ahat])part(head,.045,.04,.03,0,.145,.21,shade(skin,.9),false);
  const mouth=part(head,.09,.022,.012,0,.08,.205,0x8c4a48,false),flaps=[];
- if(!PLATE[o.ahat]&&!cowl){for(const k of[-1,1])part(head,.05,.1,.08,k*.27,.19,0,skin);WARDROBE.hair(head,o,style,hat,flaps)}else if(cowl&&!HOODED[o.ahat])hoodOn(head,shade(shirt,.85),shade(shirt,.55));
+ if(!PLATE[o.ahat]&&!cowl){for(const k of[-1,1])part(head,.05,.1,.08,k*.27,.19,0,skin);WARDROBE.hair(head,o,style,hat,flaps)}else if(cowl&&!HOODED[o.ahat])hoodOn(head,shade(shirt,.85),shade(shirt,.55),o.beard);
  const tail=joint(body,-.12,.52,-.18);
  const wisp=joint(g,.44,.95,-.08);wisp.add(cube(.085,.085,.085,0,0,0,glow,1),cube(.035,.035,.035,-.09,-.09,0,glow,1));wisp.children[0].rotation.set(.78,0,.78);
  capeOn(o,body,flaps);
