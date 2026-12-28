@@ -2081,8 +2081,10 @@ function outTick(dt){const L=lobby,p=P.m.position,at=L.place,o=OFF[at],x=p.x+o[0
  lampTick(x,z)}
 // the same few lights follow you round, each taking the place of the nearest lamp. A changing number of lights would make the game stutter
 function lampTick(x,z){const L=lobby,o=OFF[L.place],all=[];for(const k in L.lands)for(const l of L.lands[k].lamps){const X=l.position.x+OFF[k][0],Z=l.position.z+OFF[k][1];all.push([Math.hypot(X-x,Z-z),X-o[0],l.position.y,Z-o[1],l])}all.sort((a,b)=>a[0]-b[0]);
+ // a lamp fades out before the next one takes its light, or the ground would flash as you walk past
+ const next=all[L.pool.length]?all[L.pool.length][0]:99;
  // lamps that stand close together in the wild share their light, or the ground between them burns out to white
- L.pool.forEach((q,i)=>{const[d,X,y,Z,l]=all[i];q.position.set(X,y,Z);q.color.copy(l.color);q.distance=l.distance;q.decay=l.decay;let c=1;if(L.place==="wild"){c=1.4;for(let j=0;j<L.pool.length;j++)if(j!==i){const[e,A,,B]=all[j];c+=1.1*Math.max(0,1-Math.hypot(A-X,B-Z)/9)*Math.max(0,Math.min(1,(26-e)/6))}}q.intensity=l.intensity*WEATHER.lamp()*Math.max(0,Math.min(1,(26-d)/6))/c})}
+ L.pool.forEach((q,i)=>{const[d,X,y,Z,l]=all[i];q.position.set(X,y,Z);q.color.copy(l.color);q.distance=l.distance;q.decay=l.decay;let c=1;if(L.place==="wild"){c=1.4;for(let j=0;j<L.pool.length;j++)if(j!==i){const[e,A,,B]=all[j];c+=1.1*Math.max(0,1-Math.hypot(A-X,B-Z)/9)*Math.max(0,Math.min(1,(26-e)/6))}}q.intensity=l.intensity*WEATHER.lamp()*Math.max(0,Math.min(1,(26-d)/6))*Math.min(1,(next-d)/2.5)/c})}
 // static scenery is drawn in one batch per colour, so a big map stays light on a phone
 // the plan: every plaza is a place, and every walkway runs from the middle of one place to the next
 // Every part of town has ground of its own: the square you arrive on, the market and the bank on either side of it, the garden and the fire at the ends of that street;
@@ -3285,6 +3287,9 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
+  ["0.4.38",
+  "Fixed: the world no longer flashes bright while it snows. Lightning only comes with rain now, and is softer",
+  "Fixed: lamps fade in and out as you walk past instead of jumping, most of all in Gravemoor"],
   ["0.4.37",
   "25 hairstyles to choose from, 17 of them new: afro, locs, curls, braids, buns, a pompadour, a mullet, pigtails and more. The old ones are redone too",
   "Your hero gets a face: 13 to pick from, from calm and cheeky to sleepy and grumpy. Heroes you already have keep theirs until you change it",
