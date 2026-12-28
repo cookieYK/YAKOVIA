@@ -3202,13 +3202,14 @@ function openBag(to){endBuild();if(win||queue)return;const was=$("bag").hidden;$
 // The room server keeps the list of taken names. Each character holds a private key (own) that proves a name is theirs; it is never shown to other players.
 // With no connection a new name is kept for now and checked the next time you play online
 const tidy=v=>[...v.replace(/[\p{C}\p{Zl}\p{Zp}\p{M}]/gu,"").trim()].slice(0,14).join(""),sameName=(a,b)=>{const f=v=>v.normalize("NFKC").toLowerCase().replace(/\s/g,"");return f(a)===f(b)};
-let asking=false,refused="";
+let asking=false,refused="",nameWait=0;
 async function claim(name,own){const stop=new AbortController(),t=setTimeout(()=>stop.abort(),4500);try{const a=await fetch(ROOMS.replace(/^ws/,"http")+"/name",{method:"POST",body:JSON.stringify({name,own}),signal:stop.signal});if(!a.ok)return"off";const m=await a.json();if(m.moved){MOVE.gone(own);return"off"}return m.ok===true?"ok":m.ok===false?"taken":"off"}catch(e){return"off"}finally{clearTimeout(t)}}
 const ownKeyOf=l=>l.own||(l.own=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join(""));
 // true if the name in the box can stand. Otherwise it asks the server, and carries on with then() once the answer is yes
 // leave: going back out, so a name that will not do is put back to what it was
 function nameOk(then,leave){const box=$($("naming").hidden?"uname":"gname"),out=$($("naming").hidden?"nmsg":"gmsg"),v=tidy(box.value),msg=t=>{out.textContent=t;CREATOR.ticked()},none=!v||sameName(v,"Adventurer"),old=myLook.name;
  const no=t=>{msg(t);nudge(box);return false},rude=RUDE.test(v.replace(/[\s._-]/g,"")),had=refused&&v===refused;
+ if(asking===2&&!leave){msg("Checking the name");clearInterval(nameWait);nameWait=setInterval(()=>{if(asking)return;clearInterval(nameWait);if(box.offsetParent)then();else msg("")},80);return false} // the old name is still being looked up: this one is next
  if(asking)return false;if(leave&&(none||rude||had)){refused="";box.value=old;msg("");return true}
  if(none)return no(v?"Pick a name of your own.":"Your hero needs a name first.");if(had)return no(v+" is taken. Pick another name.");if(v===old){msg("");return true}
  if(rude)return no("Please pick a different name.");
@@ -3219,7 +3220,7 @@ function nudge(box){SFX.play("no");const m=box.id==="uname"?$("mkname"):box;if(!
 const NAMEBITS=[["Ash","Bram","Brisk","Cinder","Clover","Copper","Dusk","Ember","Fern","Flint","Frost","Hazel","Juni","Lark","Maple","Mist","Moss","North","Oak","Pebble","Quill","Rook","Sable","Thorn","Umber","Wick","Willow","Wren"],["bell","bolt","brook","dale","fall","fell","fen","glow","heart","hollow","leaf","light","mere","ridge","song","spark","step","stone","vale","ward","well","wind","wing","wood"]];
 function rollName(box){if(asking)return;let n;do n=NAMEBITS[0][rand(NAMEBITS[0].length)]+NAMEBITS[1][rand(NAMEBITS[1].length)];while(n===box.value||n===refused);box.value=n;$(box.id==="uname"?"nmsg":"gmsg").textContent="";CREATOR.ticked();SFX.play("tap")}
 // a name picked without a connection, or before names were checked
-async function proveName(){const l=myLook,v=tidy(l.name);if(!v||sameName(v,"Adventurer")||l.named&&sameName(l.named,v)||asking)return;asking=true;const a=await claim(v,ownKeyOf(l));asking=false;if(l!==myLook)return;if(a==="ok"){l.named=v;saveLook()}if(a!=="taken")return;l.name="";delete l.named;saveLook();
+async function proveName(){const l=myLook,v=tidy(l.name);if(!v||sameName(v,"Adventurer")||l.named&&sameName(l.named,v)||asking)return;asking=2;const a=await claim(v,ownKeyOf(l));asking=false;if(l!==myLook)return;if(a==="ok"){l.named=v;saveLook()}if(a!=="taken")return;l.name="";delete l.named;saveLook();
  const ask=()=>{if(l!==myLook||l.name)return;if(titled||!lobby||trip||fallen||menu()||task||build){setTimeout(ask,400);return}askName(v,"Another player is called "+v+". Pick a new name.");refused=v};ask()}
 // a small card for your name, while you are playing
 let mustName=false;function askName(v,why){refused="";mustName=!!why;$("gname").value=v||"";$("gmsg").textContent=why||"";$("naming").hidden=false;if(!padPlay)$("gname").focus()}
@@ -3262,6 +3263,7 @@ const NOTES=[
   "Crossbows are held close to the body in both hands, and with heavy armor they are tucked under the arm",
   "New staff swings: a wind-up and thrust with both hands, a full spin, and a big one from above that ends with the foot of the staff on the ground",
   "You can make your first bronze sword, bow, crossbow and staff at the crafting bench, under Weapons. Before, you could only find them",
+  "New heroes wash up on the beach right beside the Retreat, a short walk from its gate, and no longer on the far side of the island",
   "The island no longer flickers when you see it through the rift in the opening",
   "Frame limit: a tap on No limit could leave any device at 30 FPS, not only Windows. If yours is at 30 it goes back to No limit once",
   "Android: the game asks newer phones for their fastest speed in one more way, and asks again when you come back to it",
