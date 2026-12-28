@@ -3951,7 +3951,7 @@ function showPeer(q,ox,oz,dt,tags,c,W,H){
 // ---------- sharing a dungeon ----------
 // Everyone builds the same rooms from the same number. In each room one player's game runs the enemies and tells the others where they are;
 // if that player leaves, the next one takes over. Hits are told to everyone and taken off everywhere. Each player checks only their own bruises and gets their own loot
-const FOES=["slime","big","zombie","archer","boss","odd","nest"],ACTS=["roar","slam","rocks","leap","charge","sweep","rings","lunge","fan","tongue","flop","spit","gulp","fire","beam","bite","howl","butt","eyes","jaw","faces","frost","dive","cover","cross","drop","fall"],CREW=4,r2=v=>Math.round(v*100)/100;
+const FOES=["slime","big","zombie","archer","boss","odd","nest"],ACTS=["roar","slam","rocks","leap","charge","sweep","rings","lunge","fan","tongue","flop","spit","gulp","fire","beam","bite","howl","butt","eyes","jaw","faces","frost","dive","cover","cross","drop","fall","bones","bounce","row","weep","pull","hail","ram","scream","breath","hands","swap"],CREW=4,r2=v=>Math.round(v*100)/100;
 const mates=()=>{if(!run||!net)return[];const now=performance.now();return[...net.peers.values()].filter(q=>q.run===run.id&&now-q.runAt<2500)};
 const share=(...e)=>{if(run&&net&&!ghost)outbox.push(e.map(v=>typeof v==="number"?r2(v):v))};
 // true if the effect comes from the player who runs this room, so there is nothing to do here
@@ -3979,8 +3979,8 @@ function heardCrew(q,s,sent){const now=performance.now();
  const fresh=q.space!==s.d||q.floor!==r.floor;q.space=s.d;q.floor=r.floor;q.room=r.i;q.live=s.l===1;q.lx=x;q.ly=Math.max(0,y);q.lz=z;if(Number.isFinite(s.h))q.hp=Math.min(100,Math.max(0,Math.round(s.h)));track(q,{x:r.x*span()+x,y,z:r.y*span()+z,r:ry,act},sent,fresh);if(news){say(q.name+" is with you");q.greet=performance.now();LOOT.greet()}
  if(r.secret&&!r.found)SMASH.met(r);if(!r.seen){r.seen=true;reveal()}
  if(Array.isArray(s.e))for(const e of s.e.slice(0,40))if(Array.isArray(e)&&e.length<9&&typeof e[0]==="string"&&e.slice(1).every(v=>Number.isFinite(v)||typeof v==="string"&&v.length<14))heardEvent(q,r,e);if(!playing)return;
- if(Array.isArray(s.f))heardFoes(r,s.f,now);
- if(Array.isArray(s.k))for(const i of s.k){const o=rooms[i];if(!o||o.done&&o.g)continue;if(!o.g)o.over=true;else{o.last=o.planned;for(const f of o.foes)f.hp=0;if(o!==cur)settleRoom(o);if(!playing)return}}}
+ if(Array.isArray(s.f)){if(r.hall)HALL.heard(r,s.f);heardFoes(r,s.f,now)}
+ if(Array.isArray(s.k))for(const i of s.k){const o=rooms[i];if(o&&o.hall)HALL.heard(o);if(!o||o.done&&o.g)continue;if(!o.g)o.over=true;else{o.last=o.planned;for(const f of o.foes)f.hp=0;if(o!==cur)settleRoom(o);if(!playing)return}}}
 const num=(...l)=>l.every(Number.isFinite),spot=(...l)=>num(...l)&&l.every(v=>Math.abs(v)<12);
 function heardEvent(q,here,e){const[k,a,b,c,d,f,g]=e,busy=here===cur&&!win;
  // things that change the dungeon count in every room
