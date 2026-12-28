@@ -539,7 +539,7 @@ button.pad{animation:padin .2s ease-out}.mkcols.in{animation:colsin .24s cubic-b
 </script>
 <script src="lib/three.min.js"></script><script src="lib/lean.js"></script><script src="lib/keep.js"></script><script src="lib/sound.js"></script><script src="lib/nature.js"></script><script src="lib/juice.js"></script><script src="lib/orbs.js"></script>
 <script src="lib/magic.js"></script><script src="lib/fleck.js"></script><script src="lib/arsenal.js"></script><script src="lib/blade.js"></script><script src="lib/deeds.js"></script><script src="lib/brawl.js"></script><script src="lib/stance.js"></script><script src="lib/guard.js"></script><script src="lib/helm.js"></script><script src="lib/fit.js"></script>
-<script src="lib/cast.js"></script><script src="lib/wreck.js"></script><script src="lib/arrive.js"></script><script src="lib/mobs.js"></script><script src="lib/rooms.js"></script><script src="lib/deco.js"></script><script src="lib/smash.js"></script><script src="lib/vault.js"></script><script src="lib/loot.js"></script><script src="lib/team.js"></script><script src="lib/jobs.js"></script><script src="lib/fame.js"></script><script src="lib/melt.js"></script><script src="lib/drape.js"></script><script src="lib/face.js"></script><script src="lib/ease.js"></script><script src="lib/wardrobe.js"></script><script src="lib/creator.js"></script><script src="lib/motion.js"></script><script src="lib/look.js"></script><script src="lib/shade.js"></script><script src="lib/weather.js"></script><script src="lib/tracks.js"></script><script src="lib/brook.js"></script><script src="lib/dusk.js"></script><script src="lib/doors.js"></script><script src="lib/flock.js"></script><script src="lib/clouds.js"></script><script src="lib/mood.js"></script><script src="lib/feel.js"></script><script src="lib/spoils.js"></script><script src="lib/trophy.js"></script><script src="lib/yule.js"></script><script src="lib/works.js"></script><script src="lib/toil.js"></script><script src="lib/folk.js"></script><script src="lib/props.js"></script><script src="lib/facade.js"></script><script src="lib/house.js"></script><script src="lib/lava.js"></script><script src="lib/inside.js"></script><script src="lib/places.js"></script><script src="lib/areas.js"></script><script src="lib/digs.js"></script><script src="lib/lairs.js"></script><script src="lib/soul.js"></script><script src="lib/infuse.js"></script><script src="lib/amulets.js"></script><script src="lib/alchemy.js"></script><script src="lib/rite.js"></script><script src="lib/sets.js"></script><script src="lib/tough.js"></script><script src="lib/capes.js"></script><script src="lib/bank.js"></script><script src="lib/bosses.js"></script><script src="lib/open.js"></script><script src="lib/chart.js"></script><script src="lib/log.js"></script><script src="lib/shine.js"></script><script src="lib/social.js"></script><script src="lib/titles.js"></script><script src="lib/goals.js"></script><script src="lib/photo.js"></script><script src="lib/recall.js"></script><script src="lib/card.js"></script><script src="lib/qr.js"></script><script src="lib/move.js"></script><script src="lib/visit.js"></script><script src="lib/options.js"></script>
+<script src="lib/cast.js"></script><script src="lib/wreck.js"></script><script src="lib/arrive.js"></script><script src="lib/mobs.js"></script><script src="lib/rooms.js"></script><script src="lib/deco.js"></script><script src="lib/smash.js"></script><script src="lib/vault.js"></script><script src="lib/loot.js"></script><script src="lib/team.js"></script><script src="lib/jobs.js"></script><script src="lib/fame.js"></script><script src="lib/melt.js"></script><script src="lib/drape.js"></script><script src="lib/face.js"></script><script src="lib/ease.js"></script><script src="lib/wardrobe.js"></script><script src="lib/creator.js"></script><script src="lib/motion.js"></script><script src="lib/look.js"></script><script src="lib/shade.js"></script><script src="lib/weather.js"></script><script src="lib/tracks.js"></script><script src="lib/brook.js"></script><script src="lib/dusk.js"></script><script src="lib/doors.js"></script><script src="lib/flock.js"></script><script src="lib/clouds.js"></script><script src="lib/mood.js"></script><script src="lib/feel.js"></script><script src="lib/spoils.js"></script><script src="lib/trophy.js"></script><script src="lib/yule.js"></script><script src="lib/works.js"></script><script src="lib/toil.js"></script><script src="lib/folk.js"></script><script src="lib/props.js"></script><script src="lib/facade.js"></script><script src="lib/house.js"></script><script src="lib/lava.js"></script><script src="lib/inside.js"></script><script src="lib/places.js"></script><script src="lib/areas.js"></script><script src="lib/digs.js"></script><script src="lib/lairs.js"></script><script src="lib/soul.js"></script><script src="lib/infuse.js"></script><script src="lib/amulets.js"></script><script src="lib/alchemy.js"></script><script src="lib/rite.js"></script><script src="lib/sets.js"></script><script src="lib/tough.js"></script><script src="lib/capes.js"></script><script src="lib/bank.js"></script><script src="lib/bosses.js"></script><script src="lib/open.js"></script><script src="lib/shore.js"></script><script src="lib/chart.js"></script><script src="lib/log.js"></script><script src="lib/shine.js"></script><script src="lib/social.js"></script><script src="lib/titles.js"></script><script src="lib/goals.js"></script><script src="lib/photo.js"></script><script src="lib/recall.js"></script><script src="lib/card.js"></script><script src="lib/qr.js"></script><script src="lib/move.js"></script><script src="lib/visit.js"></script><script src="lib/options.js"></script>
 <script>
 const mats=new Map(),mat=(key,make)=>{let m=mats.get(key);if(!m)mats.set(key,m=make());return m};
 const cube=(w,h,d,x,y,z,c,glow)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat((glow?"g":"l")+c,()=>glow?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c})));m.position.set(x,y,z);if(!glow)m.castShadow=m.receiveShadow=true;return m};
@@ -1606,7 +1606,7 @@ function slideOff(dt,e){const p=P.m.position,r=.28,y=p.y,list=[...solidsHere(),.
  for(const q of list){const[a,b,c,d,h=Infinity,t]=q;if(!(h>0&&y<h-e&&hits(q,p.x,p.z,r)))continue;const n=.002,u=t?(p.x-t[0])*t[2]-(p.z-t[1])*t[3]:0,v=t?(p.x-t[0])*t[3]+(p.z-t[1])*t[2]:0,ways=(t?[[-t[4]-r-n-u,0],[t[4]+r+n-u,0],[0,-t[5]-r-n-v],[0,t[5]+r+n-v]]:[[a-r-n-p.x,0],[b+r+n-p.x,0],[0,c-r-n-p.z],[0,d+r+n-p.z]]).sort((m,n)=>Math.abs(m[0]+m[1])-Math.abs(n[0]+n[1])).map(([x,z])=>t?[x*t[2]+z*t[3],z*t[2]-x*t[3]]:[x,z]),w=ways.find(([x,z])=>!blocked(p.x+x,p.z+z,r,y,e))||ways[0],l=Math.hypot(...w),k=Math.min(1,5*dt/l);p.x+=w[0]*k;p.z+=w[1]*k}}
 const hover=()=>P.m.position.y-(P.floor||0);
 function move(o,dx,dz,r){const p=o.position,edge=lim-r,party=P&&(o===P.m||allies.some(a=>a.m===o));
- const me=P&&o===P.m,y=me?p.y:0,e=me&&o.userData.air?GRAB:LEDGE,ok=(x,z)=>{if(blocked(x,z,r,y,e))return false;if(lobby)return[lobby.bounds,...(lobby.lanes||[])].some(([x0,x1,z0,z1])=>x>=x0+r&&x<=x1-r&&z>=z0+r&&z<=z1-r);if(cur.cells)return fits(x,z,r,party&&(cur.done||!cur.live||inWay(p.x,p.z,r)));if(Math.abs(x)<=edge&&Math.abs(z)<=edge)return true;
+ const me=P&&o===P.m,y=me?p.y:0,e=me&&o.userData.air?GRAB:LEDGE,ok=(x,z)=>{if(blocked(x,z,r,y,e))return false;if(lobby&&lobby.wild&&SHORE.free(x,z,r))return true;if(lobby)return[...(lobby.wild?[]:[lobby.bounds]),...(lobby.lanes||[])].some(([x0,x1,z0,z1])=>x>=x0+r&&x<=x1-r&&z>=z0+r&&z<=z1-r);if(cur.cells)return fits(x,z,r,party&&(cur.done||!cur.live||inWay(p.x,p.z,r)));if(Math.abs(x)<=edge&&Math.abs(z)<=edge)return true;
   if(!party||!cur.doors.length)return false;const d=Math.abs(x)>edge?(x>0?1:3):(z>0?2:0),side=d%2?z:x;
   if(!cur.doors[d]||Math.abs(side)>=1.25)return false;
   return cur.done||!cur.live||(Math.abs(x)<=Math.abs(p.x)+1e-6&&Math.abs(z)<=Math.abs(p.z)+1e-6)};
@@ -2046,7 +2046,7 @@ const AIR={ // light from above, light off the ground, how much, sunlight, how m
  wild:[0xaebcf2,0x5a4a5c,.68,0xffdcae,.86,0x7a74c0,0x2c2f7c,0xf08a86,0xc8d0ff],hub:[0xb4b0ee,0x64465a,.66,0xffd2a2,.8,0x7566b4,0x2d2a78,0xf28c84,0xffd9b8],bone:[0x9cc6d4,0x3c4a50,.68,0xf0f4d8,.74,0x45707e,0x1c3452,0x6fb8a0,0xc0f4e4],
  home:[0xb8c0f4,0x5c5a58,.72,0xffe0b4,.86,0x7a74c0,0x2c2f7c,0xf08a86,0xd0d8ff]},LAMPS=4;
 // ground that belongs to a town, where the wilds put no trees or crags
-const inTown=(x,z)=>Math.abs(x)<38&&z<.4-EDGE||x>EDGE-.4&&z>-44&&z<15;
+const inTown=(x,z)=>SHORE.town(x,z,.6);
 const farFrom=(k,x,z)=>{const[a,b,c,d]=k==="hub"?[-39,39,-EDGE-75,-EDGE]:[EDGE,EDGE+47,-40,16];return Math.hypot(Math.max(a-x,0,x-b),Math.max(c-z,0,z-d))};
 function buildLand(k){const top=world,g=new THREE.Group();g.userData.fixed=true;world=g;fx={flames:[],mist:[],lights:[],spin:[]};const l=k==="wild"?buildWild():k==="bone"?buildBone():buildWorld();heights(g,l.solids);LEAN.still(g,new Set([...fx.flames,...fx.mist,...fx.spin.map(s=>s.m)]),new Set([...stones.values(),...[...mats].filter(([k])=>k.startsWith("shard")).map(q=>q[1]),discMat]));l.lamps=[];g.traverse(o=>{if(o.isPointLight)l.lamps.push(o)});for(const o of l.lamps){o.parent.updateWorldMatrix(true,false);o.position.applyMatrix4(o.parent.matrixWorld);o.parent.remove(o)}
  l.g=g;l.fx=fx;l.others=[];l.staff=[];const T=TOWNS[k];if(T){l.staff=T.doors.map(q=>{const m=keeperModel(q.k),[x,z]=q.stand;m.position.set(x,0,z);g.add(m);l.solids.push([x-.2,x+.2,z-.18,z+.18,1.3]);return{m,wait:1+Math.random()*4,met:false,k:q.k}});l.open=open_(T.stop.k);if(!net)l.others=YULE.crowd(k,T.folk).map(([x,z,sit],i)=>{const opts={...LOOKS[i],...kit(Object.keys(KITS)[i%5])},m=LEAN.person(makeHuman(opts),ink);m.position.set(x,0,z);g.add(m);if(sit)seat(m,T.seats[sit-1]);return{m,opts,name:NAMES[i],home:[x,z],to:null,wait:Math.random()*3,sit}});YULE.fill(k,l,g);FOLK.fill(k,l,g)}
@@ -2066,9 +2066,9 @@ function crossTo(k){const L=lobby,dx=OFF[L.place][0]-OFF[k][0],dz=OFF[L.place][1
 let landT=0;
 function outTick(dt){const L=lobby,p=P.m.position,at=L.place,o=OFF[at],x=p.x+o[0],z=p.z+o[1];if(!trip&&!fallen){
   // a step past the line before it counts, so standing on it does nothing
-  const to=at==="wild"?z<-EDGE-.4?"hub":x>EDGE+.4?"bone":null:at==="hub"?z>-EDGE+.4?"wild":null:x<EDGE-.4?"wild":null;if(to){crossTo(to);return outTick(0)}}
+  const to=at==="wild"?z<-EDGE-.4&&Math.abs(x)<3?"hub":x>EDGE+.4&&Math.abs(z)<3?"bone":null:at==="hub"?z>-EDGE+.4?"wild":null:x<EDGE-.4?"wild":null;if(to){crossTo(to);return outTick(0)}}
  setAir(1-Math.exp(-dt*1.5));stream(false,x,z);fallTick(dt);
- if((landT-=dt)<0){landT=.2;const far=(L.wild?14*zcur+DRAW[draw]:50*Math.max(1,zcur))+5;let any=false;for(const k of["hub","bone"]){const g=L.lands[k].g,v=k===at||farFrom(k,x,z)<far;if(g.visible!==v){g.visible=v;any=true}}for(const q of L.lands.wild.sites)q.g.visible=Math.hypot(q.x-x,q.z-z)<far+26;if(any)mergeFx()}
+ if((landT-=dt)<0){landT=.2;const far=haze?(L.wild?14*zcur+DRAW[draw]:50*Math.max(1,zcur))+5:400;let any=false;for(const k of["hub","bone"]){const g=L.lands[k].g,v=k===at||farFrom(k,x,z)<far;if(g.visible!==v){g.visible=v;any=true}}for(const q of L.lands.wild.sites)q.g.visible=Math.hypot(q.x-x,q.z-z)<far+26;if(any)mergeFx()}
  for(const k of["hub","bone"])if(L.lands[k].g.visible)staffTick(dt,L.lands[k],o[0]-OFF[k][0],o[1]-OFF[k][1]);
  for(const k of["hub","bone"])if(k!==at&&L.lands[k].g.visible)for(const q of L.lands[k].others)animate(q.m,dt,false,!!q.sit,"walk");
  lampTick(x,z)}
@@ -2411,7 +2411,8 @@ function buildWorld(){const add=o=>(world.add(o),o),solids=[],R=seeded(424),stop
  cover(-1.75,1.75,stop.z,stop.z+1.3,"slab",.009);
  for(const k of[-1,1]){for(let z=6.5;z<BORDER.hub-1;z+=.95)bulk(.32,.28+R()*.1,.9,k*1.5,.14,z,0x6a6490,0,(R()-.5)*.06,0);
   for(let i=0;i<2;i++)bulk(.95-i*.08,.3,.95-i*.08,k*1.95,.15+i*.28,SOUTH-1.4,i%2?0x7a74a0:0x5d5784,0,i*.4,0);bulk(1.1,.16,1.1,k*1.95,.64,SOUTH-1.4,0x8a84b0,0,.3,0);solid(k*1.95,SOUTH-1.4,.5,.5)}
- Object.values(PLAZAS).forEach(([x,z,r],i)=>plaza(x,z,r,.016,i*.7));
+ // where two round floors overlap, the bigger one lies on top; at the same height their stones would tear into each other
+ const step=[];Object.values(PLAZAS).map((q,i)=>[q,i]).sort((a,b)=>a[0][2]-b[0][2]).forEach(([q,i])=>{const h=step.filter(([o])=>Math.hypot(o[0]-q[0],o[1]-q[1])<o[2]+q[2]).reduce((m,o)=>Math.max(m,o[1]+1),0);step.push([q,h]);plaza(q[0],q[1],q[2],.016+h*.006,i*.7)});
  // the rune you arrive on
  for(const[r0,r1,c,o]of[[0,.42,0xffd0ff,.95],[.42,.72,0xff7ae6,.7],[.8,.88,0xc77dff,.85],[1.02,1.07,0xc77dff,.5]]){const m=add(new THREE.Mesh(new THREE.RingGeometry(r0,r1,r1>.9?6:9),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false})));m.rotation.x=-Math.PI/2;m.position.set(0,.03+r1*.006,1.6);fx.spin.push({m,axis:"z",v:r1>.7?-.35:.9})}
  const rune=add(new THREE.PointLight(0xe07aff,1.1,6));rune.position.set(0,.8,1.6);
@@ -2525,6 +2526,9 @@ function portal(x,z,hue,solids){const R=seeded(x*31+977|0||5),cy=1.35,rad=1.12;f
 // and dropped behind you. Each square is laid out from its own seed, so the land is the same on every visit.
 const WGATE={x:0,z:-EDGE},EGATE={x:EDGE,z:0};
 const DRAW={Closest:14,Near:20,Normal:30,Far:44,Ultra:64};let draw="Normal";try{if(DRAW[localStorage.getItem("dgdraw")])draw=localStorage.getItem("dgdraw")}catch(e){}
+// the haze in the distance, for whoever would rather see the sky and the sea all the way out
+let haze=true;try{haze=localStorage.getItem("dghaze")!=="0"}catch(e){}
+function setHaze(v){haze=v;try{localStorage.setItem("dghaze",v?1:0)}catch(e){}}
 function setDraw(d){draw=d;$("setdraw").textContent=d;try{localStorage.setItem("dgdraw",d)}catch(e){}}
 // n: how many it holds, xp: for each one, back: seconds to grow back, odds: chance per swing at the level you need
 const FINDS={
@@ -2535,16 +2539,17 @@ const FINDS={
  copper:{name:"Copper vein",st:"mine",verb:"Mine",lv:1,item:"copper",n:[2,4],xp:15,back:80,odds:.38,chip:0xe08a4c},
  iron:{name:"Iron vein",st:"mine",verb:"Mine",lv:4,item:"iron",n:[2,4],xp:26,back:110,odds:.32,chip:0xaab4c8},
  crystal:{name:"Crystal rock",st:"mine",verb:"Mine",lv:8,item:"stone",n:[4,6],xp:48,back:180,odds:.28,rare:["crystal",.4],chip:0xc77dff},
+ palm:{name:"Palm",st:"wood",verb:"Chop",lv:1,item:"wood",n:[3,5],xp:10,back:60,odds:.42,chip:0xc8a878},
  cache:{name:"Old chest",verb:"Open",n:[1,1],back:1800,chip:0xb5763b},
  redberry:{name:"Redberry bush",verb:"Pick",item:"redberry",n:[2,3],back:120,chip:0xff4f6d},
  frostmint:{name:"Frostmint",verb:"Pick",item:"frostmint",n:[1,2],back:200,chip:0x8fe8ff},...ALCH.FINDS};
 const PLACES={"13,13":"circle","9,16":"arch","10,10":"camp","17,16":"camp","18,8":"arch","11,18":"camp","15,10":"tower","8,8":"obelisk","10,13":"bones","18,14":"grove","8,18":"cabin","13,18":"shrine","16,14":"wagon",
- "3,13":"tower","2,10":"camp","5,16":"grove","13,23":"obelisk","9,23":"wagon","16,24":"cabin","16,20":"bones","24,16":"arch","22,10":"shrine","9,4":"cabin","10,2":"arch","16,3":"grove","17,5":"camp","12,21":"camp","6,12":"circle","22,14":"tower",...MORE_PLACES,...DIG_PLACES};
-const PLACE_NAME={circle:"Stone circle",arch:"Old arch",camp:"Camp",tower:"Broken watchtower",obelisk:"Star stone",bones:"The big bones",grove:"Mushroom grove",cabin:"Empty cabin",shrine:"Hill shrine",wagon:"Lost wagon",...MORE_NAMES,...DIG_NAMES};
+ "3,13":"tower","2,10":"camp","5,16":"grove","13,23":"obelisk","9,23":"wagon","16,24":"cabin","16,20":"bones","24,16":"arch","22,10":"shrine","9,4":"cabin","10,2":"arch","16,3":"grove","17,5":"camp","12,21":"camp","6,12":"circle","22,14":"tower",...MORE_PLACES,...DIG_PLACES,...SHORE_PLACES};
+const PLACE_NAME={circle:"Stone circle",arch:"Old arch",camp:"Camp",tower:"Broken watchtower",obelisk:"Star stone",bones:"The big bones",grove:"Mushroom grove",cabin:"Empty cabin",shrine:"Hill shrine",wagon:"Lost wagon",...MORE_NAMES,...DIG_NAMES,...SHORE_NAMES};
 // ---- hills, hollows and water ----
 // Everything that moves works on flat ground; how high the ground is gets added when the picture is drawn (see liftWorld).
 // So a height here never changes a jump, a fight or what another player's game thinks
-const LN=240,LS=360,LC=LS/LN,WATER=-.5,slope_=(a,b,v)=>{const k=Math.max(0,Math.min(1,(v-a)/(b-a)));return k*k*(3-2*k)};
+const LN=320,LS=480,LC=LS/LN,WATER=-.5,slope_=(a,b,v)=>{const k=Math.max(0,Math.min(1,(v-a)/(b-a)));return k*k*(3-2*k)};
 // how high each place stands
 const PLACE_H={"15,10":2.7,"13,18":2.5,"8,8":3,"9,16":1.5,"18,8":2,"10,13":-.9,"18,14":-.7,"8,18":.8,"3,13":2.6,"13,23":2.8,"22,10":2.2,"16,24":1,"5,16":-.6,"10,2":1.6,"22,14":2.4,...MORE_H};
 // x, z, how wide the flat top is, height
@@ -2552,17 +2557,17 @@ const RISES=[[42,52,5,2.4],[-26,-14,4,2.1],[24,16,4,1.7],[-56,20,3,2.2],[30,-52,
  [-82,-16,5,2.6],[-112,6,6,2.2],[-72,10,3,1.2],[-10,54,4,1.8],[52,62,5,2.2],[2,82,6,2.4],[46,98,6,2.6],[-38,110,5,2],[88,-12,5,-.8],[112,-34,6,2.8],[116,30,4,1.8],[-30,-78,4,1.8],[24,-86,5,2.2],[-52,-118,4,1.6],[-118,38,4,1.5]];
 const PONDS=[[40,-20,4.6],[21,42,7],[-50,-8,5.2],[-16,-50,4.2],[-24,30,5.4],[56,40,3.6],[-104,24,5.2],[-24,74,6.2],[22,88,5],[104,12,5],[-20,-84,4.6],[38,-108,5.4],[-70,-30,4.4],[112,46,4.4]];
 const pondAt=(x,z)=>{let best=null,bd=1e9;for(const p of PONDS){const d=Math.hypot(x-p[0],z-p[1])-p[2];if(d<bd){bd=d;best=p}}return[bd,best]};
-const landShape=(x,z)=>digShape(x,z,plainShape(x,z),plainShape);
+const landShape=(x,z)=>{const c=SHORE.at(x,z);return SHORE.lie(x,z,c,c>2?digShape(x,z,plainShape(x,z),plainShape):0)};
 function plainShape(x,z){let h=.32*(Math.sin(x*.19+1)*Math.sin(z*.17-.6)+Math.sin((x-z)*.11+2)*.6);for(const[a,b,w,t]of RISES)h+=t*(1-slope_(w,w+Math.abs(t)*3+4,Math.hypot(x-a,z-b)));
- for(const k in PLACES){if(DIG_PLACES[k])continue;const[i,j]=k.split(","),d=Math.hypot(x-(i-13)*SQ,z-(j-13)*SQ),t=PLACE_H[k]||0,w=Math.abs(t)*3+10;if(d<w)h+=(t-h)*(1-slope_(5,w,d))}
+ for(const k in PLACES){if(DIG_PLACES[k]||SHORE_PLACES[k])continue;const[i,j]=k.split(","),d=Math.hypot(x-(i-13)*SQ,z-(j-13)*SQ),t=PLACE_H[k]||0,w=Math.abs(t)*3+10;if(d<w)h+=(t-h)*(1-slope_(5,w,d))}
  // the road and the edges of the wilds stay level
- const road=Math.min(z<0?Math.abs(x):Math.hypot(x,z),x>0?Math.abs(z):Math.hypot(x,z));h=zoneShape(x,z,h*(.35+.65*slope_(1.5,5,trailAt(x,z))));h*=slope_(2.6,10,road)*slope_(0,9,EDGE-Math.max(Math.abs(x),Math.abs(z)));
+ const road=Math.min(z<0?Math.abs(x):Math.hypot(x,z),x>0?Math.abs(z):Math.hypot(x,z));h=zoneShape(x,z,h*(.35+.65*slope_(1.5,5,trailAt(x,z))));h*=slope_(2.6,10,road)*slope_(0,9,Math.min(Math.hypot(Math.max(0,Math.abs(x)-50),Math.max(0,z+EDGE)),Math.hypot(Math.max(0,EDGE-x),Math.max(-50-z,0,z-30))));
  const[d,p]=pondAt(x,z);if(p&&d<8){h+=(-.32-h)*(1-slope_(.6,8,d));h-=.62*(1-slope_(-p[2]*.55,.9,d+Math.sin(Math.atan2(z-p[1],x-p[0])*3+p[0])*.5))}return h}
 let landH=null;function layLand(){if(landH)return;landH=new Float32Array((LN+1)*(LN+1));for(let j=0;j<=LN;j++)for(let i=0;i<=LN;i++)landH[j*(LN+1)+i]=landShape(i*LC-LS/2,j*LC-LS/2)}
 // the height of the ground, exactly as its triangles are drawn, in wilds coordinates
-function landY(x,z){if(!landH)return 0;x=(x+LS/2)/LC;z=(z+LS/2)/LC;const i=Math.floor(x),j=Math.floor(z);if(i<0||j<0||i>=LN||j>=LN)return 0;const u=x-i,v=z-j,k=j*(LN+1)+i,a=landH[k],d=landH[k+1],b=landH[k+LN+1],c=landH[k+LN+2];return u+v<1?a+u*(d-a)+v*(b-a):c+(1-u)*(b-c)+(1-v)*(d-c)}
-const wetAt=(x,z)=>pondAt(x,z)[0]<2||mireAt(x,z)?Math.max(0,WATER-landY(x,z)):0;
-const hereY=(x,z)=>{const o=lobby&&lobby.lands&&OFF[lobby.place];return o?landY(x+o[0],z+o[1])-mereAt(x+o[0]-OFF.bone[0],z+o[1]):!lobby&&cur&&cur.dais?HOARD.riseAt(x,z):0};
+function landY(x,z){if(!landH)return 0;x=(x+LS/2)/LC;z=(z+LS/2)/LC;const i=Math.floor(x),j=Math.floor(z);if(i<0||j<0||i>=LN||j>=LN)return-5;const u=x-i,v=z-j,k=j*(LN+1)+i,a=landH[k],d=landH[k+1],b=landH[k+LN+1],c=landH[k+LN+2];return u+v<1?a+u*(d-a)+v*(b-a):c+(1-u)*(b-c)+(1-v)*(d-c)}
+const wetAt=(x,z)=>pondAt(x,z)[0]<2||mireAt(x,z)?Math.max(0,WATER-landY(x,z)):SHORE.wet(x,z);
+const hereY=(x,z)=>{const o=lobby&&lobby.lands&&OFF[lobby.place];return o?Math.max(SHORE.deck(x+o[0],z+o[1]),landY(x+o[0],z+o[1]))-mereAt(x+o[0]-OFF.bone[0],z+o[1]):!lobby&&cur&&cur.dais?HOARD.riseAt(x,z):0};
 // raise whatever moves about onto the hills just before the picture is drawn, and put it back after
 const lifted=[];let camRise=0,camLift=0,riseFor=null;
 function liftWorld(dt,c,extra){if(titled||(lobby?!lobby.lands:!cur||!cur.dais)){camRise=0;riseFor=null;return}for(const o of world.children)if(!o.userData.fixed&&o!==lair&&o.visible){const y=hereY(o.position.x,o.position.z);if(y){lifted.push([o,o.position.y]);o.position.y+=y}}
@@ -2590,6 +2595,7 @@ const SHAPE={
  oak(x,z,k,R){const leaf=treeLook===1?"blossom":treeLook===2?"birch":treeLook===4?"bog":["dusk","moss","teal"][R()*3|0];NATURE.set("oak",leaf,x,z,k,R()*6.283,R()*4|0,{half:.2*k,lean:(R()-.5)*.05,shade:.94+R()*.12});
   if(leaf==="blossom")for(let i=0;i<8;i++){const a=R()*6.28,r=.5+R()*.9;bulk(.1,.02,.08,x+Math.cos(a)*r,.025,z+Math.sin(a)*r,i%2?0xffb4d4:0xe58ab4,0,R()*3,0)}},
  pine(x,z,k,R){NATURE.set("pine",treeLook===3?"snow":"cold",x,z,k,R()*6.283,R()*4|0,{half:.2*k,lean:(R()-.5)*.04,shade:.92+R()*.14})},
+ palm(x,z,k,R){NATURE.set("palm","sea",x,z,k,R()*6.283,R()*4|0,{half:.2*k,shade:.94+R()*.12})},
  ember(x,z,k,R){NATURE.set("ember","ember",x,z,k,R()*6.283,R()*4|0,{half:.2*k,lean:(R()-.5)*.05,shade:.95+R()*.1});for(let i=0;i<9;i++){const a=R()*6.28,r=.5+R()*1.1;bulk(.13,.02,.1,x+Math.cos(a)*r,.025,z+Math.sin(a)*r,[0xc65a34,0xf2a04e][R()*2|0],0,R()*3,0)}},
  stone(x,z,k,R){NATURE.set("slab",R()<.5?"grey":"dark",x,z,k,R()*6.283,R()*4|0,{half:.6*k})},
  copper(x,z,k,R){NATURE.set("iron","copper",x,z,k,R()*6.283,R()*4|0,{half:.6*k})},
@@ -2603,7 +2609,7 @@ function drawFind(n,ox=0,oz=0){const R=seeded(n.seed),x=n.x-ox,z=n.z-oz;if(n.kin
 function drawFinds(q){empty(q.live);pourInto(q.live,()=>{for(const n of q.finds)if(!n.held){rise=landY(n.x,n.z);drawFind(n,q.x,q.z)}rise=0});
  // a stump can be stood on, broken rock is walked over
  const up=[];for(const n of q.finds)if(n.solid&&!n.held){if(n.up){n.solid[4]=undefined;up.push(n.solid)}else n.solid[4]=FINDS[n.kind].st==="wood"?.37*n.k:0}heights(q.live,up,q.x,q.z,true)}
-const CHESTS={tower:[7.6,6.6],obelisk:[7.4,5.2],bones:[5,5.2],grove:[5,5.4],cabin:[3.8,4.4],shrine:[5,6.9],wagon:[2.6,5.4],arch:[8.4,5.6],camp:[8.6,6.2],...MORE_CHESTS};
+const CHESTS={tower:[7.6,6.6],obelisk:[7.4,5.2],bones:[5,5.2],grove:[5,5.4],cabin:[3.8,4.4],shrine:[5,6.9],wagon:[2.6,5.4],arch:[8.4,5.6],camp:[8.6,6.2],...MORE_CHESTS,...SHORE_CHESTS};
 function oldChest(x,z,shut){bulk(1,.42,.62,x,.21,z,0x6b4128);for(const k of[-.36,.36])bulk(.1,.45,.66,x+k,.22,z,0xb5763b);bulk(1.04,.07,.66,x,.4,z,0xb5763b);if(shut){bulk(1,.2,.62,x,.53,z,0x7a4b30);bulk(.84,.1,.48,x,.67,z,0x8a5a33);for(const k of[-.36,.36])bulk(.1,.26,.66,x+k,.55,z,0xb5763b);lit(.16,.2,.08,x,.42,z+.33,0xffc857)}else{bulk(1,.62,.12,x,.68,z-.36,0x7a4b30,-.25);bulk(.86,.04,.48,x,.4,z,0x1c1224)}}
 // a mushroom as tall as a tree. Returns its size
 function toad(x,z,k,R){const lean=(R()-.5)*.14,look=R()<.5?"teal":"plum",turn=R()*6.283,sort=R()*4|0;for(let i=0;i<5;i++)R();NATURE.set("toad",look,x,z,k,turn,sort,{lean});lit(.12*k,.24*k,.24*k,x,1.6*k,z,look==="teal"?0x9dffe8:0xf0b8ff);return k}
@@ -2617,26 +2623,25 @@ const MARKS={
  grove(R,solid){for(const[x,z,k]of[[2,2.4,1.9],[7.8,2.2,2.3],[8.4,6.8,1.5],[1.6,7.2,1.6],[5,1.4,1.2]]){toad(x,z,k,R);solid(x,z,.2*k,.2*k,Infinity)}for(let i=0;i<16;i++){const a=i/16*6.283,X=5+Math.cos(a)*2.6,Z=5+Math.sin(a)*2.4,h=.16+R()*.2;bulk(.08,h,.08,X,h/2,Z,0xd9d3e6);lit(.24,.09,.24,X,h+.03,Z,i%2?0x7dffe0:0xe0a0ff)}},
  cabin(R,solid){const W=[0x6b4632,0x7a5238,0x5a3a2a];for(let y=0;y<5;y++){const c=W[y%3];bulk(5,.36,.36,5,.2+y*.38,2.2,c);if(y<4)bulk(.36,.36,4,2.6,.2+y*.38,4.2,c);if(y<2)bulk(.36,.36,4,7.4,.2+y*.38,4.2,c);if(y<3)for(const s of[-1,1])bulk(1.5,.36,.36,5+s*1.75,.2+y*.38,6.2,c)}bulk(4.6,.06,3.8,5,.04,4.2,0x4a3228);bulk(3,.16,2.6,4.4,2.1,3,0x3a4a6a,.5,0,.1);bulk(1.4,.14,1.6,7.2,.4,2.9,0x3a4a6a,.3,.4,.5);bulk(.8,.4,.7,6.4,.25,3.2,0x4a4470);lit(.4,.1,.3,6.4,.46,3.2,0xff8a2f);solid(5,2.2,2.5,.2);solid(2.6,4.2,.2,2);solid(7.4,4.2,.2,2);for(const s of[-1,1])solid(5+s*1.75,6.2,.75,.2)},
  shrine(R,solid){for(const[w,y]of[[4.6,.12],[3.8,.36]])bulk(w,.24,w*.8,5,y,4.2,y<.2?0x4d4870:0x6f689a);solid(5,4.2,2.3,1.84,.24);solid(5,4.2,1.9,1.52,.48);for(const a of[-1,1])for(const b of[-1,1]){bulk(.36,2.4,.36,5+a*1.5,1.6,4.2+b*1.1,0x8a84b0);solid(5+a*1.5,4.2+b*1.1,.2,.2,Infinity)}bulk(4.2,.3,3.2,5,2.95,4.2,0x5a3fa8);bulk(3,.3,2.2,5,3.25,4.2,0x6d50c0);bulk(1.6,.3,1.1,5,3.55,4.2,0x8068d8);lit(.34,.5,.34,5,1.5,4.2,0x7ff5e0,.4,.6,.2);bulk(.8,.6,.6,5,.78,4.2,0x5d5784);solid(5,4.2,.42,.32,Infinity)},
- wagon(R,solid){bulk(2.8,.2,1.5,5.4,.72,4.6,0x7a5238,0,.3,.16);for(const s of[-1,1])bulk(2.8,.5,.12,5.4+s*.2,1.05,4.6+s*.72,0x6b4632,0,.3,.16);for(const[x,z]of[[4.5,5.7],[6.2,3.6],[6.7,5.1]])for(let i=0;i<6;i++){const a=i*1.047;bulk(.42,.12,.12,x+Math.cos(a)*.42,.5+Math.sin(a)*.42,z,0x3f2f2a,0,0,a+1.571)}bulk(.7,.6,.6,3.4,.3,3.2,0x9a6a3c,0,.5,0);bulk(.5,.5,.5,7.8,.25,6.2,0x9a6a3c,.3,.9,0);bulk(1.8,.08,.12,2.6,.2,4.6,0x6b4632,0,-.4,0);solid(5.4,4.6,1.5,.9);solid(3.4,3.2,.4,.35);solid(7.8,6.2,.3,.3)},...SPOTS,...DIG_LOOK};
+ wagon(R,solid){bulk(2.8,.2,1.5,5.4,.72,4.6,0x7a5238,0,.3,.16);for(const s of[-1,1])bulk(2.8,.5,.12,5.4+s*.2,1.05,4.6+s*.72,0x6b4632,0,.3,.16);for(const[x,z]of[[4.5,5.7],[6.2,3.6],[6.7,5.1]])for(let i=0;i<6;i++){const a=i*1.047;bulk(.42,.12,.12,x+Math.cos(a)*.42,.5+Math.sin(a)*.42,z,0x3f2f2a,0,0,a+1.571)}bulk(.7,.6,.6,3.4,.3,3.2,0x9a6a3c,0,.5,0);bulk(.5,.5,.5,7.8,.25,6.2,0x9a6a3c,.3,.9,0);bulk(1.8,.08,.12,2.6,.2,4.6,0x6b4632,0,-.4,0);solid(5.4,4.6,1.5,.9);solid(3.4,3.2,.4,.35);solid(7.8,6.2,.3,.3)},...SPOTS,...DIG_LOOK,...SHORE.MARK};
 // ---- laying out one square ----
 // trees and ore of a kind keep together, so a wood has one colour and you can see from afar where to go for what
 const groveOf=(x,z)=>1/(1+Math.exp(-1.5*(Math.sin(x*.071+z*.034+2.1)+Math.sin(z*.083-x*.027-1.2)+Math.sin((x+z)*.049+.7))));
 const mainRoad=(x,z)=>Math.abs(x)<2.6&&z<0||Math.abs(z)<2.6&&x>0,onRoad=(x,z)=>mainRoad(x,z)||trailAt(x,z)<1.5;
 function makeSquare(i,j){const x0=i*SQ-EDGE,z0=j*SQ-EDGE,R=seeded(Math.abs(Math.imul(i+54,73856093)^Math.imul(j+90,19349663))%2147483000+11);for(let k=0;k<4;k++)R();
- const q={i,j,x:x0,z:z0,g:new THREE.Group(),live:new THREE.Group(),finds:[],solids:[]},inside=i>=0&&j>=0&&i<SQS&&j<SQS,spot=PLACES[i+","+j],[zone,zin]=inside?zoneAt(x0+5,z0+5):[null,0],site=zone&&ZONES[zone].stop,[edge,edgeK]=inside&&!zone?zoneNear(x0+5,z0+5):[null,0],clear=(x,z)=>site&&Math.abs(x-site.x)<17&&z-site.z<(zone==="mire"?9:20)&&z-site.z>-17;q.g.position.set(x0,0,z0);q.g.userData.land=q.live.userData.land=[x0,z0,0];q.g.add(q.live);
+ const q={i,j,x:x0,z:z0,g:new THREE.Group(),live:new THREE.Group(),finds:[],solids:[]},inside=i>=0&&j>=0&&i<SQS&&j<SQS,spot=PLACES[i+","+j],beach=[0,5,10].some(a=>[0,5,10].some(b=>SHORE.at(x0+a,z0+b)<15)),[zone,zin]=inside?zoneAt(x0+5,z0+5):[null,0],site=zone&&ZONES[zone].stop,[edge,edgeK]=inside&&!zone?zoneNear(x0+5,z0+5):[null,0],clear=(x,z)=>site&&Math.abs(x-site.x)<17&&z-site.z<(zone==="mire"?9:20)&&z-site.z>-17;q.g.position.set(x0,0,z0);q.g.userData.land=q.live.userData.land=[x0,z0,0];q.g.add(q.live);
  const solid=(x,z,w,d,h)=>{const s=[x0+x-w,x0+x+w,z0+z-d,z0+z+d,h];q.solids.push(s);return s};
  // what grows here and which ore, see lib/digs.js. Round a dig the ore stands in the pit
- const put=(kind,x,z,k,look)=>{const id=i+","+j+","+q.finds.length,d=FINDS[kind],n={id,kind,x,z,k,look,seed:1+(R()*2e9|0),up:!(felled.get(id)>Date.now()),q,h:{oak:3.2,pine:4.2,ember:3.3}[kind]||1.2};q.finds.push(n);if(d.st)n.solid=solid(x-x0,z-z0,(d.st==="wood"?.34:.62)*k,(d.st==="wood"?.34:.55)*k)};
+ const put=(kind,x,z,k,look)=>{const id=i+","+j+","+q.finds.length,d=FINDS[kind],n={id,kind,x,z,k,look,seed:1+(R()*2e9|0),up:!(felled.get(id)>Date.now()),q,h:{oak:3.2,pine:4.2,ember:3.3,palm:3.3}[kind]||1.2};q.finds.push(n);if(d.st)n.solid=solid(x-x0,z-z0,(d.st==="wood"?.34:.62)*k,(d.st==="wood"?.34:.55)*k)};
  const site_=DIG_LOOK[spot]&&DIG_LIST.find(g=>g.key===i+","+j);if(site_)for(const[kind,a,b,k]of digOres(site_))put(kind,x0+5+a,z0+5+b,k);else if(inside&&spot==="mine")for(const[a,b]of[[2.7,3.7],[7.2,3.9],[8.7,4.9]])put("iron",x0+a,z0+b,.85);
- else if(inside&&!spot)plantSquare(x0,z0,R,zone,(x,z,gap)=>!(x<x0+1||z<z0+1||x>x0+SQ-1||z>z0+SQ-1||onRoad(x,z)||trailAt(x,z)<2.4||pondAt(x,z)[0]<1.6||clear(x,z)||zone&&landY(x,z)<-.6||Math.hypot(x,z+EDGE)<5||Math.hypot(x-EDGE,z)<5||Math.abs(x)<4&&z<0||Math.abs(z)<4&&x>0||q.finds.some(n=>Math.hypot(n.x-x,n.z-z)<gap)),put);
+ else if(!spot)plantSquare(x0,z0,R,zone,(x,z,gap)=>!(beach&&SHORE.at(x,z)<13||!inside&&inTown(x,z)||x<x0+1||z<z0+1||x>x0+SQ-1||z>z0+SQ-1||onRoad(x,z)||trailAt(x,z)<2.4||pondAt(x,z)[0]<1.6||clear(x,z)||zone&&landY(x,z)<-.6||Math.hypot(x,z+EDGE)<5||Math.hypot(x-EDGE,z)<5||Math.abs(x)<4&&z<0||Math.abs(z)<4&&x>0||q.finds.some(n=>Math.hypot(n.x-x,n.z-z)<gap)),put);
+if(beach)SHORE.palms(R,x0,z0,(x,z,k)=>{if(spot&&Math.hypot(x-x0-5,z-z0-5)<6||q.finds.some(n=>Math.hypot(n.x-x,n.z-z)<2.4))return false;put("palm",x,z,k);return true});
  // every place worth finding has a chest
- if(inside&&(CHESTS[spot]||site_)){const[a,b]=site_?digOut(site_,-3,5).map(v=>v+5):CHESTS[spot],id=i+","+j+",c";q.finds.push({id,kind:"cache",x:x0+a,z:z0+b,k:1,seed:7,up:!(felled.get(id)>Date.now()),q,h:.9});solid(a,b,.5,.36)}
+ if((inside||SHORE_PLACES[i+","+j])&&(CHESTS[spot]||site_)){const[a,b]=site_?digOut(site_,-3,5).map(v=>v+5):CHESTS[spot],id=i+","+j+",c";q.finds.push({id,kind:"cache",x:x0+a,z:z0+b,k:1,seed:7,up:!(felled.get(id)>Date.now()),q,h:.9});solid(a,b,.5,.36)}
  pourInto(q.g,()=>{
-  if(!inside){ // the rim: crags and thick forest nobody walks through
-   for(let a=0;a<3;a++)for(let b=0;b<3;b++){const x=(a+.5)*3.33+(R()-.5)*1.4,z=(b+.5)*3.33+(R()-.5)*1.4;if(inTown(x0+x,z0+z))continue;rise=landY(x0+x,z0+z);if(j>=SQS){if(R()<.8)boulder(x,z,(z<4?.55:.8)+R()*.5,R);continue} // low on the camera's side
-    const near=(i<0?SQ-x:i>=SQS?x:99)<3||(j<0?SQ-z:j>=SQS?z:99)<3,wood=townWood(x0+x,z0+z)>.4;if(wood?near&&R()<.3:near||R()<.45)boulder(x,z,(near?1.25:1.8)+R()*1.1,R);else SHAPE[wood?(j<0?"oak":"pine"):R()<.7?"pine":"oak"](x,z,1+R()*.35,R)}}
+  if(beach)SHORE.dress(R,x0,z0,solid,spot);
   // tufts, leaves, pebbles, flowers and the odd fallen log
-  for(let n=0;n<(inside?28:6);n++){const x=R()*SQ,z=R()*SQ,mood=moodOf(x0+x,z0+z),shore=pondAt(x0+x,z0+z)[0];let k=R();const warm=lieOf(x0+x,z0+z)<-.6;if(onRoad(x0+x,z0+z)||clear(x0+x,z0+z)||inTown(x0+x,z0+z)||digWay(x0+x,z0+z)||(spot&&Math.hypot(x-5,z-5)<4.4)||q.finds.some(f=>Math.hypot(f.x-x0-x,f.z-z0-z)<.8))continue;
+  for(let n=0;n<28;n++){const x=R()*SQ,z=R()*SQ;if(beach&&SHORE.at(x0+x,z0+z)<11)continue;const mood=moodOf(x0+x,z0+z),shore=pondAt(x0+x,z0+z)[0];let k=R();const warm=lieOf(x0+x,z0+z)<-.6;if(onRoad(x0+x,z0+z)||clear(x0+x,z0+z)||inTown(x0+x,z0+z)||digWay(x0+x,z0+z)||(spot&&Math.hypot(x-5,z-5)<4.4)||q.finds.some(f=>Math.hypot(f.x-x0-x,f.z-z0-z)<.8))continue;
    rise=landY(x0+x,z0+z);
    if(zone&&k<zin*1.4){DRESS[zone](R,x,z,x0+x,z0+z,(a,b,w,d,h)=>solid(a,b,w,d,h));continue}
    if(edge&&!spot&&k<edgeK*.5&&shore>2&&x>1&&z>1&&x<9&&z<9){DRESS[edge](R,x,z,x0+x,z0+z,(a,b,w,d,h)=>solid(a,b,w,d,h));continue}
@@ -2668,18 +2673,16 @@ function makeSquare(i,j){const x0=i*SQ-EDGE,z0=j*SQ-EDGE,R=seeded(Math.abs(Math.
 // where the wilds run up to a town the two kinds of grass grow into each other. Both sides of the line mix the same two colours by how far they are from it, in uneven tongues and patches
 let landTint=null;const landOff={value:new THREE.Vector2()};
 function blendLand(kind,rect,wild){const key=(wild?"wild:":"land:")+kind;if(stones.has(key))return stones.get(key);wildTiles();const m=flagstones(wild?"meadow":kind).clone(),town=flagstones(kind).map,meadow=flagstones("meadow").map;if(wild)m.vertexColors=true;
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,{landOff,townMap:{value:town},meadowMap:{value:meadow},landTint:{value:landTint}});
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{landOff,townMap:{value:town},meadowMap:{value:meadow},landTint:{value:landTint},sandMap:{value:SHORE.sand()}});
   s.vertexShader="uniform vec2 landOff;varying vec2 vLand;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvLand=(modelMatrix*vec4(position,1.)).xz+landOff;");
-  s.fragmentShader=`uniform sampler2D townMap,meadowMap,landTint;varying vec2 vLand;
-float lh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-float ln(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lh(i),lh(i+vec2(1.,0.)),f.x),mix(lh(i+vec2(0.,1.)),lh(i+vec2(1.,1.)),f.x),f.y);}
-`+s.fragmentShader.replace("#include <map_fragment>","").replace("#include <color_fragment>",`vec2 lq=max(vec2(${rect[0].toFixed(1)},${rect[2].toFixed(1)})-vLand,vLand-vec2(${rect[1].toFixed(1)},${rect[3].toFixed(1)}));float ld=length(max(lq,0.))+min(max(lq.x,lq.y),0.);
+  s.fragmentShader=`uniform sampler2D townMap,meadowMap,landTint,sandMap;varying vec2 vLand;
+`+SHORE.NOISE+s.fragmentShader.replace("#include <map_fragment>","").replace("#include <color_fragment>",(wild?"":SHORE.CUT())+`vec2 lq=max(vec2(${rect[0].toFixed(1)},${rect[2].toFixed(1)})-vLand,vLand-vec2(${rect[1].toFixed(1)},${rect[3].toFixed(1)}));float ld=length(max(lq,0.))+min(max(lq.x,lq.y),0.);
 vec3 tc=texture2D(townMap,vec2(vLand.x,-vLand.y)/9.).rgb,mc=texture2D(meadowMap,vLand/9.).rgb,lt=texture2D(landTint,(vLand+${(LS/2).toFixed(1)})/${LC.toFixed(4)}/${LN+1}.+${(.5/(LN+1)).toFixed(6)}).rgb;
 float lk=step(0.,ld);if(abs(ld)<17.6)lk=smoothstep(-6.5,6.5,ld+(ln(vLand*.33)-.5)*7.+(ln(vLand*1.3)-.5)*3.+(mc.g-tc.g)*6.); // further off the noise can no longer change the answer
-diffuseColor.rgb*=mix(tc,mc*${wild?"vColor":"lt*lt*4."},lk);`);YULE.ground(s)};
+diffuseColor.rgb*=mix(tc,mc*${wild?"vColor":"lt*lt*4."},lk);`+SHORE.PAINT());YULE.ground(s)};
  m.customProgramCacheKey=()=>key;stones.set(key,m);return m}
 const LANDS={grass:[-61,61,-219,-EDGE],moor:[EDGE,205,-60,30]};
-let tiles_=null;const LT=6;function wildTiles(){if(tiles_)return tiles_;layLand();const W=LN+1,col=new Float32Array(W*W*3),nor=new Float32Array(W*W*3),hgt=new Float32Array(landH),a=new THREE.Color(),low=new THREE.Color(1.35,1.02,1.5),high=new THREE.Color(.88,1.12,1.02),mid=new THREE.Color(1.18,1.25,1.05),dirt=new THREE.Color(...DIRT),zc=new THREE.Color(),H=(i,j)=>landH[Math.max(0,Math.min(LN,j))*W+Math.max(0,Math.min(LN,i))];
+let tiles_=null;const LT=8;function wildTiles(){if(tiles_)return tiles_;layLand();const W=LN+1,col=new Float32Array(W*W*3),nor=new Float32Array(W*W*3),hgt=new Float32Array(landH),a=new THREE.Color(),low=new THREE.Color(1.35,1.02,1.5),high=new THREE.Color(.88,1.12,1.02),mid=new THREE.Color(1.18,1.25,1.05),dirt=new THREE.Color(...DIRT),zc=new THREE.Color(),H=(i,j)=>landH[Math.max(0,Math.min(LN,j))*W+Math.max(0,Math.min(LN,i))];
  for(let j=0;j<W;j++)for(let i=0;i<W;i++){const o=j*W+i,x=i*LC-LS/2,z=j*LC-LS/2,h=landH[o],v=lieOf(x,z),mood=moodOf(x,z),shore=pondAt(x,z)[0];a.copy(mid).lerp(v>0?high:low,Math.min(1,Math.abs(v)/1.5));
   // lighter on the tops, darker in the hollows, pinker in the meadows, sandy by the water
   a.multiplyScalar(1+Math.max(-.25,Math.min(.4,h*.14)));if(mood>.8)a.lerp(meadowC,Math.min(.5,(mood-.8)*.7));if(mood<-.8)a.lerp(fungusC,Math.min(.55,(-mood-.8)*.7));if(shore<2.4)a.lerp(sandC,.8*(1-slope_(.5,2.4,shore)));
@@ -2688,20 +2691,21 @@ let tiles_=null;const LT=6;function wildTiles(){if(tiles_)return tiles_;layLand(
   // slopes facing the moon catch it, slopes facing away and steep ground go dark, so hills read from above
   const k=Math.max(.5,Math.min(1.45,1-(1-n[1])*(t?1.5:2.6)-n[0]*.85+n[2]*.55));col.set([a.r*k,a.g*k,a.b*k],o*3);
   // the towns lay their own ground: keep this one well below their stairs and water
-  if(Math.abs(x)<48&&z<-EDGE-3||x>EDGE+3&&z>-50&&z<26)hgt[o]=-5}
+  if((Math.abs(x)<61&&z<-EDGE-3||x>EDGE+3&&z>-60&&z<30)&&SHORE.at(x,z)>9)hgt[o]=-5}
  const Q=LN/LT,ix=[];for(let j=0;j<Q;j++)for(let i=0;i<Q;i++){const p=j*(Q+1)+i;ix.push(p,p+Q+1,p+1,p+Q+1,p+Q+2,p+1)}tiles_=[];
- for(let tj=0;tj<LT;tj++)for(let ti=0;ti<LT;ti++){const n=(Q+1)*(Q+1),pos=new Float32Array(n*3),c=new Float32Array(n*3),nn=new Float32Array(n*3),uv=new Float32Array(n*2);let p=0;for(let j=tj*Q;j<=(tj+1)*Q;j++)for(let i=ti*Q;i<=(ti+1)*Q;i++,p++){const o=j*W+i,x=i*LC-LS/2,z=j*LC-LS/2;pos.set([x,hgt[o],z],p*3);uv.set([x/9,z/9],p*2);for(let q=0;q<3;q++){c[p*3+q]=col[o*3+q];nn[p*3+q]=nor[o*3+q]}}
-  const g=new THREE.BufferGeometry();g.nearTown=Object.values(LANDS).some(([x0,x1,z0,z1])=>pos[0]<x1+14&&pos[n*3-3]>x0-14&&pos[2]<z1+14&&pos[n*3-1]>z0-14);g.setAttribute("position",new THREE.BufferAttribute(pos,3));g.setAttribute("normal",new THREE.BufferAttribute(nn,3));g.setAttribute("uv",new THREE.BufferAttribute(uv,2));g.setAttribute("color",new THREE.BufferAttribute(c,3));g.setIndex(ix);g.computeBoundingSphere();tiles_.push(g)}
+ for(let tj=0;tj<LT;tj++)for(let ti=0;ti<LT;ti++){let deep=-99,low_=99;for(let j=tj*Q;j<=(tj+1)*Q;j++)for(let i=ti*Q;i<=(ti+1)*Q;i++){const c=SHORE.at(i*LC-LS/2,j*LC-LS/2);if(c>deep)deep=c;if(c<low_)low_=c}if(deep<-24)continue;const n=(Q+1)*(Q+1),pos=new Float32Array(n*3),c=new Float32Array(n*3),nn=new Float32Array(n*3),uv=new Float32Array(n*2);let p=0;for(let j=tj*Q;j<=(tj+1)*Q;j++)for(let i=ti*Q;i<=(ti+1)*Q;i++,p++){const o=j*W+i,x=i*LC-LS/2,z=j*LC-LS/2;pos.set([x,hgt[o],z],p*3);uv.set([x/9,z/9],p*2);for(let q=0;q<3;q++){c[p*3+q]=col[o*3+q];nn[p*3+q]=nor[o*3+q]}}
+  const g=new THREE.BufferGeometry();g.beach=low_<15;g.nearTown=Object.values(LANDS).some(([x0,x1,z0,z1])=>pos[0]<x1+14&&pos[n*3-3]>x0-14&&pos[2]<z1+14&&pos[n*3-1]>z0-14);g.setAttribute("position",new THREE.BufferAttribute(pos,3));g.setAttribute("normal",new THREE.BufferAttribute(nn,3));g.setAttribute("uv",new THREE.BufferAttribute(uv,2));g.setAttribute("color",new THREE.BufferAttribute(c,3));g.setIndex(ix);g.computeBoundingSphere();tiles_.push(g)}
  // the same colours as a picture, so that the towns can paint their own ground with them where the two meet
- const px=new Uint8Array(W*W*4);for(let i=0;i<W*W;i++){for(let q=0;q<3;q++)px[i*4+q]=Math.min(255,Math.sqrt(col[i*3+q]/4)*255);px[i*4+3]=255}landTint=new THREE.DataTexture(px,W,W,THREE.RGBAFormat);landTint.magFilter=landTint.minFilter=THREE.LinearFilter;landTint.needsUpdate=true;
+ const px=new Uint8Array(W*W*4);for(let i=0;i<W*W;i++){for(let q=0;q<3;q++)px[i*4+q]=Math.min(255,Math.sqrt(col[i*3+q]/4)*255);px[i*4+3]=Math.max(0,Math.min(255,Math.round((SHORE.at(i%W*LC-LS/2,(i/W|0)*LC-LS/2)/32+.5)*255)))}landTint=new THREE.DataTexture(px,W,W,THREE.RGBAFormat);landTint.magFilter=landTint.minFilter=THREE.LinearFilter;landTint.needsUpdate=true;
  return tiles_}
 let wildGround=null,waterMat=null,mireMat=null;const meadowC=new THREE.Color(1.5,1.35,1.15),fungusC=new THREE.Color(.8,1,1.45),sandC=new THREE.Color(2.3,1.75,1.5);
 function buildWild(){layLand();heap=new Map();fx.spin=[];
  if(!wildGround){wildGround=flagstones("meadow").clone();wildGround.floor=1;wildGround.vertexColors=true}
- for(const g of wildTiles()){const m=new THREE.Mesh(g,g.nearTown?g.boundingSphere.center.x>60?blendLand("moor",LANDS.moor,true):blendLand("grass",LANDS.grass,true):wildGround);m.receiveShadow=true;m.position.y=-.02;world.add(m)}
+ for(const g of wildTiles()){const m=new THREE.Mesh(g,g.nearTown?g.boundingSphere.center.x>60?blendLand("moor",LANDS.moor,true):blendLand("grass",LANDS.grass,true):g.beach?SHORE.ground():wildGround);m.receiveShadow=true;m.position.y=-.02;world.add(m)}
  if(!waterMat)waterMat=FLECK.water(0x5f9fe0,0x0c2c58,.8,true);const deep=(x,z)=>WATER-landY(x,z);
  for(const[x,z,w]of PONDS){const o=new THREE.Mesh(FLECK.lake(w+1.6,x,z,deep),waterMat);o.position.set(x,WATER,z);world.add(o)}
  {if(!mireMat)mireMat=FLECK.water(0x5f7a3c,0x10301e,.86,true);const o=new THREE.Mesh(FLECK.lake(36,ZONES.mire.x,ZONES.mire.z,deep,1.1),mireMat);o.position.set(ZONES.mire.x,WATER,ZONES.mire.z);world.add(o)}
+ SHORE.pour(world);
  ground(-1.35,1.35,-EDGE,-3,"slab",.012);ground(3,EDGE,-1.35,1.35,"slab",.012);plaza(0,0,4.6,.016);
  // a gate for each town. The east one is the same gate turned a quarter
  const gate=(X,Z,side,hue)=>{const b=(w,h,d,x,y,z,c,rz=0)=>side?bulk(d,h,w,X-z,y,Z+x,c,rz,0,0):bulk(w,h,d,X+x,y,Z+z,c,0,0,rz),g=(w,h,d,x,y,c)=>world.add(side?cube(d,h,w,X,y,Z+x,c,1):cube(w,h,d,X+x,y,Z,c,1));
@@ -2712,11 +2716,13 @@ function buildWild(){layLand();heap=new Map();fx.spin=[];
  return{sites,solids:[],bounds:[-EDGE,EDGE,-EDGE,EDGE],lanes:[[-1.6,1.6,-EDGE-2,-EDGE+2],[EDGE-2,EDGE+2,-1.6,1.6]]}}
 function squareGap(i,j,p){const x=i*SQ-EDGE,z=j*SQ-EDGE,dz=Math.max(z-p.z,0,p.z-z-SQ),south=z>p.z;return south&&dz>(lobby.wild?20:9*Math.max(1,zcur))&&!camFree?999:Math.hypot(Math.max(x-p.x,0,p.x-x-SQ),dz)}
 // build what has come into range, nearest first and one square a frame, and drop what is well out of it
-function stream(all,x,z){const w=lobby.lands.wild.data,p={x,z},far=DRAW[draw];
+function stream(all,x,z){const w=lobby.lands.wild.data,p={x,z},far=DRAW[draw]+(haze?0:14);
+ // with the haze off you would see things appear, so they come up out of the ground instead
+ for(const q of w.squares.values())if(q.rise>0){q.rise=Math.max(0,q.rise-.03);q.g.position.y=-5*q.rise*q.rise}
  for(const[k,q]of w.squares)if(squareGap(q.i,q.j,p)>far+5&&!(task&&task.node&&task.node.q===q)){q.g.parent.remove(q.g);empty(q.live);empty(q.g);w.squares.delete(k)}
  const ci=Math.floor((p.x+EDGE)/SQ),cj=Math.floor((p.z+EDGE)/SQ),r=Math.ceil(far/SQ),want=[];
- for(let i=Math.max(-2,ci-r);i<=Math.min(SQS+1,ci+r);i++)for(let j=Math.max(-2,cj-r);j<=Math.min(SQS+1,cj+r);j++){if(w.squares.has(i+","+j))continue;const d=squareGap(i,j,p);if(d<far)want.push([d,i,j])}
- want.sort((a,b)=>a[0]-b[0]);if(!all)want.length=Math.min(1,want.length);for(const[,i,j]of want){const q=makeSquare(i,j);w.squares.set(i+","+j,q);lobby.lands.wild.g.add(q.g)}
+ for(let i=ci-r;i<=ci+r;i++)for(let j=cj-r;j<=cj+r;j++){if(w.squares.has(i+","+j)||SHORE.empty(i,j))continue;const d=squareGap(i,j,p);if(d<far)want.push([d,i,j])}
+ want.sort((a,b)=>a[0]-b[0]);if(!all)want.length=Math.min(1,want.length);for(const[d,i,j]of want){const q=makeSquare(i,j);if(!haze&&!all&&d>24){q.rise=1;q.g.position.y=-5}w.squares.set(i+","+j,q);lobby.lands.wild.g.add(q.g)}
  // only what is close can be bumped into
  const here=ci+","+cj;if(lobby.wild&&(want.length||here!==w.here)){w.here=here;lobby.solids=[[-2.65,-1.45,WGATE.z-.6,WGATE.z+.6],[1.45,2.65,WGATE.z-.6,WGATE.z+.6],[EGATE.x-.6,EGATE.x+.6,-2.65,-1.45],[EGATE.x-.6,EGATE.x+.6,1.45,2.65]];for(const q of w.squares.values())if(Math.abs(q.i-ci)<2&&Math.abs(q.j-cj)<2)lobby.solids.push(...q.solids);for(const q of lobby.lands.wild.sites)if(Math.hypot(q.x-x,q.z-z)<46)lobby.solids.push(...q.solids)}}
 // ---- gathering ----
@@ -2778,7 +2784,7 @@ const FISH=[["minnow",1,22],["perch",5,45],["koi",12,80],["eel",20,120],["pike",
 // two more that only bite after dark, or while it rains
 const SHY=[["moonfin",8,140,()=>WEATHER.night()],["raineel",15,175,()=>WEATHER.wet()]];
 // the nearest water worth casting into, straight ahead if there is any
-function castSpot(){const p=P.m.position;if(pondAt(p.x,p.z)[0]>3)return null;for(let i=0;i<8;i++){const a=P.m.rotation.y+[0,.4,-.4,.8,-.8,1.5,-1.5,3.14][i];for(const d of[2.6,2,1.4]){const x=p.x+Math.sin(a)*d,z=p.z+Math.cos(a)*d;if(wetAt(x,z)>.12)return[x,z,a]}}return null}
+function castSpot(){const p=P.m.position;if(pondAt(p.x,p.z)[0]>3&&SHORE.at(p.x,p.z)>4)return null;for(let i=0;i<8;i++){const a=P.m.rotation.y+[0,.4,-.4,.8,-.8,1.5,-1.5,3.14][i];for(const d of[2.6,2,1.4]){const x=p.x+Math.sin(a)*d,z=p.z+Math.cos(a)*d;if(wetAt(x,z)>.12)return[x,z,a]}}return null}
 function startFish(at=castSpot()){if(!at||task||hover()>.05)return;const[x,z,a]=at,u=P.m.userData;lobby.wild.goal=null;P.roll=0;P.m.rotation.y=a;u.act=null;u.out=0;const tool=makeTool("fish",u.E);u.arms[1].add(tool);
  task={wild:true,fish:"cast",t:0,x,z,wet:wetAt(x,z),tool,see:BROOK.start(x,z),near:0};SFX.play("cast_line",{delay:.28})}
 const nextBite=()=>1.6+Math.random()*3.4-Math.min(1,workLvl("fish")*.03);
@@ -3263,6 +3269,13 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
+ ["0.4.30",
+  "The world is an island. Where the crags used to stop you there is a beach now, all the way round, with palms, shells, driftwood, crabs and gulls",
+  "The sea runs out to the horizon. Wade in until it gets too deep, or cast a line from the shore",
+  "Two new places on the coast, a landing stage and an old shipwreck, each with a chest",
+  "New in Settings under Graphics: Fog. Turn it off to see the whole sky, the sea and right across the island",
+  "The maps show the whole island. Everywhere you had already found is still there",
+  "The stone floor round the furnace in The Retreat is whole again"],
  ["0.4.29",
   "The Retreat has been laid out anew. Houses stand at their own angles in arcs round the squares, the roads bend, and the castle wall curves round the top of town",
   "Gravemoor is a village in a ring round the water now, with a path all the way round it. Somebody lived in the empty house by the skull. Have a look around",
@@ -3545,7 +3558,7 @@ const APP=window.YakoviaApp;let leaving=false;
 function quitGame(){if(playing&&!leaving){leaving=true;showExit();return}leaving=false;if(playing)giveUp();SFX.play("tap");showTitle()}
 function showExit(){$("setexit").hidden=titled||!!queue;$("exit").textContent=leaving?"Tap again, run is lost":"Quit"}
 function keyTable(){const k=n=>bindName("keys",n),p=n=>bindName("pad",n),el=$("keys");el.innerHTML="";for(const[a,b,c]of[["","Keyboard","Controller"],["Attack","Click or "+k("attack"),p("attack")+" or "+p("attack2")],["Weapon spell",k("use"),p("spell")],["Jump",k("jump"),p("jump")],["Roll",k("roll"),p("roll")],["Action bar",["i1","i2","i3","i4"].map(k).join(" "),["i1","i2","i3","i4"].some(q=>binds.pad[q]!==undefined)?"Your own":"D-pad"],["Book",k("book"),p("book")],["Bag page",k("bag"),p("bag")],["Use",k("use"),p("attack")],["Emotes",k("emote"),"D-pad in town"],["Build, at home",k("build"),p("spell")],["Turn camera, unless Locked","Right-drag","Right stick"],["Turn page","Q and E","LB and RB"],["Zoom","Wheel, "+k("zin")+" "+k("zout"),p("zin")+" and "+p("zout")],["Switch camera","",p("view")]])for(const[t,v]of[["dt",a],["dd",b],["dd",c]]){const e=document.createElement(t);e.textContent=v;el.append(e)}}
-function showSettings(){leaving=false;keyTable();showExit();$("setnet").hidden=!net||titled||!lobby;const sky=WEATHER.on();$("setsky").textContent=sky?"On":"Off";$("setsky").setAttribute("aria-pressed",sky);$("setcount").textContent=PACE.shown?"On":"Off";$("setcount").setAttribute("aria-pressed",PACE.shown);$("setbuzz").hidden=!canBuzz();$("buzz").textContent=buzzOn?"On":"Off";$("buzz").setAttribute("aria-pressed",buzzOn);OPTIONS.fresh()}
+function showSettings(){leaving=false;keyTable();showExit();$("setnet").hidden=!net||titled||!lobby;const sky=WEATHER.on();$("setsky").textContent=sky?"On":"Off";$("setsky").setAttribute("aria-pressed",sky);$("setfog").textContent=haze?"On":"Off";$("setfog").setAttribute("aria-pressed",haze);$("setcount").textContent=PACE.shown?"On":"Off";$("setcount").setAttribute("aria-pressed",PACE.shown);$("setbuzz").hidden=!canBuzz();$("buzz").textContent=buzzOn?"On":"Off";$("buzz").setAttribute("aria-pressed",buzzOn);OPTIONS.fresh()}
 function showBag(){const ic=itemIcons();
  const slot=(grid,id,where,i,label,count)=>{const e=document.createElement("button");e.className="slot"+(id?" full":"")+(id&&where==="pack"&&COMFY.isNew(id)?" fresh":"")+(bsel&&bsel.where===where&&bsel.i===i?" sel":"");
   if(id){const img=new Image();img.src=ic[id];img.alt="";img.draggable=false;e.append(img);if(where!=="worn")levelTag(e,id);if(count){const b=document.createElement("b");b.textContent=count;e.append(b)}}else e.textContent=label||"";
@@ -3710,7 +3723,7 @@ let lastAt=null,spotT=0,roam=false;try{lastAt=JSON.parse(localStorage.getItem("d
 const saveSpot=()=>{try{if(lastAt)localStorage.setItem("dgspot",JSON.stringify(lastAt));else localStorage.removeItem("dgspot")}catch(e){}};
 function markSpot(){if(VISIT.on||!roam||!lobby||titled||playing||trip||fallen||queue||build||!P||!P.m)return;const p=P.m.position,n={at:lobby.place,x:Math.round(p.x*10)/10,z:Math.round(p.z*10)/10,ry:Math.round(P.m.rotation.y*10)/10,town};if(lastAt&&["at","x","z","ry","town"].every(k=>lastAt[k]===n[k]))return;lastAt=n;saveSpot()}
 function comeBack(){const s=lastAt,at=s&&s.at,room=at==="bank"||at==="shop";if(!s||!(OFF[at]||room||(at==="home"||at==="house")&&home)||![s.x,s.z,s.ry].every(Number.isFinite)){openLobby();return}
- if(TOWNS[s.town])town=s.town;if(room){openLobby(at);return}openLobby(at,[s.x,s.z]);const p=P.m.position,B=lobby.bounds,ok=(x,z)=>(!B||x>B[0]&&x<B[1]&&z>B[2]&&z<B[3])&&!blocked(x,z,.3)&&!(at==="wild"&&pondAt(x,z)[0]<=.3)&&!(at==="bone"&&mereAt(x,z)>0);
+ if(TOWNS[s.town])town=s.town;if(room){openLobby(at);return}openLobby(at,[s.x,s.z]);const p=P.m.position,B=lobby.bounds,ok=(x,z)=>(at==="wild"?SHORE.free(x,z,.3)&&SHORE.at(x,z)>-9:!B||x>B[0]&&x<B[1]&&z>B[2]&&z<B[3])&&!blocked(x,z,.3)&&!(at==="wild"&&pondAt(x,z)[0]<=.3)&&!(at==="bone"&&mereAt(x,z)>0);
  // something may stand there now, or you were up on top of it: take the nearest open spot
  let to=ok(p.x,p.z)?[p.x,p.z]:null;for(let i=0;i<220&&!to;i++){const a=i*2.4,r=.3+i*.025,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;if(ok(x,z))to=[x,z]}
  if(!to){openLobby(at);return}p.x=to[0];p.z=to[1];P.m.rotation.y=s.ry;P.face=[Math.sin(s.ry),Math.cos(s.ry)];if(TOWNS[at]||at==="wild")armed=stairAt(p,0)}
@@ -4098,7 +4111,7 @@ function init(){if(location.hash==="#hero"&&parent!==window){heroWindow();return
   J.punch*=Math.exp(-dt*9);J.kx*=Math.exp(-dt*11);J.kz*=Math.exp(-dt*11);J.lines*=Math.exp(-dt*7);J.flash*=Math.exp(-dt*14);J.focus+=((busy?1:0)-J.focus)*ease(5);shake*=Math.exp(-dt*9);
   if(J.comboT>0&&(J.comboT-=dt)<=0){J.combo=0;$("combo").hidden=true}
   const seen=v=>calm||v<.002?0:v;LEAN.css($("lines"),"opacity",seen(J.lines));LEAN.css($("flash"),"opacity",seen(J.flash));
-  zcur+=(zoom*(lobby&&!titled?indoors()?P&&P.sit?.6:build?.84:.74:lobby.place==="home"?1+.045*HOUSE.stage():lobby.room?.68:P&&P.sit?.7:1:playing&&cur&&cur.staged&&!win?1.14:1)-zcur)*(camSnap?1:ease(P&&P.sit?1.6:lobby?4:10));const far=Math.max(1,zcur);const fogTo=(n,f)=>{const k=lobby&&lobby.lands&&!camSnap?ease(2):1;scene.fog.near+=(n-scene.fog.near)*k;scene.fog.far+=(f-scene.fog.far)*k};if(lobby&&lobby.wild){const r=DRAW[draw];const w=WEATHER.near();const o=Math.max(0,zcur-1),i=zcur-o;fogTo((18*i+r*.2)*w*w+18*o,Math.max(18*zcur+5,(14*i+r)*w+14*o))}else if(lobby&&lobby.room)fogTo(40,80);else{const w=lobby?WEATHER.near():1;fogTo((lobby?17:22)*far*w*w,(lobby?50:40)*far*w)} // haze backs off as you zoom out
+  zcur+=(zoom*(lobby&&!titled?indoors()?P&&P.sit?.6:build?.84:.74:lobby.place==="home"?1+.045*HOUSE.stage():lobby.room?.68:P&&P.sit?.7:1:playing&&cur&&cur.staged&&!win?1.14:1)-zcur)*(camSnap?1:ease(P&&P.sit?1.6:lobby?4:10));const far=Math.max(1,zcur);const fogTo=(n,f)=>{const k=lobby&&lobby.lands&&!camSnap?ease(2):1;scene.fog.near+=(n-scene.fog.near)*k;scene.fog.far+=(f-scene.fog.far)*k};if(!haze&&lobby&&!lobby.room&&!titled)fogTo(150,520);else if(lobby&&lobby.wild){const r=DRAW[draw];const w=WEATHER.near()*(1+.4*SHORE.near(P.m.position.x,P.m.position.z));const o=Math.max(0,zcur-1),i=zcur-o;fogTo((18*i+r*.2)*w*w+18*o,Math.max(18*zcur+5,(14*i+r)*w+14*o))}else if(lobby&&lobby.room)fogTo(40,80);else{const w=lobby?WEATHER.near():1;fogTo((lobby?17:22)*far*w*w,(lobby?50:40)*far*w)} // haze backs off as you zoom out
   if(MOVE.film)MOVE.shoot(cam,sun,lamp);
   else if(titled&&P&&CREATOR.on){CREATOR.shoot(sun,lamp);camSnap=true}
   else if(titled&&P){const a=Math.sin(clock*.09)*.5;cam.fov=cam.aspect<1?58:40;cam.updateProjectionMatrix();cam.position.set(Math.sin(a)*15,6.2+Math.sin(clock*.13)*.6,-4+Math.cos(a)*15);cam.lookAt(0,cam.aspect<1?1.2:2.4,-7);camSnap=true;sun.position.set(-4,11,3);sun.target.position.set(0,0,-2);lamp.position.set(0,2.1,3)}
@@ -4123,7 +4136,7 @@ function init(){if(location.hash==="#hero"&&parent!==window){heroWindow();return
    c.fov=fov;c.updateProjectionMatrix();c.position.set(px,py,pz);c.lookAt(tx,ty,tz);
    lamp.position.set(at.x,2.1,at.z+.6);lamp.intensity=INFUSE.bright()*(lobby?.5:.72)+Math.sin(now/130)*.06+J.flash;lobby?WEATHER.sunAt(sun.position,at):sun.position.set(at.x-4,11,at.z+5);sun.target.position.set(at.x,0,at.z);moteAt.value.set(tx-Math.sin(now/4000),0,tz)}
   motes.position.set(Math.sin(now/4000),Math.sin(now/2300)*.25,0);
-  WEATHER.tick(dt,motes,moteAt.value);TRACKS.tick(dt);BROOK.tick(dt);DUSK.tick(dt);DOORS.tick(dt);FLOCK.tick(dt);CLOUDS.tick();FOLK.tick(dt);if(fallen)dropCam();if(swoop&&lobby)glideCam(dt,view==="close"&&!titled?pcam:cam);if(!titled){RITE.cam(view==="close"?pcam:cam);YULE.cam(view==="close"?pcam:cam);TOIL.cam(view==="close"?pcam:cam,lamp);PHOTO.cam(view==="close"?pcam:cam,lamp)}
+  WEATHER.tick(dt,motes,moteAt.value);TRACKS.tick(dt);SHORE.tick(dt);BROOK.tick(dt);DUSK.tick(dt);DOORS.tick(dt);FLOCK.tick(dt);CLOUDS.tick();FOLK.tick(dt);if(fallen)dropCam();if(swoop&&lobby)glideCam(dt,view==="close"&&!titled?pcam:cam);if(!titled){RITE.cam(view==="close"?pcam:cam);YULE.cam(view==="close"?pcam:cam);TOIL.cam(view==="close"?pcam:cam,lamp);PHOTO.cam(view==="close"?pcam:cam,lamp)}
   seeOn.value=P&&!titled&&!win&&!PHOTO.on&&!RITE.near()&&!YULE.near()&&!TOIL.near()&&(camFree||(lobby&&(lobby.place!=="home"||HOUSE.behind())))?indoors()?2:1:0;if(P)youAt.value.set(P.m.position.x,.7+P.m.position.y,P.m.position.z);
   const lens=view==="close"&&!titled&&!(fallen&&!fallen.beam)?pcam:cam;liftWorld(dt,lens,[lamp,sun,sun.target,motes]);WEATHER.lift();LOOK.time.value=dome.u.time.value=now/1000;dome.u.hor.value.copy(scene.fog.color);if(lobby)dome.u.low.value.copy(scene.fog.color);SHADE.aim(dt);paint(lens);PHOTO.after(lens);SHADE.done();dropWorld()});
  const st=$("stage");let ox=0,oy=0;const pad=$("pad"),knob=$("knob");
@@ -4163,7 +4176,7 @@ function init(){if(location.hash==="#hero"&&parent!==window){heroWindow();return
  // three steps: everything, effects only, silent
  $("snd").onclick=()=>{if(!vol.fx)vol={fx:1,music:1};else if(vol.music)vol.music=0;else vol.fx=0;keep()};
  const keep=()=>{try{localStorage.setItem("dgvol",JSON.stringify(vol))}catch(e){}musicT=0;SFX.setLevel(vol.fx);snd();audio();showSettings()};
- $("buzz").onclick=()=>{setBuzz(!buzzOn);showSettings()};$("setcount").onclick=()=>{PACE.count(!PACE.shown);SFX.play("tap");showSettings()};$("setsky").onclick=()=>{WEATHER.set(!WEATHER.on());SFX.play("tap");showSettings()};OPTIONS.loud=(k,v)=>{vol[k]=v;keep()};
+ $("buzz").onclick=()=>{setBuzz(!buzzOn);showSettings()};$("setcount").onclick=()=>{PACE.count(!PACE.shown);SFX.play("tap");showSettings()};$("setfog").onclick=()=>{setHaze(!haze);SFX.play("tap");showSettings()};$("setsky").onclick=()=>{WEATHER.set(!WEATHER.on());SFX.play("tap");showSettings()};OPTIONS.loud=(k,v)=>{vol[k]=v;keep()};
  tally("open");setTimeout(sendTally,4000);setInterval(()=>{if(!document.hidden)sendTally()},12e4);
  addEventListener("pagehide",markSpot);document.addEventListener("visibilitychange",()=>{if(document.hidden)markSpot();if(document.hidden&&Object.keys(tallied).length)sendTally();if(!ac)return;document.hidden?ac.suspend():ac.resume()});
  addEventListener("pointerdown",audio,true);addEventListener("pointerdown",e=>{if(e.isTrusted){keyNav=false;unfocus();padSpot=null;sense(e.pointerType==="touch"?"touch":"keys")}},true);addEventListener("touchend",audio,true);addEventListener("keydown",audio,true);
