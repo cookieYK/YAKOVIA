@@ -636,11 +636,11 @@ function hoodOn(head,A,K){
   sculpt(head,[[-.035,.5,.44],[.02,.54,.47],[.05,.44,.38]],0,0,-.01,A);sculpt(head,[[-.043,.51,.45],[-.022,.516,.456]],0,0,-.01,K,false)}
 // ---------- the wizard's robes: one bolt of cloth, one gold edge ----------
 const CLOTH={A:0x513aa0,K:0xffc857};
-function wizardGear(o,body,head,arms,legs,glow){const{A,K}=CLOTH;
+function wizardGear(o,body,head,arms,legs,glow){const E=o.E||0,{A,K}=CLOTH;
  if(o.achest==="wizard"&&SOUL.at("chest",o)){
   sculpt(body,[[.18,.52,.43],[.26,.468,.37],[.335,.42,.32],[.42,.44,.335],[.49,.46,.35],[.54,.43,.33],[.58,.34,.29]],0,0,0,A);sculpt(body,[[.17,.534,.444],[.194,.528,.437]],0,0,0,K,false);sculpt(body,[[.565,.36,.31],[.59,.34,.29]],0,0,0,K,false);
   if(!AMULET.has(o.aamulet)){for(const k of[-1,1]){const f=part(body,.017,.2,.012,k*.05,.45,.176,K,false);f.rotation.z=-k*.2}const gem=part(body,.055,.055,.03,0,.336,.172,glow,false);gem.rotation.z=.785}
-  arms.forEach((a,i)=>{const k=i?1:-1;sculpt(a,[[-.2,.215,.265,.012],[-.13,.172,.212,.006],[-.04,.158,.19],[.03,.16,.19],[.062,.1,.13]],k*.034,0,0,A);sculpt(a,[[-.208,.227,.277,.012],[-.185,.224,.274,.012]],k*.034,0,0,K,false)})}
+  arms.forEach((a,i)=>{const k=i?1:-1;sculpt(a,[[-.2-E,.215,.265,.012],[-.13-E/2,.172,.212,.006],[-.04,.158,.19],[.03,.16,.19],[.062,.1,.13]],k*.034,0,0,A);sculpt(a,[[-.208-E,.227,.277,.012],[-.185-E,.224,.274,.012]],k*.034,0,0,K,false)})}
  if(o.apants==="wizard"&&SOUL.at("pants",o)){FIT.skirt(body,o,[[[[.055,.585,.57,.014],[.11,.555,.53,.012],[.155,.49,.44,.006],[.185,.44,.36],[.262,.4,.3]],A],[[[.046,.599,.584,.014],[.072,.59,.572,.013]],K,false]]);if(!o.empty)for(const l of legs)FIT.leg(l,o,A)}
  if(o.aboots==="wizard"&&SOUL.at("boots",o))for(const l of legs){sculpt(l,[[-.218,.198,.284,.026],[-.175,.194,.276,.026],[-.14,.18,.206,0],[-.09,.184,.208,-.004]],0,0,0,A);sculpt(l,[[-.224,.206,.292,.026],[-.204,.207,.293,.026]],0,0,0,K,false);if(!o.skirt)sculpt(l,[[0,.09,.08],[.05,.06,.05,.015],[.085,.02,.02,-.005]],0,-.18,.165,A);}
  if(o.ahat==="wizard"&&SOUL.at("hat",o)){ // wide soft brim, and a tall cone that slouches over to one side
@@ -721,7 +721,7 @@ function hold(u,aim){const a=u.arms[1],w=u.weapon;
 const WORN={bronze:1,iron:1,leather:1,wizard:1,crystal:1,ash:1},HOODED={leather:1,ash:1};
 // how much longer the forearm is than a robe's, whose wide sleeve already reaches the hand. Big folk with stretched arms opt out
 const FOREARM=.06;
-function makeHuman(o){const E=o.E=o.stubby||o.achest==="wizard"||o.achest==="ash"?0:FOREARM,g=new THREE.Group(),shade=(c,k)=>new THREE.Color(c).multiplyScalar(k).getHex(),{skin,hair,shirt,pants,shoe,glow}=o,hat=o.ahat&&o.ahat!=="none",style=hat?"short":o.style,drapes=o.drapes=[],cowl=HOODED[o.ahat]||style==="hood"&&!o.skull;
+function makeHuman(o){const E=o.E=o.stubby?0:baseOf(o.weapon)==="staff"?FOREARM+.03:FOREARM,g=new THREE.Group(),shade=(c,k)=>new THREE.Color(c).multiplyScalar(k).getHex(),{skin,hair,shirt,pants,shoe,glow}=o,hat=o.ahat&&o.ahat!=="none",style=hat?"short":o.style,drapes=o.drapes=[],cowl=HOODED[o.ahat]||style==="hood"&&!o.skull;
  const legs=[-.11,.11].map(x=>{const j=joint(g,x,.22,0);j.rotation.order="YXZ";WORN[o.apants]?part(j,.14,.17,.16,0,-.08,0,pants):WARDROBE.leg(j,x>0?1:0,o);if(!o.aboots||o.aboots==="none"){part(j,.18,.08,.24,0,-.185,.02,shoe);part(j,.182,.02,.242,0,-.214,.02,0xf4f1ea,false)}return j});
  const body=joint(g,0,0,0);WORN[o.achest]?part(body,.34,.29,.2,0,.385,0,shirt):part(body,.43,.33,.28,0,.385,0,shirt);
  if(WORN[o.achest]||WORN[o.apants])part(body,.36,.06,.24,0,.24,0,shade(pants,.7),false);else if(o.top!=="tunic"){part(body,.436,.055,.285,0,.245,0,shade(pants,.7),false);part(body,.07,.045,.012,0,.245,.145,0xffc857,false)}
@@ -3205,13 +3205,14 @@ function openBag(to){endBuild();if(win||queue)return;const was=$("bag").hidden;$
 // The room server keeps the list of taken names. Each character holds a private key (own) that proves a name is theirs; it is never shown to other players.
 // With no connection a new name is kept for now and checked the next time you play online
 const tidy=v=>[...v.replace(/[\p{C}\p{Zl}\p{Zp}\p{M}]/gu,"").trim()].slice(0,14).join(""),sameName=(a,b)=>{const f=v=>v.normalize("NFKC").toLowerCase().replace(/\s/g,"");return f(a)===f(b)};
-let asking=false,refused="";
+let asking=false,refused="",nameWait=0;
 async function claim(name,own){const stop=new AbortController(),t=setTimeout(()=>stop.abort(),4500);try{const a=await fetch(ROOMS.replace(/^ws/,"http")+"/name",{method:"POST",body:JSON.stringify({name,own}),signal:stop.signal});if(!a.ok)return"off";const m=await a.json();if(m.moved){MOVE.gone(own);return"off"}return m.ok===true?"ok":m.ok===false?"taken":"off"}catch(e){return"off"}finally{clearTimeout(t)}}
 const ownKeyOf=l=>l.own||(l.own=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join(""));
 // true if the name in the box can stand. Otherwise it asks the server, and carries on with then() once the answer is yes
 // leave: going back out, so a name that will not do is put back to what it was
 function nameOk(then,leave){const box=$($("naming").hidden?"uname":"gname"),out=$($("naming").hidden?"nmsg":"gmsg"),v=tidy(box.value),msg=t=>{out.textContent=t;CREATOR.ticked()},none=!v||sameName(v,"Adventurer"),old=myLook.name;
  const no=t=>{msg(t);nudge(box);return false},rude=RUDE.test(v.replace(/[\s._-]/g,"")),had=refused&&v===refused;
+ if(asking===2&&!leave){msg("Checking the name");clearInterval(nameWait);nameWait=setInterval(()=>{if(asking)return;clearInterval(nameWait);if(box.offsetParent)then();else msg("")},80);return false} // the old name is still being looked up: this one is next
  if(asking)return false;if(leave&&(none||rude||had)){refused="";box.value=old;msg("");return true}
  if(none)return no(v?"Pick a name of your own.":"Your hero needs a name first.");if(had)return no(v+" is taken. Pick another name.");if(v===old){msg("");return true}
  if(rude)return no("Please pick a different name.");
@@ -3222,7 +3223,7 @@ function nudge(box){SFX.play("no");const m=box.id==="uname"?$("mkname"):box;if(!
 const NAMEBITS=[["Ash","Bram","Brisk","Cinder","Clover","Copper","Dusk","Ember","Fern","Flint","Frost","Hazel","Juni","Lark","Maple","Mist","Moss","North","Oak","Pebble","Quill","Rook","Sable","Thorn","Umber","Wick","Willow","Wren"],["bell","bolt","brook","dale","fall","fell","fen","glow","heart","hollow","leaf","light","mere","ridge","song","spark","step","stone","vale","ward","well","wind","wing","wood"]];
 function rollName(box){if(asking)return;let n;do n=NAMEBITS[0][rand(NAMEBITS[0].length)]+NAMEBITS[1][rand(NAMEBITS[1].length)];while(n===box.value||n===refused);box.value=n;$(box.id==="uname"?"nmsg":"gmsg").textContent="";CREATOR.ticked();SFX.play("tap")}
 // a name picked without a connection, or before names were checked
-async function proveName(){const l=myLook,v=tidy(l.name);if(!v||sameName(v,"Adventurer")||l.named&&sameName(l.named,v)||asking)return;asking=true;const a=await claim(v,ownKeyOf(l));asking=false;if(l!==myLook)return;if(a==="ok"){l.named=v;saveLook()}if(a!=="taken")return;l.name="";delete l.named;saveLook();
+async function proveName(){const l=myLook,v=tidy(l.name);if(!v||sameName(v,"Adventurer")||l.named&&sameName(l.named,v)||asking)return;asking=2;const a=await claim(v,ownKeyOf(l));asking=false;if(l!==myLook)return;if(a==="ok"){l.named=v;saveLook()}if(a!=="taken")return;l.name="";delete l.named;saveLook();
  const ask=()=>{if(l!==myLook||l.name)return;if(titled||!lobby||trip||fallen||menu()||task||build){setTimeout(ask,400);return}askName(v,"Another player is called "+v+". Pick a new name.");refused=v};ask()}
 // a small card for your name, while you are playing
 let mustName=false;function askName(v,why){refused="";mustName=!!why;$("gname").value=v||"";$("gmsg").textContent=why||"";$("naming").hidden=false;if(!padPlay)$("gname").focus()}
@@ -3264,9 +3265,12 @@ const NOTES=[
   "Beaten them all already? Beat them once more to see their memories. Each hero has their own",
   "To skip a memory, press Escape or B twice, or tap the screen and then Skip"],
   ["0.4.32",
-  "Staffs and crossbows are held close to the body now, like the sword. The crossbow is held in both hands, and with heavy armor it is tucked under the arm",
-  "New staff swings: a thrust, a spin with both hands and a big one from above",
+  "Staffs have a new hold. You carry one across your body in both hands, near the middle, and arms reach further with a staff. Standing still, you lean it on the ground",
+  "Mage robes no longer make your arms shorter",
+  "Crossbows are held close to the body in both hands, and with heavy armor they are tucked under the arm",
+  "New staff swings: a wind-up and thrust with both hands, a full spin, and a big one from above that ends with the foot of the staff on the ground",
   "You can make your first bronze sword, bow, crossbow and staff at the crafting bench, under Weapons. Before, you could only find them",
+  "New heroes wash up on the beach right beside the Retreat, a short walk from its gate, and no longer on the far side of the island",
   "The island no longer flickers when you see it through the rift in the opening",
   "Frame limit: a tap on No limit could leave any device at 30 FPS, not only Windows. If yours is at 30 it goes back to No limit once",
   "Android: the game asks newer phones for their fastest speed in one more way, and asks again when you come back to it",
