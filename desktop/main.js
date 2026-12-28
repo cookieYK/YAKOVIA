@@ -1,5 +1,5 @@
 // Runs the web game in its own window and offers updates from GitHub releases.
-const { app, BrowserWindow, ipcMain, net, protocol } = require("electron");
+const { app, BrowserWindow, ipcMain, net, protocol, screen } = require("electron");
 const { autoUpdater, CancellationToken } = require("electron-updater");
 const fs = require("fs");
 const path = require("path");
@@ -74,6 +74,14 @@ async function checkForUpdate() {
 }
 
 ipcMain.on("version", (e) => { e.returnValue = VERSION; });
+// How many pictures a second the screen the game is on can show. 0 when unknown.
+ipcMain.on("screen-hz", (e) => {
+  try {
+    e.returnValue = screen.getDisplayMatching(win.getBounds()).displayFrequency || 0;
+  } catch {
+    e.returnValue = 0;
+  }
+});
 // Photo mode: keeps a picture in the Pictures folder. Answers "" when it worked.
 ipcMain.handle("picture", async (e, data, name) => {
   if (typeof data !== "string" || !/^Yakovia-[\d-]+\.jpg$/.test(name)) return "It could not be saved.";

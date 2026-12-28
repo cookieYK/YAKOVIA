@@ -2,6 +2,7 @@
 const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("YakoviaApp", {
   version: () => ipcRenderer.sendSync("version"),
+  screenHz: () => ipcRenderer.sendSync("screen-hz"),
   savePicture: (data, name) => ipcRenderer.invoke("picture", data, name),
   exit: () => ipcRenderer.send("exit"),
   startUpdate: () => ipcRenderer.send("update-start"),
