@@ -3259,14 +3259,19 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
- ["0.4.32",
+  ["0.4.33",
   "Every boss leaves a memory behind. The first time you beat one from now on, your hero grabs their head and a scene from long ago plays. There are five, one for each boss",
   "Beaten them all already? Beat them once more to see their memories. Each hero has their own",
-  "To skip a memory, press Escape or B twice, or tap the screen and then Skip",
+  "To skip a memory, press Escape or B twice, or tap the screen and then Skip"],
+  ["0.4.32",
   "Staffs and crossbows are held close to the body now, like the sword. The crossbow is held in both hands, and with heavy armor it is tucked under the arm",
   "New staff swings: a thrust, a spin with both hands and a big one from above",
   "You can make your first bronze sword, bow, crossbow and staff at the crafting bench, under Weapons. Before, you could only find them",
-  "The island no longer flickers when you see it through the rift in the opening"],
+  "The island no longer flickers when you see it through the rift in the opening",
+  "Frame limit: a tap on No limit could leave any device at 30 FPS, not only Windows. If yours is at 30 it goes back to No limit once",
+  "Android: the game asks newer phones for their fastest speed in one more way, and asks again when you come back to it",
+  "Linux: some desktops held the app at 60 FPS. It notices now, and the next start uses another display mode that can go higher",
+  "The line under Frame limit in Settings explains what holds iPhones, iPads and Android phones back, and how to change it"],
  ["0.4.31",
   "Yakovia has a beginning now. Every hero sees it once, the ones you already have as well, and wakes up on the beach. Nothing you own or have learned changes",
   "To skip it, press Escape or B twice, or tap the screen and then Skip"],
@@ -4144,7 +4149,7 @@ function init(){if(location.hash==="#hero"&&parent!==window){heroWindow();return
   motes.position.set(Math.sin(now/4000),Math.sin(now/2300)*.25,0);
   WEATHER.tick(dt,motes,moteAt.value);TRACKS.tick(dt);SHORE.tick(dt);BROOK.tick(dt);DUSK.tick(dt);DOORS.tick(dt);FLOCK.tick(dt);CLOUDS.tick();FOLK.tick(dt);if(fallen)dropCam();if(swoop&&lobby)glideCam(dt,view==="close"&&!titled?pcam:cam);if(!titled){RITE.cam(view==="close"?pcam:cam);YULE.cam(view==="close"?pcam:cam);TOIL.cam(view==="close"?pcam:cam,lamp);PAST.see(view==="close"?pcam:cam,lamp);PHOTO.cam(view==="close"?pcam:cam,lamp)}
   seeOn.value=P&&!titled&&!WAKE.on&&!win&&!PHOTO.on&&!RITE.near()&&!YULE.near()&&!TOIL.near()&&(camFree||(lobby&&(lobby.place!=="home"||HOUSE.behind())))?indoors()?2:1:0;if(P)youAt.value.set(P.m.position.x,.7+P.m.position.y,P.m.position.z);
-  const lens=view==="close"&&!titled&&!(fallen&&!fallen.beam)?pcam:cam;liftWorld(dt,lens,[lamp,sun,sun.target,motes]);WEATHER.lift();LOOK.time.value=dome.u.time.value=now/1000;dome.u.hor.value.copy(scene.fog.color);if(lobby)dome.u.low.value.copy(scene.fog.color);SHADE.aim(dt);WAKE.dark?WAKE.draw(paint):PAST.on?PAST.draw(paint,lens):paint(lens);PHOTO.after(lens);SHADE.done();dropWorld()});
+  const lens=view==="close"&&!titled&&!(fallen&&!fallen.beam)?pcam:cam;liftWorld(dt,lens,[lamp,sun,sun.target,motes]);WEATHER.lift();LOOK.time.value=dome.u.time.value=now/1000;dome.u.hor.value.copy(scene.fog.color);if(lobby)dome.u.low.value.copy(scene.fog.color);SHADE.aim(dt);WAKE.dark?WAKE.draw(paint):PAST.on?PAST.draw(paint,lens):paint(lens);PHOTO.after(lens);SHADE.done();dropWorld();PACE.drawn()});
  const st=$("stage");let ox=0,oy=0;const pad=$("pad"),knob=$("knob");
  st.addEventListener("pointerdown",e=>{if(titled||(!playing&&!lobby)||menu()||e.target.closest("#queue,#end,#vault,#bag,#bar,#build")||e.target.tagName==="BUTTON")return;
   if(build){tapAt=[e.pointerId,e.clientX,e.clientY,Date.now()];if(e.pointerType==="mouse"){buildTap(e);return}}

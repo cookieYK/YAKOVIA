@@ -3,6 +3,7 @@ const { app, BrowserWindow, ipcMain, net, protocol, screen } = require("electron
 const { autoUpdater, CancellationToken } = require("electron-updater");
 const fs = require("fs");
 const path = require("path");
+const { nextPace } = require("./pace.js");
 const { pathToFileURL } = require("url");
 
 const GAME = path.join(__dirname, "game");
@@ -20,6 +21,23 @@ const BIG = process.platform === "linux" && (process.env.SteamDeck === "1" || pr
 
 // On a laptop with two graphics chips, use the fast one.
 app.commandLine.appendSwitch("force_high_performance_gpu");
+
+// Linux: some desktops hold a program at 60 pictures a second in the newer display mode (Wayland), whatever the screen can
+// do. The game reports its speed; when it is held back, the next start tries the older mode (X11), and stays there only
+// if that turns out faster. A start that is only a try is forgotten at once, so that a failed one can't repeat itself.
+const PACE_FILE = path.join(app.getPath("userData"), "display.json");
+const CAN_SWITCH = process.platform === "linux" && !BIG && !!process.env.WAYLAND_DISPLAY && !!process.env.DISPLAY;
+let pace = {};
+try { pace = JSON.parse(fs.readFileSync(PACE_FILE, "utf8")) || {}; } catch {}
+const X11 = CAN_SWITCH && pace.mode === "x11";
+const keepPace = (next) => {
+  pace = next;
+  try { fs.writeFileSync(PACE_FILE, JSON.stringify(pace)); } catch {}
+};
+if (X11) {
+  app.commandLine.appendSwitch("ozone-platform", "x11");
+  if (!pace.sure) keepPace({ mode: "", tries: pace.tries });
+}
 
 let win, download;
 
@@ -81,6 +99,16 @@ ipcMain.on("screen-hz", (e) => {
   } catch {
     e.returnValue = 0;
   }
+});
+// Answers true when the next start will try the other mode.
+ipcMain.on("pace", (e, fps, busy) => {
+  e.returnValue = false;
+  if (!CAN_SWITCH || !win || win.isDestroyed() || !win.isFocused()) return;
+  let hz = 0;
+  try { hz = screen.getDisplayMatching(win.getBounds()).displayFrequency || 0; } catch {}
+  const next = nextPace(pace, { x11: X11, fps: Number(fps), busy: Number(busy), hz });
+  if (next) keepPace(next);
+  e.returnValue = !X11 && !!next;
 });
 // Photo mode: keeps a picture in the Pictures folder. Answers "" when it worked.
 ipcMain.handle("picture", async (e, data, name) => {

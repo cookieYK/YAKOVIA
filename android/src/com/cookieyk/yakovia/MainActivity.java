@@ -8,6 +8,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.Display;
@@ -31,14 +32,15 @@ public class MainActivity extends Activity {
     private static final String HOST = "yakovia.invalid";
 
     private WebView web;
+    private int limit; // frames a second chosen in Settings, 0 for none
     private Updater updater;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        screenSpeed(0);
         web = new WebView(this);
+        screenSpeed();
         web.setBackgroundColor(getResources().getColor(R.color.background));
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -85,7 +87,8 @@ public class MainActivity extends Activity {
      * Many phones show 60 pictures a second unless an app asks for more. Picks the screen's fastest speed, or with a
      * limit the slowest one that still shows every picture evenly. The resolution stays as it is.
      */
-    private void screenSpeed(int limit) {
+    private void screenSpeed() {
+        askView();
         Display display = getWindowManager().getDefaultDisplay();
         Display.Mode now = display.getMode(), best = null;
         for (Display.Mode mode : display.getSupportedModes()) {
@@ -96,6 +99,16 @@ public class MainActivity extends Activity {
         WindowManager.LayoutParams window = getWindow().getAttributes();
         window.preferredDisplayModeId = best.getModeId();
         getWindow().setAttributes(window);
+    }
+
+    /** From Android 15 on, the screen follows what each view asks for. Called by name: older phones don't have it. */
+    private void askView() {
+        if (Build.VERSION.SDK_INT < 35) return;
+        try {
+            View.class.getMethod("setRequestedFrameRate", float.class).invoke(web, limit > 0 ? (float) limit : -4f); // -4: high
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            // The window's own request still counts.
+        }
     }
 
     static boolean better(float speed, float than, int limit) {
@@ -122,13 +135,40 @@ public class MainActivity extends Activity {
 
         /** The frame limit chosen in Settings, or 0 for none. */
         @JavascriptInterface
-        public void frames(final int limit) {
+        public void frames(final int wanted) {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    screenSpeed(limit);
+                    limit = wanted;
+                    screenSpeed();
                 }
             });
+        }
+
+        /** How many pictures a second the screen shows right now. */
+        @JavascriptInterface
+        public float screenHz() {
+            return getWindowManager().getDefaultDisplay().getMode().getRefreshRate();
+        }
+
+        /** The most it can show at this resolution. */
+        @JavascriptInterface
+        public float fastestHz() {
+            Display display = getWindowManager().getDefaultDisplay();
+            Display.Mode now = display.getMode();
+            float most = now.getRefreshRate();
+            for (Display.Mode mode : display.getSupportedModes()) {
+                if (mode.getPhysicalWidth() == now.getPhysicalWidth() && mode.getPhysicalHeight() == now.getPhysicalHeight())
+                    most = Math.max(most, mode.getRefreshRate());
+            }
+            return most;
+        }
+
+        /** Whether battery saver is on: it holds many phones at 60. */
+        @JavascriptInterface
+        public boolean saving() {
+            PowerManager power = (PowerManager) getSystemService(POWER_SERVICE);
+            return power != null && power.isPowerSaveMode();
         }
 
         @JavascriptInterface
@@ -217,6 +257,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        screenSpeed(); // the phone may have changed its mind meanwhile
     }
 
     @Override
