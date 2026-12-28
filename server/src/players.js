@@ -2,7 +2,8 @@
 // Everything here comes from the cards the game already sends (see Names in index.js). It never says where anyone is or whether they are playing.
 //   GET /players, /players/<name>         the pages
 //   GET /players/api/find?name=           one player: their card, places in the rankings, what they gained, and a line for each day
-//   GET /players/api/top?by=&page=        a ranking, 25 at a time
+//   GET /players/api/top?by=&page=        a ranking, 25 at a time. Also by=gain:<xp|clears|kills>:<1|7|30>  who gained the most in that many days,
+//                                         by=names  every name with its total level, for the search box, and by=world  everyone together and this week's milestones
 import { page } from "./look.js";
 import { ART, RUDE } from "./art.js";
 
@@ -52,6 +53,8 @@ const BOARDS = {
   ...Object.fromEntries(DUNGEONS.map(k => ["d:" + k, (r, d) => [clears(d, k), Object.hasOwn(d, k) && Array.isArray(d[k]) ? int(d[k][1], 99) : 0, Object.hasOwn(d, k) && Array.isArray(d[k]) ? int(d[k][1], 99) : 0]])),
   ...Object.fromEntries(DEEDS.map((k, i) => [k, r => [r[FIRST_DEED + i], 0]])),
 };
+
+const GAIN = /^gain:(xp|clears|kills):(1|7|30)$/;
 
 // How players grow: for each day someone's card changed, how it was before that day and how it was at the end of it. Lives inside Names
 export class Growth {
@@ -108,7 +111,7 @@ export class Growth {
     for (const c of this.sql.exec("SELECT c.own, c.card, COALESCE(s.name, n.key) AS name FROM cards c JOIN names n ON n.own = c.own LEFT JOIN shown s ON s.own = c.own")) {
       let card = null;
       try { card = JSON.parse(c.card); } catch {}
-      if (card && typeof card === "object" && !hidden(c.name)) this.people.push({ own: c.own, name: c.name, r: row(card), d: card.d && typeof card.d === "object" ? card.d : {} });
+      if (card && typeof card === "object" && !hidden(c.name)) this.people.push({ own: c.own, name: c.name, r: row(card), d: card.d && typeof card.d === "object" ? card.d : {}, t: card.w && typeof card.w.t === "string" ? card.w.t.slice(0, 20) : undefined });
     }
     return this.people;
   }
@@ -117,21 +120,53 @@ export class Growth {
     const all = this.all();
     if (this.sorted.has(by)) return this.sorted.get(by);
     let list;
-    if (by === "week") {
+    const gain = by.match(GAIN);
+    if (gain) {
+      const at = gain[1] === "xp" ? allXp : gain[1] === "clears" ? r => r[CLEARS] : r => r[FIRST_DEED], first = this.before(+gain[2]);
+      list = all.filter(p => first.has(p.own)).map(p => ({ own: p.own, name: p.name, v: [at(p.r) - at(first.get(p.own)), total(p.r)] }));
+    } else if (by === "week") {
       const first = new Map();
       for (const g of this.sql.exec("SELECT own, MIN(day) AS day, was FROM growth WHERE day > ? GROUP BY own", today() - 7)) first.set(g.own, grown(g.was));
       list = all.filter(p => first.has(p.own)).map(p => ({ own: p.own, name: p.name, v: [allXp(p.r) - allXp(first.get(p.own)), p.r[CLEARS] - first.get(p.own)[CLEARS], total(p.r)] }));
-    } else list = all.map(p => ({ own: p.own, name: p.name, v: BOARDS[by](p.r, p.d) }));
+    } else list = all.map(p => ({ own: p.own, name: p.name, t: p.t, v: BOARDS[by](p.r, p.d) }));
     const least = SKILLS.includes(by) || by === "total" ? 1 : 0; // everyone starts at level 1, so that alone is no place in a ranking
     list = list.filter(p => p.v[0] > least || least && p.v[1] > 0).sort((a, b) => b.v[0] - a.v[0] || b.v[1] - a.v[1] || (a.name < b.name ? -1 : 1));
     this.sorted.set(by, list);
     return list;
   }
 
+  // how everyone was before the last few days
+  before(days) {
+    const first = new Map();
+    for (const g of this.sql.exec("SELECT own, MIN(day) AS day, was FROM growth WHERE day > ? GROUP BY own", today() - days)) first.set(g.own, grown(g.was));
+    return first;
+  }
+
+  // everyone together, and who reached a level ending in 0 or 5 this week. Days only, never a time
+  world() {
+    const all = this.all();
+    if (this.sorted.has("world")) return this.sorted.get("world");
+    const who = new Map(all.map(p => [p.own, p])), news = [], t = today(), first = this.before(7);
+    for (const g of this.sql.exec("SELECT own, day, was, now FROM growth WHERE day > ?", t - 7)) {
+      const p = who.get(g.own);
+      if (!p) continue;
+      const a = grown(g.was), b = grown(g.now);
+      for (let i = 0; i < XP; i++) { const n = b[i] - b[i] % 5; if (n >= 10 && a[i] < n) news.push({ name: p.name, day: g.day, what: "level", k: i, n }); }
+    }
+    news.sort((a, b) => b.day - a.day || b.n - a.n || (a.name < b.name ? -1 : 1));
+    // no more than two lines for one player, so one busy evening does not fill the list
+    const lines = new Map(), few = news.filter(q => { const n = (lines.get(q.name) || 0) + 1; lines.set(q.name, n); return n <= 2; });
+    const add = f => all.reduce((n, p) => n + f(p), 0), got = { players: all.length, clears: add(p => p.r[CLEARS]), kills: add(p => p.r[FIRST_DEED]), week: add(p => (first.has(p.own) ? Math.max(0, allXp(p.r) - allXp(first.get(p.own))) : 0)), today: t, news: few.slice(0, 10) };
+    this.sorted.set("world", got);
+    return got;
+  }
+
   top(by, page) {
-    if (by !== "week" && !Object.hasOwn(BOARDS, by)) return { by, count: 0, list: [] };
+    if (by === "world") return this.world();
+    if (by === "names") return { list: this.board("total").concat(this.all().filter(p => total(p.r) <= 1 && !allXp(p.r)).map(p => ({ name: p.name, v: [total(p.r)] }))).slice(0, 5000).map(p => [p.name, p.v[0]]) };
+    if (by !== "week" && !GAIN.test(by) && !Object.hasOwn(BOARDS, by)) return { by, count: 0, list: [] };
     const all = this.board(by), at = page * EACH;
-    return { by, page, each: EACH, count: all.length, players: this.people.length, list: all.slice(at, at + EACH).map((p, i) => ({ place: at + i + 1, name: p.name, n: p.v[0], more: p.v[2] ?? null })) };
+    return { by, page, each: EACH, count: all.length, players: this.people.length, list: all.slice(at, at + EACH).map((p, i) => ({ place: at + i + 1, name: p.name, n: p.v[0], more: p.v[2] ?? null, t: p.t })) };
   }
 
   page(own) {

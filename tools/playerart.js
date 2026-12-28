@@ -16,7 +16,8 @@ const types = { html: "text/html", js: "text/javascript", css: "text/css", woff2
     for (let i = 0; i < ids.length; i++) {
       const im = new Image(); im.src = icons[ids[i]]; await im.decode();
       g.drawImage(im, i % across * CELL, Math.floor(i / across) * CELL, CELL, CELL);
-      gear[ids[i]] = [i, ids[i].startsWith("pet:") ? PETS[ids[i].slice(4)].name : nameOf(ids[i])];
+      const [kind, set, slot] = ids[i].split(":");
+      gear[ids[i]] = [i, kind === "pet" ? PETS[set].name : nameOf(ids[i]), ...(kind === "gear" ? [statOf(slot, set)] : kind === "weapon" ? [skillsFor(ids[i]) + " weapon" + (levelFor(ids[i]) > 1 ? ", level " + levelFor(ids[i]) + " to use" : "")] : [])]; // where it is on the sheet, its name, what it does
     }
     return { sheet: c.toDataURL("image/webp", .9), art: {
       across, cell: CELL, rows: c.height / CELL, gear, cap: CAP,
