@@ -2743,7 +2743,7 @@ let tiles_=null;const LT=8;function wildTiles(){if(tiles_)return tiles_;layLand(
 let wildGround=null,waterMat=null,mireMat=null;const meadowC=new THREE.Color(1.5,1.35,1.15),fungusC=new THREE.Color(.8,1,1.45),sandC=new THREE.Color(2.3,1.75,1.5);
 function buildWild(){layLand();heap=new Map();fx.spin=[];
  if(!wildGround){wildGround=flagstones("meadow").clone();wildGround.floor=1;wildGround.vertexColors=true}
- for(const g of wildTiles()){const m=new THREE.Mesh(g,g.nearTown?g.boundingSphere.center.x>60?blendLand("moor",LANDS.moor,true):blendLand("grass",LANDS.grass,true):g.beach?SHORE.ground():wildGround);m.receiveShadow=true;m.position.y=-.02;world.add(m)}
+ for(const g of wildTiles())for(const c of g.cut||(g.cut=LEAN.tiles(g,18))){const m=new THREE.Mesh(c,g.nearTown?g.boundingSphere.center.x>60?blendLand("moor",LANDS.moor,true):blendLand("grass",LANDS.grass,true):g.beach?SHORE.ground():wildGround);m.receiveShadow=true;m.position.y=-.02;world.add(m)}
  if(!waterMat)waterMat=FLECK.water(0x5f9fe0,0x0c2c58,.8,true);const deep=(x,z)=>WATER-landY(x,z);
  for(const[x,z,w]of PONDS){const o=new THREE.Mesh(FLECK.lake(w+1.6,x,z,deep),waterMat);o.position.set(x,WATER,z);world.add(o)}
  {if(!mireMat)mireMat=FLECK.water(0x5f7a3c,0x10301e,.86,true);const o=new THREE.Mesh(FLECK.lake(36,ZONES.mire.x,ZONES.mire.z,deep,1.1),mireMat);o.position.set(ZONES.mire.x,WATER,ZONES.mire.z);world.add(o)}
@@ -2758,7 +2758,7 @@ function buildWild(){layLand();heap=new Map();fx.spin=[];
  return{sites,solids:[],bounds:[-EDGE,EDGE,-EDGE,EDGE],lanes:[[-1.6,1.6,-EDGE-2,-EDGE+2],[EDGE-2,EDGE+2,-1.6,1.6]]}}
 function squareGap(i,j,p){const x=i*SQ-EDGE,z=j*SQ-EDGE,dz=Math.max(z-p.z,0,p.z-z-SQ),south=z>p.z;return south&&dz>(lobby.wild?20:9*Math.max(1,zcur))&&!camFree?999:Math.hypot(Math.max(x-p.x,0,p.x-x-SQ),dz)}
 // build what has come into range, nearest first and one square a frame, and drop what is well out of it
-function stream(all,x,z){const w=lobby.lands.wild.data,p={x,z},far=DRAW[draw]+(haze?0:14);
+function stream(all,x,z){const w=lobby.lands.wild.data,p={x,z},far=DRAW[draw]*GFX.far+(haze?0:14);
  // with the haze off you would see things appear, so they come up out of the ground instead
  for(const q of w.squares.values())if(q.rise>0){q.rise=Math.max(0,q.rise-.03);q.g.position.y=-5*q.rise*q.rise}
  for(const[k,q]of w.squares)if(squareGap(q.i,q.j,p)>far+5&&!(task&&task.node&&task.node.q===q)){q.g.parent.remove(q.g);empty(q.live);empty(q.g);w.squares.delete(k)}
@@ -3285,7 +3285,10 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
-  ["0.4.47",
+  ["0.4.48",
+  "Smoother outdoors on every device: the ground, sea, snow and sky take much less work and look the same as before",
+  "Small devices no longer slow down outdoors while the game prepares item pictures in the background"],
+ ["0.4.47",
   "Runs much lighter on small handhelds and cheaper phones. New in Settings, Graphics: Auto, High, Balanced, Fast and Fastest",
   "Auto picks what your Android device can keep smooth and steps down by itself when it has to. On computers, iPhones and iPads it stays on High, which looks the same as before",
   "On the lighter settings, people further off, shadows and things lost in the haze take far less work"],
@@ -4225,7 +4228,7 @@ function init(){if(location.hash==="#hero"&&parent!==window){heroWindow();return
   PAST.watch();if(playing){if((!$("bag").hidden||!$("queue").hidden||!$("bigmap").hidden)&&!mates().length){}else if(win){PAST.on?PAST.tick(dt):winTick(dt);lairTick(dt)}else if(dying)dyingTick(dt);else if(climb)climbTick(dt);else if(J.intro){J.intro.t+=dt;lairTick(dt);animate(P.m,dt,false,false,"walk");for(const a of allies)animate(a.m,dt,false,false,"walk");
      for(const f of foes){f.m.rotation.y=Math.atan2(P.m.position.x-f.m.position.x,P.m.position.z-f.m.position.z);if(f.human)animate(f.m,dt,false,false,"walk")}if(J.intro.t>=J.intro.dur)J.intro=null}
     else{tick(gdt);if(playing)lairTick(gdt)}}else if(lobby){if(MOVE.film)MOVE.filmTick(dt);else if(titled)titleTick(dt);else if(fallen){dropTick(dt);if(lobby.lands)outTick(dt)}else{lobbyTick(dt);RECALL.tick(dt)}}
-  if(playing&&run)mateTick(dt);TEAM.tick(dt);JOBS.tick(dt);FLECK.tick(gdt);INFUSE.tick(dt);TOIL.tick(dt);SHINE.tick(gdt);MELT.tick(dt);DRAPE.tick(gdt);ARSENAL.tick(gdt);BRAWL.tick(gdt);WRECK.tick(gdt);HALL.tick(gdt);WRECK.falling(gdt,dt);ORBS.tick();ARRIVE.watch();FACE.tick(gdt);SPOILS.tick(gdt);SOCIAL.tick(dt);YULE.tick(dt);FAME.tick();MOVE.tick(dt);VISIT.tick();COMFY.tick(dt);LOG.tick(gdt);TITLES.tick(dt);GOALS.tick(dt);QUEST.tick();NATURE.tick(dt);PHOTO.tick(dt);GFX.tick(dt);GFX.hide(dt);KEEP.tick(dt,!playing&&!queue&&!fallen&&$("bag").hidden&&$("vault").hidden&&P&&(titled||P.m.userData.idle>.5));outState();if(P){burstTick(dt);foeBarTick(dt);buzzTick()}dangerTick(dt);$("stage").classList.toggle("reading",!$("bag").hidden||!$("vault").hidden);$("stage").classList.toggle("banking",!$("vault").hidden&&tab==="bank");
+  if(playing&&run)mateTick(dt);TEAM.tick(dt);JOBS.tick(dt);FLECK.tick(gdt);INFUSE.tick(dt);TOIL.tick(dt);SHINE.tick(gdt);MELT.tick(dt);DRAPE.tick(gdt);ARSENAL.tick(gdt);BRAWL.tick(gdt);WRECK.tick(gdt);HALL.tick(gdt);WRECK.falling(gdt,dt);ORBS.tick();ARRIVE.watch();FACE.tick(gdt);SPOILS.tick(gdt);SOCIAL.tick(dt);YULE.tick(dt);FAME.tick();MOVE.tick(dt);VISIT.tick();COMFY.tick(dt);LOG.tick(gdt);TITLES.tick(dt);GOALS.tick(dt);QUEST.tick();NATURE.tick(dt);PHOTO.tick(dt);GFX.tick(dt);GFX.hide(dt);KEEP.tick(dt,!playing&&!queue&&!fallen&&$("bag").hidden&&$("vault").hidden&&P&&(titled||P.m.userData.idle>(GFX.level>1?8:.5)));outState();if(P){burstTick(dt);foeBarTick(dt);buzzTick()}dangerTick(dt);$("stage").classList.toggle("reading",!$("bag").hidden||!$("vault").hidden);$("stage").classList.toggle("banking",!$("vault").hidden&&tab==="bank");
   if(playing&&cur&&cur.fade>0){cur.fade-=dt;lightRoom(cur,cur.fade>.2?.2:cur.fade>.1?.45:cur.fade>0?.72:1)}
   markLock();aimMark.visible=!!(playing&&!PHOTO.on&&!win&&!dying&&!J.intro&&P&&!(P.roll>0));if(aimMark.visible){aimMark.position.set(P.m.position.x,0,P.m.position.z);aimMark.rotation.y=P.aim||0}
   ambience(dt);musicTick(dt);soundscape(dt);previewTick(dt);windowTick(dt);if(playing&&!win&&(mapT-=dt)<0){mapT=GFX.map;drawMap()}CHART.bigTick(dt);
