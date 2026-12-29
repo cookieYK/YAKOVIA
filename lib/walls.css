@@ -182,3 +182,10 @@ button.goal{cursor:pointer}button.goal:active{translate:0 2px}#bag .goal.pad{out
 @media(max-aspect-ratio:1/1){#gains{top:364px}#gains>div{max-width:210px}}
 .short #gains{top:148px;gap:5px}.short #gains>div{grid-template-columns:27px minmax(0,auto) auto;gap:7px;min-width:120px;max-width:215px;padding:2px 9px 2px 3px}.short #gains i{width:27px;height:27px;padding:1px}.short #gains b{font-size:12px}.short #gains small{font-size:10px;line-height:1.05}.short #gains em{font-size:14px}
 @media(min-aspect-ratio:1/1){.crewed:not(.lobbying) #gains{left:calc(max(16px,env(safe-area-inset-left,0px)/var(--z,1)) + 172px)}}
+/* emotes and the book side by side under the small map, in the middle of it. --mw: how wide the map is, --mb: where it ends */
+#stage{--mw:148px;--mb:170px}@media(max-height:620px),(max-width:620px){#stage{--mw:118px;--mb:139px}}#stage.tight{--mw:100px;--mb:121px}
+#stage #book,#stage.lobbying #wmap:not([hidden])~#book{--in:max(12px,calc(env(safe-area-inset-right,0px)/var(--z,1)));top:calc(var(--mb) - 1px);margin-top:0;right:calc(var(--in) + var(--mw)/2 - 58px);width:58px;height:60px;padding:0}#stage #book svg{width:58px;height:58px}
+#stage #emo{--in:max(12px,calc(env(safe-area-inset-right,0px)/var(--z,1)));top:calc(var(--mb) + 5px);margin-top:0;right:calc(var(--in) + var(--mw)/2 + 6px)}
+#stage #emow{top:var(--mb);translate:none;right:calc(max(12px,calc(env(safe-area-inset-right,0px)/var(--z,1))) + var(--mw) + 14px)}#stage.short #emow{top:50%;translate:0 -50%}
+#stage:not(.padplay) #pinjob{top:calc(var(--mb) + 66px)}
+@media(max-height:430px) and (min-aspect-ratio:1/1){#stage:not(.padplay) #pinjob{top:38px}#stage.lobbying:not(.padplay) #pinjob{top:9px}}
