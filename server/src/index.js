@@ -12,6 +12,7 @@
 //   POST /card   {own, card} keeps the page others see when they look this character up; {find} gives back the page of the character with that name
 //   POST /save  {act, ...} moves a character to another device, and keeps the online backup (see moves.js)
 //   POST /home  {own, name, home, who} keeps the layout of a home for visitors; {find} gives it back (see homes.js)
+//   /bell        tells people who asked for it that a new version is out (see bell.js)
 //   POST /count  adds to the counts on the private stats page, which is at /stats (see stats.js)
 //   GET  /players  the public player pages: look anyone up, rankings, and how players have grown (see players.js)
 import { DurableObject } from "cloudflare:workers";
@@ -19,6 +20,7 @@ import { stats } from "./stats.js";
 import { players, Growth } from "./players.js";
 import { Moves, SAVE_BYTES } from "./moves.js";
 import { Homes, HOME_BYTES } from "./homes.js";
+import { Bell } from "./bell.js";
 export { Stats } from "./stats.js";
 
 const PROTOCOL = 1, MAX_PLAYERS = 10, MAX_BYTES = 2000, MAX_PER_SECOND = 40, WORLDS = 20, EMPTY_FOR = 10 * 60 * 1000, SILENT_FOR = 20 * 1000;
@@ -90,6 +92,17 @@ export default {
       const got = await env.NAMES.getByName("all").home({ find: m.find, since: m.since, own: m.own, name: m.name, home: m.home, who: m.who }, request.headers.get("CF-Connecting-IP") || "");
       return got === null ? reply({ error: "slow down" }, 429) : got ? reply(got) : reply({ error: "bad request" }, 400);
     }
+    if (path === "/bell") {
+      const bell = env.NAMES.getByName("bell");
+      if (request.method === "GET") return reply(await bell.bell());
+      if (request.method !== "POST") return reply({ error: "post only" }, 405);
+      const text = await request.text();
+      let m = null;
+      if (text.length < 1500) try { m = JSON.parse(text); } catch {}
+      if (!m || typeof m !== "object") return reply({ error: "bad request" }, 400);
+      const got = await bell.bell({ at: m.at, on: m.on }, request.headers.get("CF-Connecting-IP") || "");
+      return got === null ? reply({ error: "slow down" }, 429) : got ? reply(got) : reply({ error: "bad request" }, 400);
+    }
     if (path === "/count") {
       if (request.method !== "POST") return reply({ error: "post only" }, 405);
       const text = await request.text();
@@ -139,6 +152,7 @@ export class Names extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS cards (own TEXT PRIMARY KEY, card TEXT NOT NULL)");
     this.growth = new Growth(this.sql, own => this.nameOf(own));
     this.homes = new Homes(this);
+    this.bells = new Bell(this);
     this.moves = new Moves(this.sql, (old, own) => this.carry(old, own), (map, from, most) => this.allow(map, from, most));
     this.places = new Map(); // where everyone is right now. Only ever kept in memory
     this.looked = new Map();
@@ -180,7 +194,7 @@ export class Names extends DurableObject {
   }
 
   minute(now) {
-    if (now - this.from > 60000) { this.from = now; this.asked.clear(); this.looked.clear(); this.found.clear(); this.kept.clear(); this.moves.forgetMinute(); this.homes.forgetMinute(); }
+    if (now - this.from > 60000) { this.from = now; this.asked.clear(); this.looked.clear(); this.found.clear(); this.kept.clear(); this.moves.forgetMinute(); this.homes.forgetMinute(); this.bells.forgetMinute(); }
   }
 
   // true the first `most` times a minute for this address
@@ -205,6 +219,8 @@ export class Names extends DurableObject {
     this.growth.at = 0;
   }
 
+  bell(m, from) { return m ? this.bells.set(m, from) : this.bells.key(); }
+  alarm() { return this.bells.tick(); }
   home(m, from) {
     const got = typeof m.find === "string" ? this.homes.find(m, from) : this.homes.keep(m, from);
     return got === undefined ? false : got;

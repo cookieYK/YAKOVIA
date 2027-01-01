@@ -29,3 +29,17 @@ addEventListener("fetch", e => {
   if (!Object.hasOwn(FILES, name)) return;
   e.respondWith(caches.open(STORE).then(s => s.match(key(name))).then(kept => kept || fetch(e.request)));
 });
+
+// ---- a new version is out: only for people who asked to be told (web.js and server/src/bell.js) ----
+addEventListener("push", e => e.waitUntil((async () => {
+  let n = {};
+  try { n = await (await fetch(new URL("news.json?" + Date.now(), scope_()), { cache: "no-store" })).json(); } catch {}
+  await registration.showNotification(n.version ? "Yakovia " + n.version + " is out" : "Yakovia has a new update", {
+    body: n.news || "Open the game to get it.", tag: "update", icon: new URL("icon-180.png", scope_()).href, badge: new URL("icon-180.png", scope_()).href });
+  await registration.update().catch(() => {}); // so it is ready by the time they open the game
+})()));
+const scope_ = () => registration.scope;
+addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(l => { const open = l.find(c => c.url.startsWith(scope_())); return open ? open.focus() : clients.openWindow(scope_()); }));
+});

@@ -55,5 +55,10 @@ const files = {};
     else if (!/^\.|LICENSE|preview/.test(e.name)) files[name] = crypto.createHash("sha256").update(fs.readFileSync(path.join(dist, name))).digest("hex").slice(0, 20);
   }
 })("");
+const short = t => t.length < 160 ? t : t.slice(0, 160).replace(/(?:,|\s)[^,]*$/, "") + " and more";
+// what a notification about this version says (see sw.js). Not one of the kept files: it is always looked up fresh
+const news = /const NOTES=\[\s*(\["[^]*?"\]),?\s*(?:\[|\])/.exec(page), first = news && JSON.parse(news[1].replace(/,\s*\]$/, "]"));
+if (!first) throw new Error("the newest patch notes were not found");
+fs.writeFileSync(path.join(dist, "news.json"), JSON.stringify({ version, news: short(first[1].split(". ")[0]) }));
 fs.writeFileSync(path.join(dist, "sw.js"), fs.readFileSync(path.join(__dirname, "sw.js"), "utf8").replace("__VERSION__", version).replace("{/*FILES*/}", JSON.stringify(files, null, 1)));
 console.log(`Yakovia ${version}: ${Object.keys(files).length} files in web/dist`);

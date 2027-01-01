@@ -18,6 +18,7 @@ html.homescreen{height:100vh}
 @media(orientation:portrait){html.homescreen{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}} /* below the blur that iOS 26 lays under the clock */
 :root{padding-bottom:0} /* the game runs down behind the bar at the bottom of an iPhone */
 #tmain #tfull{position:absolute;right:max(14px,calc(env(safe-area-inset-right,0px)/var(--z,1)));top:12px;width:auto;margin:0;padding:7px 13px;font-size:13px;box-shadow:2px 2px 0 var(--ink)}
+#bellask{width:100%;margin:0 0 12px}
 #fsys .cfoot{justify-content:flex-end}
 #fsys ol{margin:4px 0 12px;padding:0;list-style:none;counter-reset:n}#fsys li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;padding:8px 0;font:600 16px/1.35 var(--head);color:var(--fg)}
 #fsys li::before{counter-increment:n;content:counter(n);display:grid;place-items:center;width:34px;height:34px;font:italic 800 19px var(--head);color:#170b30;background:#ffc857;border-radius:3px}
@@ -69,6 +70,44 @@ html.homescreen{height:100vh}
     label();
     // On an iPhone, say it once before the first character is made: progress does not move to the icon
     if (!can) { const play = el("tplay"), go = play.onclick; let told = false; play.onclick = () => { if (told || started()) return go(); told = true; steps(go); }; }
+  }
+
+  // ---- told when a new version is out ----
+  // Only if they ask for it. An iPhone allows it for the icon on the Home Screen, not for a page in the browser
+  const BELL = "https://yakovia-rooms.yakovia.workers.dev/bell", rings = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  if (rings || (apple && !asApp())) {
+    const spots = [], b = (id, cls) => { const e = make("button", { id, className: cls || "" }); spots.push(e); e.onclick = () => { e.blur(); ask(); }; return e; };
+    const why = make("p", { className: "note", id: "bellnote", hidden: true });
+    let on = false, busy = false;
+    const draw = said => {
+      for (const e of spots) { e.textContent = busy ? "One moment" : e.id === "bellset" ? (on ? "On" : "Off") : "Tell me when there's an update"; e.disabled = busy; if (e.id === "bellset") e.setAttribute("aria-pressed", on); else e.hidden = on; }
+      if (said !== undefined) { why.textContent = said; why.hidden = !said; }
+    };
+    const reg = () => navigator.serviceWorker.getRegistration(), held = async () => { const r = await reg(); return r ? r.pushManager.getSubscription() : null; };
+    const tell = (at, on) => fetch(BELL, { method: "POST", body: JSON.stringify({ at, on }) }).then(async r => { if (!r.ok) throw 0; return r.json(); });
+    async function ask() {
+      if (busy) return;
+      if (!rings) { if (el("bag") && !el("bag").hidden) closeBag(); steps(); return; }
+      busy = true; draw("");
+      let said = "";
+      try {
+        if (on) { const s = await held(); if (s) { await tell(s.endpoint, false).catch(() => {}); await s.unsubscribe(); } on = false; }
+        else if (await Notification.requestPermission() !== "granted") said = "Notifications are off for Yakovia. You can allow them in your " + (apple ? "iPhone's Settings app, under Notifications" : "browser's settings for this page") + ".";
+        else {
+          const r = await reg(); if (!r) throw 0;
+          const key = (await (await fetch(BELL)).json()).key, raw = Uint8Array.from(atob(key.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+          const s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw });
+          if (!(await tell(s.endpoint, true)).on) { await s.unsubscribe(); throw 0; }
+          on = true; said = "You'll get a notification when a new version is out.";
+        }
+      } catch (e) { said = "That didn't work. Check your internet and try again."; }
+      busy = false; draw(said);
+    }
+    el("showhow").parentElement.before(make("div", { className: "set" }, make("b", { textContent: "Update alerts" }), b("bellset")), why);
+    el("nlist").before(b("bellask", "ghost"));
+    draw();
+    // the browser can drop it by itself, so look at what it really holds. Saying it again keeps the server's side right too
+    if (rings) addEventListener("load", () => setTimeout(async () => { try { const s = await held(); on = !!s && Notification.permission === "granted"; draw(); if (on) tell(s.endpoint, true).catch(() => {}); } catch (e) {} }, 3000));
   }
 
   // ---- phone browser habits that get in a game's way ----
