@@ -544,13 +544,13 @@ button.pad{animation:padin .2s ease-out}.mkcols.in{animation:colsin .24s cubic-b
  el("ulater").onclick=()=>{if(step==="progress")(window.YakoviaApp||YakoviaWeb).cancelUpdate();step="";box.hidden=true};
  box.addEventListener("keydown",e=>{e.stopPropagation();if(e.code==="Escape")el("ulater").click()})})();
 </script>
-<script src="lib/three.min.js"></script><script src="lib/lean.js"></script><script src="lib/keep.js"></script><script src="lib/sound.js"></script><script src="lib/nature.js"></script><script src="lib/litter.js"></script><script src="lib/idols.js"></script><script src="lib/juice.js"></script><script src="lib/orbs.js"></script>
+<script src="lib/three.min.js"></script><script src="lib/toy.js"></script><script src="lib/lean.js"></script><script src="lib/keep.js"></script><script src="lib/sound.js"></script><script src="lib/nature.js"></script><script src="lib/litter.js"></script><script src="lib/idols.js"></script><script src="lib/juice.js"></script><script src="lib/orbs.js"></script>
 <script src="lib/bearers.js"></script><script src="lib/magic.js"></script><script src="lib/fleck.js"></script><script src="lib/arsenal.js"></script><script src="lib/blade.js"></script><script src="lib/grip.js"></script><script src="lib/deeds.js"></script><script src="lib/brawl.js"></script><script src="lib/stance.js"></script><script src="lib/guard.js"></script><script src="lib/helm.js"></script><script src="lib/fit.js"></script>
 <script src="lib/cast.js"></script><script src="lib/wreck.js"></script><script src="lib/arrive.js"></script><script src="lib/opening.js"></script><script src="lib/past.js"></script><script src="lib/mobs.js"></script><script src="lib/rooms.js"></script><script src="lib/deco.js"></script><script src="lib/smash.js"></script><script src="lib/vault.js"></script><script src="lib/loot.js"></script><script src="lib/team.js"></script><script src="lib/jobs.js"></script><script src="lib/fame.js"></script><script src="lib/melt.js"></script><script src="lib/drape.js"></script><script src="lib/face.js"></script><script src="lib/ease.js"></script><script src="lib/wardrobe.js"></script><script src="lib/creator.js"></script><script src="lib/motion.js"></script><script src="lib/look.js"></script><script src="lib/shade.js"></script><script src="lib/gfx.js"></script><script src="lib/weather.js"></script><script src="lib/tracks.js"></script><script src="lib/brook.js"></script><script src="lib/dusk.js"></script><script src="lib/doors.js"></script><script src="lib/flock.js"></script><script src="lib/clouds.js"></script><script src="lib/mood.js"></script><script src="lib/feel.js"></script><script src="lib/spoils.js"></script><script src="lib/trophy.js"></script><script src="lib/yule.js"></script><script src="lib/works.js"></script><script src="lib/toil.js"></script><script src="lib/folk.js"></script><script src="lib/props.js"></script><script src="lib/auto.js"></script><script src="lib/grove.js"></script><script src="lib/facade.js"></script><script src="lib/house.js"></script>
 <script src="lib/build.js"></script><script src="lib/lava.js"></script><script src="lib/inside.js"></script><script src="lib/places.js"></script><script src="lib/areas.js"></script><script src="lib/digs.js"></script><script src="lib/lairs.js"></script><script src="lib/soul.js"></script><script src="lib/infuse.js"></script><script src="lib/amulets.js"></script><script src="lib/alchemy.js"></script><script src="lib/rite.js"></script><script src="lib/sets.js"></script><script src="lib/shells.js"></script><script src="lib/tough.js"></script><script src="lib/capes.js"></script><script src="lib/bank.js"></script><script src="lib/bosses.js"></script><script src="lib/open.js"></script><script src="lib/shore.js"></script><script src="lib/island.js"></script><script src="lib/chart.js"></script><script src="lib/log.js"></script><script src="lib/shine.js"></script><script src="lib/social.js"></script><script src="lib/titles.js"></script><script src="lib/goals.js"></script><script src="lib/photo.js"></script><script src="lib/recall.js"></script><script src="lib/card.js"></script><script src="lib/qr.js"></script><script src="lib/move.js"></script><script src="lib/visit.js"></script><script src="lib/options.js"></script><script src="lib/leaf.js"></script><script src="lib/sip.js"></script><script src="lib/gains.js"></script><script src="lib/hall.js"></script><script src="lib/last.js"></script><script src="lib/quest.js"></script>
 <script>
 const mats=new Map(),mat=(key,make)=>{let m=mats.get(key);if(!m)mats.set(key,m=make());return m};
-const cube=(w,h,d,x,y,z,c,glow)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat((glow?"g":"l")+c,()=>glow?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c})));m.position.set(x,y,z);if(!glow)m.castShadow=m.receiveShadow=true;return m};
+const cube=(w,h,d,x,y,z,c,glow)=>{const m=new THREE.Mesh(TOY.box(w,h,d),mat((glow?"g":"l")+c,()=>glow?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c})));m.position.set(x,y,z);if(!glow){m.castShadow=m.receiveShadow=true;const a=Math.min(w,h,d);if(a>=.07&&Math.max(w,h,d)>.14)m.add(new THREE.Mesh(TOY.box(w+.018,h+.018,d+.018,a),ink))}return m};
 const ink=new THREE.MeshBasicMaterial({color:0x1d1626,side:THREE.BackSide});
 const geos=new Map();
 // voxel box with softened edges and smooth normals
@@ -977,21 +977,20 @@ function flagstones(kind){if(stones.has(kind))return stones.get(kind);
  g.fillStyle=`hsl(${hue[0]},${hue[1]+6}%,9%)`;g.fillRect(0,0,S,S);
  if(kind==="grass"||kind==="dirt"||kind==="meadow"||kind==="moor"){ // soft ground: clumps and pebbles instead of flagstones
   g.fillStyle=`hsl(${hue[0]},${hue[1]}%,${hue[2]}%)`;g.fillRect(0,0,S,S);const grass=kind!=="dirt";
-  for(let i=0;i<2600;i++){g.fillStyle=`hsla(${hue[0]+R()*30-15},${hue[1]+8}%,${hue[2]+R()*16-7}%,.5)`;g.beginPath();g.arc(R()*S,R()*S,3+R()*(grass?16:12),0,7);g.fill()}
-  for(let i=0;i<(grass?900:260);i++){const x=R()*S,y=R()*S;g.fillStyle=grass?(kind==="grass"&&R()<.35?`hsla(${22+R()*16},42%,${26+R()*12}%,.8)`:`hsla(${62+R()*40},24%,${20+R()*12}%,.7)`):`hsla(30,14%,${30+R()*16}%,.7)`;if(grass){g.fillRect(x,y,3,9+R()*8);g.fillRect(x+5,y+3,3,8)}else g.fillRect(x,y,6+R()*9,4+R()*6)}
+  TOY.turf(g,R,S,hue,grass);
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;const mat=new THREE.MeshLambertMaterial({map:t});stones.set(kind,mat);return mat}
  let y=0;while(y<S){const h=Math.min(S-y,90+R()*90|0),start=R()*120;let x=0;
   while(x<S){const w=Math.min(S-x,110+R()*150|0),pts=[],j=()=>R()*14-7,m=4;
    pts.push([x+m+j(),y+m+j()],[x+w*.55,y+m+j()*.5],[x+w-m+j(),y+m+j()],[x+w-m+j()*.5,y+h*.5],[x+w-m+j(),y+h-m+j()],[x+w*.4,y+h-m+j()*.5],[x+m+j(),y+h-m+j()],[x+m+j()*.5,y+h*.45]);
-   const path=()=>{g.beginPath();pts.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath()};
+   const path=()=>TOY.round(g,pts,20);
    const l=hue[2]+R()*9-4;path();g.fillStyle=`hsl(${hue[0]+R()*14-7},${hue[1]}%,${l}%)`;g.fill();
    g.save();path();g.clip();g.lineWidth=7;g.strokeStyle=`hsla(${hue[0]},30%,70%,.14)`;g.translate(3,4);path();g.stroke();g.restore();
-   for(let i=0;i<70;i++){g.fillStyle=R()<.5?"rgba(255,255,255,.05)":"rgba(0,0,0,.13)";g.fillRect(x+R()*w,y+R()*h,2+R()*4,2+R()*4)}
-   if(R()<.16){g.strokeStyle="rgba(0,0,0,.4)";g.lineWidth=2.5;g.beginPath();let a=x+R()*w,b=y+8;g.moveTo(a,b);while(b<y+h-10){a+=R()*30-15;b+=14;g.lineTo(a,b)}g.stroke()}
+   TOY.worn(g,R,x,y,w,h,path);
+   if(R()<.13){g.strokeStyle="rgba(0,0,0,.4)";g.lineWidth=2.5;g.beginPath();let a=x+R()*w,b=y+8;g.moveTo(a,b);while(b<y+h-10){a+=R()*30-15;b+=14;g.lineTo(a,b)}g.stroke()}
    x+=w}
   y+=h}
  // moss creeping along the joints
- for(let i=0;i<(LAIR_FLOOR[kind]?0:kind==="stone"?46:kind==="crypt"?30:14);i++){const x=R()*S,y=R()*S;for(let k=0;k<50;k++){g.fillStyle=`hsla(${135+R()*40},42%,${28+R()*18}%,.34)`;g.beginPath();g.arc(x+(R()-.5)*70,y+(R()-.5)*46,2+R()*5,0,7);g.fill()}}
+ for(let i=0;i<(LAIR_FLOOR[kind]?0:kind==="stone"?46:kind==="crypt"?30:14);i++){const x=R()*S,y=R()*S;if(i%2)TOY.patch(g,R,S,x,y,26+R()*22,[152+R()*14,30,26])}
  if(kind.startsWith("abyss"))HALL.paintFloor(g,kind,R,S);else floorPaint(g,kind,R,S);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;const mat=new THREE.MeshLambertMaterial({map:t});stones.set(kind,mat);return mat}
 // floor rectangle whose texture lines up across neighbouring pieces
 function ground(x0,x1,z0,z1,kind,y=0){const g=new THREE.PlaneGeometry(x1-x0,z1-z0),uv=g.attributes.uv,P=g.attributes.position,cx=(x0+x1)/2,cz=(z0+z1)/2;
@@ -1001,7 +1000,7 @@ function ground(x0,x1,z0,z1,kind,y=0){const g=new THREE.PlaneGeometry(x1-x0,z1-z
 function masonry(ax,az,bx,bz,height,seed){const R=seeded(seed+7),len=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/len,uz=(bz-az)/len,rows=Math.max(1,Math.round(height/.48)),h=height/rows;
  for(let row=0;row<rows;row++){let t=0;while(t<len-.05){const top=row===rows-1;let w=Math.min(len-t,.55+R()*.75);if(len-t-w<.3)w=len-t;
    if(!(top&&rows>1&&R()<.28)){const c=theme.stone[R()*4|0],j=R()*.08;(heap?bulk:block)(Math.abs(ux)*(w-.05)+Math.abs(uz)*(.46+j),h-.04,Math.abs(uz)*(w-.05)+Math.abs(ux)*(.46+j),ax+ux*(t+w/2),h*row+h/2,az+uz*(t+w/2),c);
-    if(top&&R()<.3)(heap?bulk:block)(Math.abs(ux)*(w-.1)+Math.abs(uz)*.56,.035,Math.abs(uz)*(w-.1)+Math.abs(ux)*.56,ax+ux*(t+w/2),h*(row+1)-.015,az+uz*(t+w/2),theme.moss)}
+    if(top&&R()<.3)(heap?bulk:block)(Math.abs(ux)*(w-.02)+Math.abs(uz)*.56,.15,Math.abs(uz)*(w-.02)+Math.abs(ux)*.56,ax+ux*(t+w/2),h*(row+1)-.035,az+uz*(t+w/2),theme.moss)}
    t+=w}}}
 // walls around a room, leaving a gap where there is a door
 function walls(o,ox,oz,tall){for(let d=0;d<4;d++){const[dx,dz]=DIRS[d],h=tall?[1.9,.7,.34,.7][d]:.34,door=o.doors[d],spans=door?[[-5.8,-1.6],[1.6,5.8]]:[[-5.8,5.8]];
@@ -1621,7 +1620,7 @@ const TALL=1.36,LEDGE=.08,GRAB=.3,CRATE=.76;
 const topM=new THREE.Matrix4(),topI=new THREE.Matrix4();
 function heights(root,solids,ox=0,oz=0,hilly=false){const todo=solids.filter(s=>s[4]===undefined);if(!todo.length)return;const boxes=[];root.updateMatrixWorld(true);topI.copy(root.matrixWorld).invert();
  const add=(e,hx,hy,hz,cx=0,cy=0,cz=0)=>boxes.push([e[0]*cx+e[4]*cy+e[8]*cz+e[12]+ox,e[2]*cx+e[6]*cy+e[10]*cz+e[14]+oz,Math.abs(e[0])*hx+Math.abs(e[4])*hy+Math.abs(e[8])*hz,Math.abs(e[2])*hx+Math.abs(e[6])*hy+Math.abs(e[10])*hz,e[1]*cx+e[5]*cy+e[9]*cz+e[13]+Math.abs(e[1])*hx+Math.abs(e[5])*hy+Math.abs(e[9])*hz]);
- root.traverse(o=>{if(!o.isMesh||o.userData.glow)return;if(o.userData.tops){for(const[x,z,a,b,y]of o.userData.tops)boxes.push([x+ox,z+oz,a,b,y]);return}if(o.isInstancedMesh){const n=o.instanceMatrix.array;for(let i=0;i<o.count;i++){topM.fromArray(n,i*16);add(topM.elements,.5,.5,.5)}return}
+ root.traverse(o=>{if(!o.isMesh||o.userData.glow)return;if(o.userData.tops){for(const[x,z,a,b,y]of o.userData.tops)boxes.push([x+ox,z+oz,a,b,y]);return}if(o.userData.toyInk)return;if(o.isInstancedMesh){const n=o.instanceMatrix.array;for(let i=0;i<o.count;i++){topM.fromArray(n,i*16);add(topM.elements,.5,.5,.5)}return}
   const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;topM.multiplyMatrices(topI,o.matrixWorld);add(topM.elements,(b.max.x-b.min.x)/2,(b.max.y-b.min.y)/2,(b.max.z-b.min.z)/2,(b.max.x+b.min.x)/2,(b.max.y+b.min.y)/2,(b.max.z+b.min.z)/2)});
  for(const q of todo){const[a,b,c,d]=q,mx=(a+b)/2,mz=(c+d)/2;let top=hilly?landY(mx,mz):0;for(const[x,z,hx,hz,y]of boxes)if(y>top&&(x>a-.02&&x<b+.02&&z>c-.02&&z<d+.02||Math.abs(mx-x)<hx&&Math.abs(mz-z)<hz))top=y;if(hilly)top-=landY(mx,mz);q[4]=top<.1||top>TALL?Infinity:top}}
 const inTurn=(t,x,z,r)=>{const a=x-t[0],b=z-t[1];return Math.abs(a*t[2]-b*t[3])<t[4]+r&&Math.abs(a*t[3]+b*t[2])<t[5]+r};
@@ -2165,8 +2164,8 @@ let discMat=null;
 function plaza(x,z,r,y,turn=0){if(!discMat){const S=1024,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d"),R=seeded(77),H=S/2;g.fillStyle="#1d1a33";g.fillRect(0,0,S,S);
   for(const[a,b,n]of[[0,.17,1],[.18,.42,9],[.43,.7,15],[.71,.88,22],[.89,.995,34]])for(let i=0;i<n;i++){const p=.012/((a+b)/2),t0=i/n*6.2832+(n>1?p:0),t1=(i+1)/n*6.2832-(n>1?p:0),l=33+R()*10+(a>.88?6:0);
    g.beginPath();g.arc(H,H,b*H-3,t0,t1);n>1?g.arc(H,H,a*H+3,t1,t0,true):0;g.closePath();g.fillStyle=`hsl(${228+R()*18},${15+R()*7}%,${l}%)`;g.fill();g.lineWidth=5;g.strokeStyle="rgba(205,200,255,.13)";g.stroke()}
-  for(let i=0;i<5200;i++){g.fillStyle=R()<.5?"rgba(255,255,255,.05)":"rgba(10,5,30,.14)";g.fillRect(R()*S,R()*S,3+R()*4,3+R()*4)}
-  for(let i=0;i<150;i++){const a=R()*6.28,q=(.5+R()*.5)*H;g.save();g.translate(H+Math.cos(a)*q,H+Math.sin(a)*q);g.rotate(R()*6);g.fillStyle=["#8a5a34","#6e4a3a","#a8703a"][R()*3|0];g.fillRect(-7,-4,14,8);g.restore()}
+  
+  for(let i=0;i<34;i++){const a=R()*6.28,q=(.5+R()*.5)*H;g.save();g.translate(H+Math.cos(a)*q,H+Math.sin(a)*q);g.rotate(R()*6);g.fillStyle=["#8a5a34","#6e4a3a","#a8703a"][R()*3|0];g.beginPath();g.ellipse(0,0,10,5.5,0,0,7);g.fill();g.restore()}
   const t=new THREE.CanvasTexture(c);t.anisotropy=8;discMat=new THREE.MeshLambertMaterial({map:t});discMat.floor=1}
  const m=new THREE.Mesh(new THREE.CircleGeometry(r,48),discMat);m.rotation.set(-Math.PI/2,0,turn);m.position.set(x,y,z);m.receiveShadow=true;world.add(m)}
 // pixel emblems for the banners over the gates
@@ -2635,9 +2634,9 @@ const burnDice=(R,n)=>{while(n-->0)R()},turnAt=(x,z)=>[x*7.3+z*3.1,Math.abs(x*13
 // whatever stands between you and the camera is drawn as a fine mesh, so trees never hide you
 function seeThrough(m){m.onBeforeCompile=s=>{if(m.isMeshLambertMaterial)YULE.whiten(s);s.uniforms.youAt=youAt;s.uniforms.seeOn=seeOn;s.vertexShader="uniform vec3 youAt;varying vec3 vHere,vYou;\n"+s.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\nvHere=mvPosition.xyz;vYou=(viewMatrix*vec4(youAt,1.)).xyz;");
  s.fragmentShader="uniform float seeOn;varying vec3 vHere,vYou;\n"+s.fragmentShader.replace("void main() {","void main() {\nif(seeOn>.5&&vHere.z>vYou.z+.55){float off=length(vHere.xy-vYou.xy*(vHere.z/vYou.z));vec2 q=mod(floor(gl_FragCoord.xy),2.);float wide=seeOn>1.5?.62:1.;if(off<1.25*wide&&q.x!=q.y)discard;if(off<.95*wide&&q.x>.5)discard;}")};return m}
-function pourInto(g,make){if(!sqBox){sqBox=new THREE.BoxGeometry(1,1,1);sqBox.boundingSphere=new THREE.Sphere(new THREE.Vector3(SQ/2,2,SQ/2),SQ*1.2);wildMat=seeThrough(new THREE.MeshLambertMaterial({color:0xffffff}));wildLit=seeThrough(new THREE.MeshBasicMaterial({color:0xffffff}))}
+function pourInto(g,make){if(!sqBox){sqBox=TOY.batch(TOY.unit());sqBox.boundingSphere=new THREE.Sphere(new THREE.Vector3(SQ/2,2,SQ/2),SQ*1.2);wildMat=TOY.soft(seeThrough(new THREE.MeshLambertMaterial({color:0xffffff})));wildLit=TOY.soft(seeThrough(new THREE.MeshBasicMaterial({color:0xffffff})))}
  const a=[],b=[],was=heap,c=new THREE.Color();heap=intoList(a);glowHeap=intoList(b);make();NATURE.pour(heap.grown,g);const l=heap.halo||[];if(heap.fires){const m=FLECK.flames(heap.fires);m.userData.grown=true;g.add(m)}heap=was;
- apart([...a,...b.map(([q,k])=>[q,"g"+k])]);for(const[l,m]of[[a,wildMat],[b,wildLit]]){if(!l.length)continue;const o=new THREE.InstancedMesh(sqBox,m,l.length);l.forEach(([q,k],i)=>{o.setMatrixAt(i,q);o.setColorAt(i,c.setHex(k))});if(m===wildMat)o.castShadow=o.receiveShadow=true;g.add(o)}const at=g.userData.land;for(const[q,k]of b)shine(l,q,k,false);if(at)for(const o of l){const h=o[1]+at[2]-landY(o[0]+at[0],o[2]+at[1]);if(h>.3&&h<3.4)o[5]=0}if(l.length)g.add(LOOK.glows(l,[],at?(x,z)=>landY(x+at[0],z+at[1])-at[2]:null))}
+ apart([...a,...b.map(([q,k])=>[q,"g"+k])]);for(const[l,m]of[[a,wildMat],[b,wildLit]]){if(!l.length)continue;const o=new THREE.InstancedMesh(sqBox,m,l.length);l.forEach(([q,k],i)=>{o.setMatrixAt(i,q);o.setColorAt(i,c.setHex(k))});if(m===wildMat)o.castShadow=o.receiveShadow=true;g.add(o);if(m===wildMat)g.add(TOY.lineOf(o))}const at=g.userData.land;for(const[q,k]of b)shine(l,q,k,false);if(at)for(const o of l){const h=o[1]+at[2]-landY(o[0]+at[0],o[2]+at[1]);if(h>.3&&h<3.4)o[5]=0}if(l.length)g.add(LOOK.glows(l,[],at?(x,z)=>landY(x+at[0],z+at[1])-at[2]:null))}
 const empty=g=>{for(const o of[...g.children]){g.remove(o);if(o.isInstancedMesh)o.dispose();NATURE.drop(o);if(o.userData.lava)o.userData.lava.dispose()}};
 // ---- what grows and lies out there ----
 let treeLook=0; // 1 blossom, 2 birch
@@ -3005,7 +3004,7 @@ const homeSig=()=>home.items.map(i=>i.k==="crop"?stageOf(i):GROVE.is(i.k)?GROVE.
 const landMats={};
 function landMat(kind){if(landMats[kind])return landMats[kind];const n=8,U=64,c=document.createElement("canvas");c.width=c.height=n*U;const g=c.getContext("2d"),R=seeded(kind.startsWith("wild")?19:71),S=ISLAND.STYLES[kind.split("@")[1]],wild=kind.startsWith("wild"),L=S&&S.lawn||FACADE.LAWN[kind.slice(5)]||FACADE.LAWN.first,W=S?S.wild:[150,18,14];
  if(kind==="grid"){g.strokeStyle="rgba(125,255,224,.8)";g.lineWidth=3;for(let i=0;i<=n;i++){g.beginPath();g.moveTo(i*U,0);g.lineTo(i*U,n*U);g.moveTo(0,i*U);g.lineTo(n*U,i*U);g.stroke()}}
- else for(let i=0;i<n;i++)for(let j=0;j<n;j++){const l=(i+j)%2?0:2.4;g.fillStyle=wild?`hsl(${W[0]},${W[1]}%,${W[2]+l*.5+R()*3}%)`:`hsl(${L[0]},${L[1]}%,${L[2]+l+R()*2}%)`;g.fillRect(i*U,j*U,U,U);for(let k=0;k<16;k++){g.fillStyle=wild?`hsla(${W[0]-20+R()*50},${W[1]+7}%,${W[2]+2+R()*12}%,.6)`:`hsla(${L[3]+R()*L[4]},38%,${L[5]+R()*14}%,.5)`;g.fillRect(i*U+R()*U,j*U+R()*U,2.5,6)}if(L[6]&&!wild)for(let k=S?2:0;k<3;k++){if(S&&R()<.86)continue;const x=i*U+4+R()*(U-12),y=j*U+4+R()*(U-12);g.fillStyle=L[6][k%L[6].length];g.fillRect(x-2,y,8,4);g.fillRect(x,y-2,4,8);g.fillStyle="#ffd86a";g.fillRect(x,y,4,4)}}
+ else for(let i=0;i<n;i++)for(let j=0;j<n;j++){const l=(i+j)%2?0:2.4;g.fillStyle=wild?`hsl(${W[0]},${W[1]}%,${W[2]+l*.5+R()*3}%)`:`hsl(${L[0]},${L[1]}%,${L[2]+l+R()*2}%)`;g.fillRect(i*U,j*U,U,U);for(let k=0;k<(wild?2:3);k++){g.strokeStyle=wild?`hsla(${W[0]-20+R()*50},${W[1]+7}%,${W[2]+2+R()*12}%,.6)`:`hsla(${L[3]+R()*L[4]},38%,${L[5]+R()*14}%,.5)`;const x=i*U+8+R()*(U-16),y=j*U+12+R()*(U-16);g.lineWidth=2.4;g.lineCap="round";for(const[a,b]of[[-4,-5],[0,-8],[4,-5]]){g.beginPath();g.moveTo(x+a*.4,y);g.lineTo(x+a,y+b);g.stroke()}}if(L[6]&&!wild)for(let k=S?2:0;k<3;k++){if(S&&R()<.86)continue;const x=i*U+4+R()*(U-12),y=j*U+4+R()*(U-12);g.fillStyle=L[6][k%L[6].length];g.fillRect(x-2,y,8,4);g.fillRect(x,y-2,4,8);g.fillStyle="#ffd86a";g.fillRect(x,y,4,4)}}
  const t=new THREE.CanvasTexture(c);t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;return landMats[kind]=kind==="grid"?new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.55,depthWrite:false}):new THREE.MeshLambertMaterial({map:t})}
 function buildHome(){const add=o=>(world.add(o),o),solids=[];heap=new Map();fx.spin=[];scene.background=sky();
  plaza(HOMEGATE.x,HOMEGATE.z+.5,1.9,.013,.8);portal(HOMEGATE.x,HOMEGATE.z,0xc77dff,solids);
@@ -3295,6 +3294,12 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
+  ["0.4.50",
+  "One look for the whole game: the towns, the wilds, your island, the beach and every dungeon now match the heroes",
+  "Walls, houses, stairs, trees and rocks have soft edges and a fine dark outline, like heroes and enemies always had",
+  "Floors and grass are painted again in clean shapes: rounded stones, cushions of moss and tufts of grass, without the grain",
+  "The bank, the shop and your house got the same treatment, and so did crates and other loose things",
+  "Handhelds and older phones get a lighter version of the same look"],
   ["0.4.49",
   "Some champions now carry a weapon of their own. They fight with it, and now and then you get to keep it",
   "Five new weapons, one in each dungeon: Jellystring, Toadstool, Runebreaker, Cinderfang and Hailspitter",
@@ -4213,7 +4218,7 @@ let hemi,moon;
 let FR=1; // how many sixtieths of a second this picture lasts: whatever happens "now and then" goes by it, so 120 pictures a second play just like 60
 let above=0; // how far the picture reaches past the top of the stage
 // Everything measures against the stage, so the lens only opens upward while it draws
-function paint(lens,scene_=scene){if(!above){ren.render(scene_,lens);return}const st=$("stage"),W=st.clientWidth,H=st.clientHeight,v=lens.view&&lens.view.enabled?{...lens.view}:null;
+function paint(lens,scene_=scene){TOY.tick(lens);if(!above){ren.render(scene_,lens);return}const st=$("stage"),W=st.clientWidth,H=st.clientHeight,v=lens.view&&lens.view.enabled?{...lens.view}:null;
  lens.setViewOffset(W,H,v?v.offsetX:0,(v?v.offsetY:0)-above,W,H+above);ren.render(scene_,lens);if(v)lens.setViewOffset(v.fullWidth,v.fullHeight,v.offsetX,v.offsetY,v.width,v.height);else lens.clearViewOffset()}
 // Opened with #hero, the game is only a window with one character in it: the player pages on the web show people with it. It draws whoever it is told to and does nothing else
 function heroWindow(){const st=document.createElement("style"),box=document.createElement("div");st.textContent="html,body{margin:0;height:100%;overflow:hidden;background:none!important}#hbox{position:fixed;inset:0;touch-action:pan-y;cursor:grab}#hbox canvas{display:block}";document.body.replaceChildren(st,box);box.id="hbox";let t=performance.now();
