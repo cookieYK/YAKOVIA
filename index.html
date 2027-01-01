@@ -1298,7 +1298,7 @@ const SPELLS={
  claw3:{name:"Dragon flurry",cd:9,hue:0xff9a2e,desc:"Rake after rake in front of you, fire then ice, and a cross with both to end it.",more:"two more rakes"},
  sword:{name:"Whirlwind",cd:8,hue:0xffc857,desc:"Spin and cut everything around you.",more:"wider and one more spin"},
  sword2:{name:"Iron wave",cd:8,hue:0xbfd8ff,desc:"Throw a blade of light that cuts through everything in its path.",more:"another wave"},
- sword4:{name:"Shatter wind",cd:9,hue:0x4dffa0,desc:"The blade bursts apart and its pieces fly out in a fan, cutting through everything.",more:"two more pieces"},
+ sword4:{name:"Shatter wind",cd:9,hue:0xa24dff,desc:"The blade bursts apart and its pieces fly out in a fan, cutting through everything.",more:"two more pieces"},
  sword3:{name:"Grave line",cd:10,hue:0xc77dff,desc:"Split the floor: dark spikes burst up in a line.",more:"a longer line and more waves"},
  bow:{name:"Piercing shot",cd:7,hue:0x8dff7a,desc:"One huge arrow that goes through every enemy.",more:"a bigger arrow"},
  bow2:{name:"Blizzard",cd:10,hue:0x8fe8ff,desc:"An arrow that bursts into ice and freezes enemies solid.",more:"a wider, longer freeze"},
@@ -1362,7 +1362,7 @@ function castSpell(as){const id=as?as.id:spellId();if(!playing||!id||J.intro||wi
   else{const n=3+2*k;for(let i=0;i<n;i++){const m=MAGIC.gem("staff2",1.15);world.add(m);const a0=i/n*6.283;MAGIC.spire(p.x+Math.sin(a0)*1.05,p.z+Math.cos(a0)*1.05,.5,id,{out:a0,tip:.35,stay:.1,few:true});later({t:0,dur:.42+i*.09,mesh:m,tick:t=>{const q=P.m.position,a=a0+t*4+t*t*5,s=Math.min(1,t/.2),up=s*s*(3-2*s);MAGIC.rise(m,t/.22);MAGIC.fly(m,FR/60);m.userData.inner.rotation.z+=.12*FR;m.position.set(q.x+Math.sin(a)*1.1,.1+up*.68+Math.sin(t*7+i)*.1,q.z+Math.cos(a)*1.1);m.scale.setScalar(.2+.8*s);m.rotation.y=a+Math.PI/2},done:()=>{if(!playing)return;const q=m.position,t=nearestFoe(q.x,q.z),a=t?Math.atan2(t.m.position.x-q.x,t.m.position.z-q.z):P.aim;MAGIC.muzzle(q.x,q.z,a,id,.85);MAGIC.flash(q.x,q.y,q.z,MAGIC.TONE.staff2,.55,.16);send(MAGIC.gem("staff2",1.1),q.x,q.z,a,10,{...O,dmg:1.65*boost,home:6,life:1.4});SFX.play("gem_go",{vol:.8,rate:.9+i*.07,gap:0})}})}}}});if(!as)drawSpell()}
 // the button: a picture of the shot, filling back up while the spell recharges
 function spellIcon(id){const g=new THREE.Group();if(BRAWL.ofId(id))g.add(BRAWL.icon(id));else if(id==="sword"||id==="sword2"){const w=waveModel(SPELLS[id].hue,.42);w.rotation.x=1.1;w.children.forEach(c=>c.position.z=0);g.add(w);if(id==="sword"){const v=waveModel(SPELLS[id].hue,.42);v.rotation.set(1.1,0,0);v.children.forEach(c=>{c.position.z=0;c.rotation.z=Math.PI});g.add(v)}}
- else if(id==="sword4"){for(const[x,y,a,h]of[[-.26,-.02,.5,.5],[0,.1,0,.8],[.26,-.02,-.5,.5]]){const q=gem3(x?0x24b870:0x6fffb4,.13,h,.1,x,y,0);q.rotation.z=a;g.add(q)}}
+ else if(id==="sword4"){for(const[x,y,a,h]of[[-.26,-.02,.5,.5],[0,.1,0,.8],[.26,-.02,-.5,.5]]){const q=gem3(x?0x6a24c8:0xb46fff,.13,h,.1,x,y,0);q.rotation.z=a;g.add(q)}}
  else if(id==="sword3"){for(const[x,h]of[[-.24,.5],[0,.85],[.24,.6]])g.add(gem3(x?0x7a3fd0:0xc77dff,.12,h*.45,.12,x,h*.2-.15,0))}
  else if(id==="bow"){g.add(cube(.06,.06,.7,0,0,0,0xe9d2a8,1),gem3(0x8dff7a,.17,.17,.26,0,0,.4),cube(.24,.05,.16,0,0,-.32,0x5ff5e0,1));g.rotation.set(-.5,.9,0);g.scale.setScalar(1.9)}
  else if(id==="bow3"){const m=fireHound();m.rotation.set(.12,.75,0);m.scale.setScalar(2.5);g.add(m)}
@@ -3289,7 +3289,7 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
   ["0.4.49",
-  "A new sword: Runebreaker, a huge broken blade held together by green light. The Scowl drops it now and then",
+  "A new sword: Runebreaker, a huge broken blade held together by purple light. The Scowl drops it now and then",
   "Its ability, Shatter wind, sends the pieces flying out in a fan"],
  ["0.4.48",
   "Smoother outdoors on every device: the ground, sea, snow and sky take much less work and look the same as before",
