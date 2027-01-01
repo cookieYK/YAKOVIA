@@ -660,10 +660,10 @@ function wizardGear(o,body,head,arms,legs,glow){const E=o.E||0,{A,K}=CLOTH;
   part(head,.075,.075,.075,.1,.95,-.255,K,false).rotation.set(.6,.3,.78);
   part(head,.075,.075,.02,0,.455,.262,glow,false).rotation.z=.785;if(!o.empty)sculpt(head,[[.0,.5,.12],[.2,.55,.14],[.42,.53,.12]],0,0,-.2,o.hair)}}
 // ---------- weapons hang from the right hand; blades and barrels point along +z ----------
-const baseOf=id=>id?id.replace(/[23]$/,""):id,better=id=>!!id&&/[23]$/.test(id),plusOf=id=>!id?0:id.endsWith("3")?.6:id.endsWith("2")?.35:0;
+const baseOf=id=>id?id.replace(/[2-4]$/,""):id,better=id=>!!id&&/[2-4]$/.test(id),plusOf=id=>!id?0:/[34]$/.test(id)?.6:id.endsWith("2")?.35:0;
 function makeWeapon(id,glow){if(!id||id==="none")return null;if(BRAWL.ofId(id))return BRAWL.show(id);const kind=baseOf(id),up=better(id),w=new THREE.Group(),wrap=0x3a2a22,V=0xc77dff;w.position.set(.01,-.19,.07);
  const{A,K,L}=PLATE[up?"iron":"bronze"],along=(rings,x,y,z,c,line)=>{const m=sculpt(w,rings,x,y,z,c,line);m.rotation.x=Math.PI/2;return m};
- if(id==="sword")ARSENAL.leaf(w,A,K,wrap);else if(id==="sword2")ARSENAL.knight(w,A,K,L,glow,wrap);else if(kind==="sword"){const war=true,metal=0x2b2145;
+ if(id==="sword")ARSENAL.leaf(w,A,K,wrap);else if(id==="sword2")ARSENAL.knight(w,A,K,L,glow,wrap);else if(id==="sword4")ARSENAL.broken(w);else if(kind==="sword"){const war=true,metal=0x2b2145;
   along([[-.075,.052,.05],[-.02,.062,.058],[.04,.052,.05],[.1,.058,.054]],0,0,0,wrap); // grip, swelling in the middle
   along([[0,.05,.05],[.02,.095,.09],[.055,.08,.075],[.07,.04,.04]],0,0,-.135,war?0x414b66:K);
   if(war){carve(w,mirror([[0,.7+.2],[.055,.79],[.085,.7],[.1,.62],[.138,.6],[.104,.535],[.1,.44],[.138,.415],[.1,.35],[.092,.27],[.135,.235],[.085,.17],[0,.17]]),.05,0,0,0,metal,{bevel:.016});
@@ -856,7 +856,7 @@ $("bank").textContent=bankText();
 const KITS={Warrior:["bronze","sword"],Ranger:["leather","bow"],Marksman:["leather","crossbow"],Wizard:["wizard","staff"],Knight:["iron","sword2"]};
 const kit=n=>{const[g,weapon]=KITS[n];return{ahat:g,achest:g,apants:g,aboots:g,weapon}};
 const WEAPON={fists:{cd:.3},sword:{cd:.42},bow:{cd:.5,speed:14,dmg:2.6},crossbow:{cd:.7,speed:14,dmg:3,pierce:true},staff:{cd:.6,speed:7.5,dmg:2,splash:1.2},fella:{cd:.38},claw:{cd:.28}};
-const SWING=.36,ROLL=.44;let fxs=[];const ARMS=["sword","bow","crossbow","staff"],ARMS2=ARMS.map(w=>w+"2"),ALL_ARMS=[...ARMS,...ARMS2,"sword3","bow3","fella2","claw3"],ARM_NAME={fella2:"Big Fella's Fists",claw3:"Dragon Claws",sword:"Bronze sword",bow:"Bow",crossbow:"Crossbow",staff:"Staff",sword2:"Iron sword",bow2:"War bow",crossbow2:"Siege crossbow",staff2:"Crystal staff",sword3:"Warden's Edge",bow3:"The Howler"};
+const SWING=.36,ROLL=.44;let fxs=[];const ARMS=["sword","bow","crossbow","staff"],ARMS2=ARMS.map(w=>w+"2"),ALL_ARMS=[...ARMS,...ARMS2,"sword3","bow3","fella2","claw3","sword4"],ARM_NAME={sword4:"Runebreaker",fella2:"Big Fella's Fists",claw3:"Dragon Claws",sword:"Bronze sword",bow:"Bow",crossbow:"Crossbow",staff:"Staff",sword2:"Iron sword",bow2:"War bow",crossbow2:"Siege crossbow",staff2:"Crystal staff",sword3:"Warden's Edge",bow3:"The Howler"};
 const SETS={bronze:{name:"Bronze",style:"melee",hue:0xc98a48},leather:{name:"Leather",style:"range",hue:0x6f9a52},wizard:{name:"Wizard",style:"magic",hue:0x8d6cf0},iron:{name:"Iron",style:"melee",hue:0xaab8d6,tier:2},
  // found in one dungeon each. A good crafter can make the crystal one at the bench, but not the ashen one
  crystal:{name:"Crystal",style:"melee",hue:0x8fe4f4,tier:3,from:"peak"},ash:{name:"Ashen",style:"magic",hue:0xe4e0e8,tier:2,from:"deep",bench:false,piece:{hat:"hood",chest:"robe",pants:"skirts"}},
@@ -1275,7 +1275,7 @@ function bossTick(f,dt,d,ux,uz){const q=f.m.position,p=f.prey||P.m.position,u=f.
  if(A.k==="fan"){arms(t<.45?-2.4:-1.3);const out=os=>{for(const o of os)shoot(q.x,q.z,Math.sin(face+o)*4.6,Math.cos(face+o)*4.6)};if(step(0,.45))out([-.45,-.22,0,.22,.45]);if(rage&&step(1,.85))out([-.56,-.33,-.11,.11,.33,.56]);if(t>1.2)end(1.1)}}
 // ---------- rare drops: pets are the rarest thing there is ----------
 // the one weapon a boss keeps for itself, and how often it lets go of it at difficulty 1
-const KEEPS={ruins:["fella2",.08],deep:["bow3",.15],peak:["claw3",.1]};
+const KEEPS={ruins:["fella2",.08],keep:["sword4",.1],deep:["bow3",.15],peak:["claw3",.1]};
 const RARES={ruins:{pet:"fella",chance:.06},mire:{pet:"gulp",chance:.06},keep:{pet:"frown",chance:.06},deep:{pet:"ember",chance:.06},peak:{pet:["rime","ash"],chance:.06},crypt:{weapon:"sword3",chance:.15}};
 const PETS={fella:{name:"Little Fella",from:"The Big Fella",make:()=>fella(.6)},...LAIR_PETS};
 let pets={owned:{},active:null},pet=null;try{Object.assign(pets,JSON.parse(localStorage.getItem("dgpets")))}catch(e){}
@@ -1298,6 +1298,7 @@ const SPELLS={
  claw3:{name:"Dragon flurry",cd:9,hue:0xff9a2e,desc:"Rake after rake in front of you, fire then ice, and a cross with both to end it.",more:"two more rakes"},
  sword:{name:"Whirlwind",cd:8,hue:0xffc857,desc:"Spin and cut everything around you.",more:"wider and one more spin"},
  sword2:{name:"Iron wave",cd:8,hue:0xbfd8ff,desc:"Throw a blade of light that cuts through everything in its path.",more:"another wave"},
+ sword4:{name:"Shatter wind",cd:9,hue:0x4dffa0,desc:"The blade bursts apart and its pieces fly out in a fan, cutting through everything.",more:"two more pieces"},
  sword3:{name:"Grave line",cd:10,hue:0xc77dff,desc:"Split the floor: dark spikes burst up in a line.",more:"a longer line and more waves"},
  bow:{name:"Piercing shot",cd:7,hue:0x8dff7a,desc:"One huge arrow that goes through every enemy.",more:"a bigger arrow"},
  bow2:{name:"Blizzard",cd:10,hue:0x8fe8ff,desc:"An arrow that bursts into ice and freezes enemies solid.",more:"a wider, longer freeze"},
@@ -1350,6 +1351,7 @@ function castSpell(as){const id=as?as.id:spellId();if(!playing||!id||J.intro||wi
   if(id==="claw3"){BRAWL.flurry(k,aim,boost,O);return}if(id==="fella2"){BRAWL.smash(k,aim,boost,O);return}
   if(id==="sword"){const n=2+k,r=1.8+.15*k;P.spin=n*.17;P.swing=P.dur=n*.17;P.move="fore";P.cd=P.swing;for(let i=0;i<n;i++)later({t:-i*.17,dur:.05,done:()=>{if(!playing)return;const q=P.m.position,m=waveModel(S.hue,r);m.position.set(q.x,.6,q.z);m.children.forEach(c=>c.position.z=0);m.rotation.y=i*2.2;world.add(m);later({t:0,dur:.2,mesh:m,tick:t=>{m.rotation.y+=.3*FR;m.children.forEach(c=>c.material.opacity*=Math.pow(.86,FR))}});SFX.play("swing_dash",{vol:.9});let h=0;for(const f of foes)if(f.hp>0&&Math.hypot(f.m.position.x-q.x,f.m.position.z-q.z)<r+f.r){h++;const a=Math.atan2(f.m.position.x-q.x,f.m.position.z-q.z);strike(f,2.4*boost,Math.sin(a)*1.6,Math.cos(a)*1.6,st,true)}for(const c of[...crates]){const o=SMASH.part(c,q.x,q.z);if(Math.hypot(o.x-q.x,o.z-q.z)<r)breakCrate(c,9)}for(const o of shots)if(!o.mine&&Math.hypot(o.m.position.x-q.x,o.m.position.z-q.z)<r){o.life=0;world.remove(o.m)}if(h)hitFeel(aim,false,h)}})}
   else if(id==="sword2")for(let i=0;i<k;i++)later({t:-i*.16,dur:.01,done:()=>playing&&(SFX.play("swing_big"),send(waveModel(S.hue,.85),x,z,aim,9,{...O,dmg:4.5*boost,r:.75,pierce:true,motes:S.hue}))});
+  else if(id==="sword4"){const n=1+k*2;SFX.play("swing_big");for(let i=0;i<n;i++){const a=(i-(n-1)/2)*.24;send(waveModel(S.hue,i===(n-1)/2?.85:.6),x,z,aim+a,9.5,{...O,dmg:(i===(n-1)/2?4.5:2.6)*boost,r:i===(n-1)/2?.75:.5,pierce:true,motes:S.hue})}}
   else if(id==="sword3"){const cut=new Map();for(let i=0;i<5+k;i++){const X=p.x+Math.sin(aim)*(1+i*.85),Z=p.z+Math.cos(aim)*(1+i*.85);if(openAir(X,Z))later({t:-i*.06,dur:.02,done:()=>{if(!playing)return;spikes(X,Z,i%2?0x7a3fd0:0xc77dff,1.1,4);let h=0;for(const f of foes)if(f.hp>0&&Math.hypot(f.m.position.x-X,f.m.position.z-Z)<.85+f.r&&(cut.get(f)||0)<2){cut.set(f,(cut.get(f)||0)+1);h++;strike(f,3.2*boost,Math.sin(aim)*2,Math.cos(aim)*2,st,true)}for(const c of[...crates]){const o=SMASH.part(c,X,Z);if(Math.hypot(o.x-X,o.z-Z)<.9)breakCrate(c,9)}SFX.play("crumble",{x:X,z:Z,vol:.8,gap:.05,rate:.8+i*.05})}})}for(let i=1;i<k;i++)for(const s of[-1,1])send(waveModel(S.hue,.6),x,z,aim+s*.42*i,8,{...O,dmg:2.5*boost,r:.5,pierce:true})}
   else if(id==="bow"){const m=new THREE.Group();m.add(cube(.06,.06,.8,0,0,0,0xe9d2a8,1),gem3(0x8dff7a,.17,.17,.3,0,0,.5),gem3(0x8dff7a,.3,.3,1.1,0,0,.1,.3));for(const r of[0,Math.PI/2]){const f=cube(.26,.04,.18,0,0,-.36,0x5ff5e0,1);f.rotation.z=r;m.add(f)}m.scale.setScalar(1+.2*k);send(m,x,z,aim,17,{...O,dmg:(7+k)*boost,r:.25+.08*k,pierce:true,motes:S.hue})}
   else if(id==="bow2"){const m=shotModel("bow2");m.scale.setScalar(1.9);send(m,x,z,aim,12,{...O,dmg:3*boost,r:.25,end:(X,Z)=>{const r=1.9+.25*k;blast(X,Z,r,4*boost,st,0x8fe8ff,true);for(const f of foes)if(Math.hypot(f.m.position.x-X,f.m.position.z-Z)<r+f.r)chill(f,1.8+.5*k,true);for(let i=0;i<9;i++){const a=i/9*6.28;spikes(X+Math.sin(a)*r*.7,Z+Math.cos(a)*r*.7,i%2?0xc8f6ff:0x8fe8ff,.6,2)}SFX.play("ice",{x:X,z:Z,rate:.8,gap:0});shake=.25}})}
@@ -1360,6 +1362,7 @@ function castSpell(as){const id=as?as.id:spellId();if(!playing||!id||J.intro||wi
   else{const n=3+2*k;for(let i=0;i<n;i++){const m=MAGIC.gem("staff2",1.15);world.add(m);const a0=i/n*6.283;MAGIC.spire(p.x+Math.sin(a0)*1.05,p.z+Math.cos(a0)*1.05,.5,id,{out:a0,tip:.35,stay:.1,few:true});later({t:0,dur:.42+i*.09,mesh:m,tick:t=>{const q=P.m.position,a=a0+t*4+t*t*5,s=Math.min(1,t/.2),up=s*s*(3-2*s);MAGIC.rise(m,t/.22);MAGIC.fly(m,FR/60);m.userData.inner.rotation.z+=.12*FR;m.position.set(q.x+Math.sin(a)*1.1,.1+up*.68+Math.sin(t*7+i)*.1,q.z+Math.cos(a)*1.1);m.scale.setScalar(.2+.8*s);m.rotation.y=a+Math.PI/2},done:()=>{if(!playing)return;const q=m.position,t=nearestFoe(q.x,q.z),a=t?Math.atan2(t.m.position.x-q.x,t.m.position.z-q.z):P.aim;MAGIC.muzzle(q.x,q.z,a,id,.85);MAGIC.flash(q.x,q.y,q.z,MAGIC.TONE.staff2,.55,.16);send(MAGIC.gem("staff2",1.1),q.x,q.z,a,10,{...O,dmg:1.65*boost,home:6,life:1.4});SFX.play("gem_go",{vol:.8,rate:.9+i*.07,gap:0})}})}}}});if(!as)drawSpell()}
 // the button: a picture of the shot, filling back up while the spell recharges
 function spellIcon(id){const g=new THREE.Group();if(BRAWL.ofId(id))g.add(BRAWL.icon(id));else if(id==="sword"||id==="sword2"){const w=waveModel(SPELLS[id].hue,.42);w.rotation.x=1.1;w.children.forEach(c=>c.position.z=0);g.add(w);if(id==="sword"){const v=waveModel(SPELLS[id].hue,.42);v.rotation.set(1.1,0,0);v.children.forEach(c=>{c.position.z=0;c.rotation.z=Math.PI});g.add(v)}}
+ else if(id==="sword4"){for(const[x,y,a,h]of[[-.26,-.02,.5,.5],[0,.1,0,.8],[.26,-.02,-.5,.5]]){const q=gem3(x?0x24b870:0x6fffb4,.13,h,.1,x,y,0);q.rotation.z=a;g.add(q)}}
  else if(id==="sword3"){for(const[x,h]of[[-.24,.5],[0,.85],[.24,.6]])g.add(gem3(x?0x7a3fd0:0xc77dff,.12,h*.45,.12,x,h*.2-.15,0))}
  else if(id==="bow"){g.add(cube(.06,.06,.7,0,0,0,0xe9d2a8,1),gem3(0x8dff7a,.17,.17,.26,0,0,.4),cube(.24,.05,.16,0,0,-.32,0x5ff5e0,1));g.rotation.set(-.5,.9,0);g.scale.setScalar(1.9)}
  else if(id==="bow3"){const m=fireHound();m.rotation.set(.12,.75,0);m.scale.setScalar(2.5);g.add(m)}
@@ -1389,7 +1392,7 @@ function debrisTick(dt){for(const d of debris){const q=d.m.position;d.life-=dt;q
  for(const c of crates)if(c.wob>0){c.wob=Math.max(0,c.wob-dt);const k=c.wob/.3;c.m.rotation.z=Math.sin(c.wob*55)*.16*k;c.m.scale.set(1+k*.12,1-k*.14,1+k*.12)}}
 function breakCrate(c,dmg,far){if(ghost)return;if(!far)share("k",cur.i,c.x,c.z,dmg);if(c.k){SMASH.hit(c,dmg,far);return}if((c.hp-=dmg)>0){c.wob=.3;scatter(c,4,.6);SFX.play("crate",{x:c.x,z:c.z})}else{crates.splice(crates.indexOf(c),1);c.m.parent.remove(c.m);if(c.burst){c.burst();return}if(!far)count("crates");scatter(c,18,1);shake=Math.max(shake,.12);SFX.play("crate_break",{x:c.x,z:c.z});const r=Math.random(),n0=drops.length;drop(r<.15?"heart":r<.25?"potion":r<.85?"coin":"gel",c.x,c.z);SPOILS.toss(n0,c.x,c.z,.4)}}
 // one weapon per run: the sword sweeps an arc, the rest fire something
-const STYLE={fists:"melee",fella:"melee",claw:"melee",fella2:"melee",claw3:"melee",sword:"melee",bow:"range",crossbow:"range",staff:"magic",sword2:"melee",bow2:"range",crossbow2:"range",staff2:"magic",sword3:"melee",bow3:"range"},BEATS={melee:"range",range:"magic",magic:"melee"},SKILL={melee:"Strength",range:"Range",magic:"Magic",wood:"Woodcutting",mine:"Mining",fish:"Fishing",alch:"Alchemy"},TINT={melee:0xff6a4d,range:0x8dff7a,magic:0x8aa0ff,wood:0xf0b068,mine:0x9fc8f0,fish:0x5fd8ff,alch:0xff7ad0};
+const STYLE={fists:"melee",fella:"melee",claw:"melee",fella2:"melee",claw3:"melee",sword:"melee",bow:"range",crossbow:"range",staff:"magic",sword2:"melee",bow2:"range",crossbow2:"range",staff2:"magic",sword3:"melee",sword4:"melee",bow3:"range"},BEATS={melee:"range",range:"magic",magic:"melee"},SKILL={melee:"Strength",range:"Range",magic:"Magic",wood:"Woodcutting",mine:"Mining",fish:"Fishing",alch:"Alchemy"},TINT={melee:0xff6a4d,range:0x8dff7a,magic:0x8aa0ff,wood:0xf0b068,mine:0x9fc8f0,fish:0x5fd8ff,alch:0xff7ad0};
 const edge=(att,def)=>BEATS[att]===def?1.5:BEATS[def]===att?.7:1;
 let xp={melee:0,range:0,magic:0,wood:0,mine:0,fish:0};try{Object.assign(xp,JSON.parse(localStorage.getItem("dgxp")))}catch(e){}
 // every skill stops at level 40
@@ -3285,7 +3288,10 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
-  ["0.4.48",
+  ["0.4.49",
+  "A new sword: Runebreaker, a huge broken blade held together by green light. The Scowl drops it now and then",
+  "Its ability, Shatter wind, sends the pieces flying out in a fan"],
+ ["0.4.48",
   "Smoother outdoors on every device: the ground, sea, snow and sky take much less work and look the same as before",
   "Small devices no longer slow down outdoors while the game prepares item pictures in the background"],
  ["0.4.47",
@@ -3776,7 +3782,7 @@ function vaultTick(dt){const s=lobby.spot,v=lobby.vault;if(!s)return;const p=P.m
   f.m.position.set(f.from.x+(v.x-f.from.x)*k,.9+.55*k+Math.sin(k*Math.PI)*1.2,f.from.z+(v.z-f.from.z)*k);f.m.rotation.y+=dt*7}
  v.open+=((near==="bank"||busy?1:0)-v.open)*Math.min(1,dt*9);v.lid.rotation.x=-1.85*v.open;v.light.intensity=1.6*v.open}
 // what only this dungeon has, less what you already own
-const spoils=k=>{const l=[],set=Object.keys(SETS).find(s=>SETS[s].from===k);if(set&&Object.keys(SLOTS).some(s=>!ownAll(set+"_"+s)))l.push(set==="ash"?"ashen robes":"crystal armor");if(KEEPS[k]&&!gear.owned["w_"+KEEPS[k][0]])l.push({fella2:"",bow3:"a bow, ",claw3:"the "}[KEEPS[k][0]]+ARM_NAME[KEEPS[k][0]]);if(CAPES[k]&&!gear.owned[k+"_cape"])l.push("a cape, "+CAPES[k].name);return l.length?" Only found here: "+l.join(", and ")+".":""};
+const spoils=k=>{const l=[],set=Object.keys(SETS).find(s=>SETS[s].from===k);if(set&&Object.keys(SLOTS).some(s=>!ownAll(set+"_"+s)))l.push(set==="ash"?"ashen robes":"crystal armor");if(KEEPS[k]&&!gear.owned["w_"+KEEPS[k][0]])l.push({fella2:"",bow3:"a bow, ",claw3:"the ",sword4:"the "}[KEEPS[k][0]]+ARM_NAME[KEEPS[k][0]]);if(CAPES[k]&&!gear.owned[k+"_cape"])l.push("a cape, "+CAPES[k].name);return l.length?" Only found here: "+l.join(", and ")+".":""};
 function panel(){const q=$("queue"),d=DUNGEONS[dest],ok=open_(dest);q.classList.remove("going");q.querySelector("h1").textContent=d.name;
  q.querySelector("p").textContent=d.plan&&!ok?QUEST.door():d.tell?d.tell+" "+TOUGH.say(dest,picked(dest))+(d.plan?QUEST.warn():"")+spoils(dest):dest==="ruins"?"Two floors. Find the stairs to find the boss. You start with your fists unless you have a weapon equipped. "+TOUGH.say(dest,picked(dest))+" "+(net?"Everyone who goes in together shares one dungeon. Each of you gets your own loot.":"Other players here are stand-ins."):!ok?"Closed for now. It is being rebuilt with new rooms and will open again in a later update.":dest==="crypt"?"Three floors, and only one hides the boss. Skeletons guard iron ore, iron armor and better weapons. "+TOUGH.say(dest,picked(dest)):"Four floors. Tougher enemies that hit hard. "+TOUGH.say(dest,picked(dest));
  for(const b of $("modes").children)b.disabled=!ok&&b.id!=="notnow"}
