@@ -3,7 +3,7 @@
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, ".."), OUT = process.argv[2] || path.join(ROOT, "lib", "worldmap.webp");
 const TYPES = { html: "text/html", js: "text/javascript", css: "text/css", woff2: "font/woff2", webp: "image/webp" };
-const SIDE = 480, DOTS = 5, TILE = 40; // the land and the sea round it are 480 steps wide; 5 dots to a step
+const SIDE = 600, DOTS = 4, TILE = 50; // the land and the sea round it are 600 steps wide; 4 dots to a step
 (async () => {
   const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), p = await b.newPage({ viewport: { width: 700, height: 700 } });
   p.on("pageerror", e => console.log("PAGEERROR", e.message));
@@ -18,7 +18,8 @@ const SIDE = 480, DOTS = 5, TILE = 40; // the land and the sea round it are 480 
     P.m.visible = false; if (pet) pet.m.visible = false; aimMark.visible = lockMark.visible = false; dome.m && (dome.m.visible = false);
     scene.background = new THREE.Color(0x2a2150); scene.fog.near = 900; scene.fog.far = 1000;
     for (const l of lobby.pool) l.intensity = 0; hemi.color.setHex(0xe6e6ff); hemi.groundColor.setHex(0x6a6078); hemi.intensity = .62; moon.color.setHex(0xffe9cc); moon.intensity = .56; LOOK.rimK.value = 0;
-    seeOn.value = 0; const sea = SHORE._.sea(); sea.visible = true; sea.position.y = WATER;
+    seeOn.value = 0; const sea = SHORE._.sea(); for (const m of SHORE._.parts()) m.visible = true; FAR._.R.value = 1e9; for (const k of FAR._.chunks) if (k.m) k.m.visible = false; // everything up close, nothing of the far view
+   
     const s = moon.shadow.camera; Object.assign(s, { left: -30, right: 30, top: 30, bottom: -30, near: .5, far: 140 }); s.updateProjectionMatrix(); moon.shadow.mapSize.set(4096, 4096); if (moon.shadow.map) { moon.shadow.map.dispose(); moon.shadow.map = null; }
     const px = TILE * DOTS * 2; ren.setPixelRatio(1); ren.setSize(px, px); 
     const c = window.PIC = document.createElement("canvas"); c.width = c.height = SIDE * DOTS; const g = c.getContext("2d"); g.imageSmoothingQuality = "high";

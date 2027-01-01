@@ -544,7 +544,7 @@ button.pad{animation:padin .2s ease-out}.mkcols.in{animation:colsin .24s cubic-b
  el("ulater").onclick=()=>{if(step==="progress")(window.YakoviaApp||YakoviaWeb).cancelUpdate();step="";box.hidden=true};
  box.addEventListener("keydown",e=>{e.stopPropagation();if(e.code==="Escape")el("ulater").click()})})();
 </script>
-<script src="lib/three.min.js"></script><script src="lib/toy.js"></script><script src="lib/lean.js"></script><script src="lib/keep.js"></script><script src="lib/sound.js"></script><script src="lib/nature.js"></script><script src="lib/litter.js"></script><script src="lib/idols.js"></script><script src="lib/juice.js"></script><script src="lib/orbs.js"></script>
+<script src="lib/three.min.js"></script><script src="lib/lay.js"></script><script src="lib/toy.js"></script><script src="lib/lean.js"></script><script src="lib/keep.js"></script><script src="lib/sound.js"></script><script src="lib/nature.js"></script><script src="lib/litter.js"></script><script src="lib/idols.js"></script><script src="lib/juice.js"></script><script src="lib/orbs.js"></script>
 <script src="lib/bearers.js"></script><script src="lib/magic.js"></script><script src="lib/fleck.js"></script><script src="lib/arsenal.js"></script><script src="lib/blade.js"></script><script src="lib/grip.js"></script><script src="lib/deeds.js"></script><script src="lib/brawl.js"></script><script src="lib/stance.js"></script><script src="lib/guard.js"></script><script src="lib/helm.js"></script><script src="lib/fit.js"></script>
 <script src="lib/cast.js"></script><script src="lib/wreck.js"></script><script src="lib/arrive.js"></script><script src="lib/opening.js"></script><script src="lib/past.js"></script><script src="lib/mobs.js"></script><script src="lib/rooms.js"></script><script src="lib/deco.js"></script><script src="lib/smash.js"></script><script src="lib/vault.js"></script><script src="lib/loot.js"></script><script src="lib/team.js"></script><script src="lib/jobs.js"></script><script src="lib/fame.js"></script><script src="lib/melt.js"></script><script src="lib/drape.js"></script><script src="lib/face.js"></script><script src="lib/ease.js"></script><script src="lib/wardrobe.js"></script><script src="lib/creator.js"></script><script src="lib/motion.js"></script><script src="lib/look.js"></script><script src="lib/shade.js"></script><script src="lib/gfx.js"></script><script src="lib/weather.js"></script><script src="lib/tracks.js"></script><script src="lib/brook.js"></script><script src="lib/dusk.js"></script><script src="lib/doors.js"></script><script src="lib/flock.js"></script><script src="lib/clouds.js"></script><script src="lib/mood.js"></script><script src="lib/feel.js"></script><script src="lib/spoils.js"></script><script src="lib/trophy.js"></script><script src="lib/yule.js"></script><script src="lib/works.js"></script><script src="lib/toil.js"></script><script src="lib/folk.js"></script><script src="lib/props.js"></script><script src="lib/auto.js"></script><script src="lib/grove.js"></script><script src="lib/facade.js"></script><script src="lib/house.js"></script>
 <script src="lib/build.js"></script><script src="lib/lava.js"></script><script src="lib/inside.js"></script><script src="lib/places.js"></script><script src="lib/areas.js"></script><script src="lib/digs.js"></script><script src="lib/lairs.js"></script><script src="lib/soul.js"></script><script src="lib/infuse.js"></script><script src="lib/amulets.js"></script><script src="lib/alchemy.js"></script><script src="lib/rite.js"></script><script src="lib/sets.js"></script><script src="lib/shells.js"></script><script src="lib/tough.js"></script><script src="lib/capes.js"></script><script src="lib/bank.js"></script><script src="lib/bosses.js"></script><script src="lib/open.js"></script><script src="lib/shore.js"></script><script src="lib/far.js"></script><script src="lib/island.js"></script><script src="lib/chart.js"></script><script src="lib/log.js"></script><script src="lib/shine.js"></script><script src="lib/social.js"></script><script src="lib/titles.js"></script><script src="lib/goals.js"></script><script src="lib/photo.js"></script><script src="lib/recall.js"></script><script src="lib/card.js"></script><script src="lib/qr.js"></script><script src="lib/move.js"></script><script src="lib/visit.js"></script><script src="lib/options.js"></script><script src="lib/leaf.js"></script><script src="lib/sip.js"></script><script src="lib/gains.js"></script><script src="lib/hall.js"></script><script src="lib/last.js"></script><script src="lib/quest.js"></script>
@@ -2080,7 +2080,7 @@ const TOWNS={
 let town="hub";const stopOf=k=>ZONES[k]?ZONES[k].stop:TOWNS[townOf(k)].stop,townOf=k=>ZONES[k]?"wild":Object.keys(TOWNS).find(t=>TOWNS[t].stop.k===k)||"hub";
 // ---- the outdoors: the wilds and both towns are one land you walk across ----
 // Each keeps its own coordinates. Whichever you stand in is the origin, and when you cross a border everything shifts over at once, so nothing is seen to change
-const SQ=10,SQS=27,EDGE=SQ*SQS/2,OFF={wild:[0,0],hub:[0,-EDGE-13],bone:[EDGE+20,0]},BORDER={hub:13,bone:-20};
+const SQ=10,SQS=LAY.SQS,EDGE=SQ*SQS/2,OFF={wild:[0,0],hub:[0,-EDGE-13],bone:[EDGE+20,0]},BORDER={hub:13,bone:-20};
 const AIR={ // light from above, light off the ground, how much, sunlight, how much, haze, top of the sky, glow low in the sky, light round the edge of characters
  wild:[0xaebcf2,0x5a4a5c,.68,0xffdcae,.86,0x7a74c0,0x2c2f7c,0xf08a86,0xc8d0ff],hub:[0xb4b0ee,0x64465a,.66,0xffd2a2,.8,0x7566b4,0x2d2a78,0xf28c84,0xffd9b8],bone:[0x9cc6d4,0x3c4a50,.68,0xf0f4d8,.74,0x45707e,0x1c3452,0x6fb8a0,0xc0f4e4],
  home:[0xb8c0f4,0x5c5a58,.72,0xffe0b4,.86,0x7a74c0,0x2c2f7c,0xf08a86,0xd0d8ff]},LAMPS=4;
@@ -2586,31 +2586,33 @@ const FINDS={
  redberry:{name:"Redberry bush",verb:"Pick",item:"redberry",n:[2,3],back:120,chip:0xff4f6d},
  frostmint:{name:"Frostmint",verb:"Pick",item:"frostmint",n:[1,2],back:200,chip:0x8fe8ff},
  seashell:{name:"Seashell",verb:"Pick up",item:"seashell",n:[1,2],back:240,chip:0xffd8c4},...ALCH.FINDS};
-const PLACES={"13,13":"circle","9,16":"arch","10,10":"camp","17,16":"camp","18,8":"arch","11,18":"camp","15,10":"tower","8,8":"obelisk","10,13":"bones","18,14":"grove","8,18":"cabin","13,18":"shrine","16,14":"wagon",
- "3,13":"tower","2,10":"camp","5,16":"grove","13,23":"obelisk","9,23":"wagon","16,24":"cabin","16,20":"bones","24,16":"arch","22,10":"shrine","9,4":"cabin","10,2":"arch","16,3":"grove","17,5":"camp","12,21":"camp","6,12":"circle","22,14":"tower",...MORE_PLACES,...DIG_PLACES,...SHORE_PLACES};
+const PLACES={...LAY.PLACES,...DIG_PLACES,...SHORE_PLACES};
 const PLACE_NAME={circle:"Stone circle",arch:"Old arch",camp:"Camp",tower:"Broken watchtower",obelisk:"Star stone",bones:"The big bones",grove:"Mushroom grove",cabin:"Empty cabin",shrine:"Hill shrine",wagon:"Lost wagon",...MORE_NAMES,...DIG_NAMES,...SHORE_NAMES};
 // ---- hills, hollows and water ----
 // Everything that moves works on flat ground; how high the ground is gets added when the picture is drawn (see liftWorld).
 // So a height here never changes a jump, a fight or what another player's game thinks
-const LN=320,LS=480,LC=LS/LN,WATER=-.5,slope_=(a,b,v)=>{const k=Math.max(0,Math.min(1,(v-a)/(b-a)));return k*k*(3-2*k)};
-// how high each place stands
-const PLACE_H={"15,10":2.7,"13,18":2.5,"8,8":3,"9,16":1.5,"18,8":2,"10,13":-.9,"18,14":-.7,"8,18":.8,"3,13":2.6,"13,23":2.8,"22,10":2.2,"16,24":1,"5,16":-.6,"10,2":1.6,"22,14":2.4,...MORE_H};
-// x, z, how wide the flat top is, height
-const RISES=[[42,52,5,2.4],[-26,-14,4,2.1],[24,16,4,1.7],[-56,20,3,2.2],[30,-52,4,1.6],[-14,-32,2,1.5],[52,-24,3,1.8],[-36,48,3,1.6],[10,28,3,1.2],[-52,-30,3,1.3],[-10,14,3,-.9],[14,-54,3,-.8],[46,8,2,.9],[-34,-50,3,-.8],
- [-82,-16,5,2.6],[-112,6,6,2.2],[-72,10,3,1.2],[-10,54,4,1.8],[52,62,5,2.2],[2,82,6,2.4],[46,98,6,2.6],[-38,110,5,2],[88,-12,5,-.8],[112,-34,6,2.8],[116,30,4,1.8],[-30,-78,4,1.8],[24,-86,5,2.2],[-52,-118,4,1.6],[-118,38,4,1.5]];
-const PONDS=[[40,-20,4.6],[21,42,7],[-50,-8,5.2],[-16,-50,4.2],[-24,30,5.4],[56,40,3.6],[-104,24,5.2],[-24,74,6.2],[22,88,5],[104,12,5],[-20,-84,4.6],[38,-108,5.4],[-70,-30,4.4],[112,46,4.4]];
-const pondAt=(x,z)=>{let best=null,bd=1e9;for(const p of PONDS){const d=Math.hypot(x-p[0],z-p[1])-p[2];if(d<bd){bd=d;best=p}}return[bd,best]};
-const landShape=(x,z)=>{const c=SHORE.at(x,z);return SHORE.lie(x,z,c,c>2?digShape(x,z,plainShape(x,z),plainShape):0)};
-function plainShape(x,z){let h=.32*(Math.sin(x*.19+1)*Math.sin(z*.17-.6)+Math.sin((x-z)*.11+2)*.6);for(const[a,b,w,t]of RISES)h+=t*(1-slope_(w,w+Math.abs(t)*3+4,Math.hypot(x-a,z-b)));
- for(const k in PLACES){if(DIG_PLACES[k]||SHORE_PLACES[k])continue;const[i,j]=k.split(","),d=Math.hypot(x-(i-13)*SQ,z-(j-13)*SQ),t=PLACE_H[k]||0,w=Math.abs(t)*3+10;if(d<w)h+=(t-h)*(1-slope_(5,w,d))}
- // the road and the edges of the wilds stay level
- const road=Math.min(z<0?Math.abs(x):Math.hypot(x,z),x>0?Math.abs(z):Math.hypot(x,z));h=zoneShape(x,z,h*(.35+.65*slope_(1.5,5,trailAt(x,z))));h*=slope_(2.6,10,road)*slope_(0,9,Math.min(Math.hypot(Math.max(0,Math.abs(x)-50),Math.max(0,z+EDGE)),Math.hypot(Math.max(0,EDGE-x),Math.max(-50-z,0,z-30))));
- const[d,p]=pondAt(x,z);if(p&&d<8){h+=(-.32-h)*(1-slope_(.6,8,d));h-=.62*(1-slope_(-p[2]*.55,.9,d+Math.sin(Math.atan2(z-p[1],x-p[0])*3+p[0])*.5))}return h}
+const LN=400,LS=LAY.SIDE,LC=LS/LN,WATER=-.5,slope_=(a,b,v)=>{const k=Math.max(0,Math.min(1,(v-a)/(b-a)));return k*k*(3-2*k)};
+const PONDS=LAY.PONDS;
+// the nearest water inland, pond or stream: how far its bank is, and [x, z, how wide]
+const pondAt=(x,z)=>{let best=null,bd=1e9;for(const p of PONDS){const d=Math.hypot(x-p[0],z-p[1])-p[2];if(d<bd){bd=d;best=p}}const[d,p]=LAY.streamAt(x,z);return d<bd?[d,p]:[bd,best]};
+const landShape=(x,z)=>{const c=SHORE.at(x,z);return wash(x,z,SHORE.lie(x,z,c,c>2?digShape(x,z,plainShape(x,z),plainShape):0))};
+// ponds and the stream: the land comes down to them, then a bed is cut. Out at the beach the stream keeps to its bed
+function wash(x,z,h){const[d,p]=pondAt(x,z);if(!p||d>=8)return h;const run=d<8&&p[2]<2;if(run&&h<-.3&&SHORE.at(x,z)<12)return h-.62*(1-slope_(-p[2]*.55,.9,d))*(h<-.9?0:1);h+=(-.32-h)*(1-slope_(h<-.3?3.4:.6,run?6.5:8,d));return h-.62*(1-slope_(-p[2]*.55,.9,d+Math.sin(Math.atan2(z-p[1],x-p[0])*3+p[0])*(run?.2:.5)))}
+// hills and hollows alone
+const hilly=(x,z)=>{let h=.32*(Math.sin(x*.19+1)*Math.sin(z*.17-.6)+Math.sin((x-z)*.11+2)*.6)+.5*Math.sin(x*.047+.4)*Math.sin(z*.053+1.1);for(const[a,b,w,t,f=1]of LAY.RISES){const r=w+(Math.abs(t)*2.3+4)/f,dx=x-a,dz=z-b;if(dx>r||dx<-r||dz>r||dz<-r)continue;h+=t*(1-slope_(w,r,Math.hypot(dx,dz)))}return h};
+// every place stands on level ground, as high as the hill it is on
+let stands=null;const standing=()=>stands||(stands=Object.keys(PLACES).filter(k=>!DIG_PLACES[k]&&!SHORE_PLACES[k]).map(k=>{const[x,z]=LAY.xz(k);return[x,z,LAY.LEVEL[k]??hilly(x,z)]}));
+function plainShape(x,z){let h=hilly(x,z);for(const[a,b,t]of standing()){if(Math.abs(x-a)>10||Math.abs(z-b)>10)continue;h+=(t-h)*(1-slope_(5,10,Math.hypot(x-a,z-b)))}
+ // roads take the hills gently, and the edges of the wilds stay level
+ const t=trailAt(x,z),m=LAY.mainAt(x,z);h*=.5+.5*slope_(1.5,6,Math.min(t,m-.8));h=zoneShape(x,z,h);
+ const gate=Math.min(Math.hypot(x,Math.max(0,-EDGE+9-z,z+EDGE-9)),Math.hypot(Math.max(0,EDGE-11-x,x-EDGE),z));
+ return h*slope_(2.6,10,gate)*slope_(0,9,Math.min(Math.hypot(Math.max(0,Math.abs(x)-50),Math.max(0,z+EDGE)),Math.hypot(Math.max(0,EDGE-x),Math.max(-50-z,0,z-30))))}
 let landH=null;function layLand(){if(landH)return;landH=new Float32Array((LN+1)*(LN+1));for(let j=0;j<=LN;j++)for(let i=0;i<=LN;i++)landH[j*(LN+1)+i]=landShape(i*LC-LS/2,j*LC-LS/2)}
 // the height of the ground, exactly as its triangles are drawn, in wilds coordinates
 function landY(x,z){if(!landH)return 0;x=(x+LS/2)/LC;z=(z+LS/2)/LC;const i=Math.floor(x),j=Math.floor(z);if(i<0||j<0||i>=LN||j>=LN)return-5;const u=x-i,v=z-j,k=j*(LN+1)+i,a=landH[k],d=landH[k+1],b=landH[k+LN+1],c=landH[k+LN+2];return u+v<1?a+u*(d-a)+v*(b-a):c+(1-u)*(b-c)+(1-v)*(d-c)}
-const wetAt=(x,z)=>pondAt(x,z)[0]<2||mireAt(x,z)?Math.max(0,WATER-landY(x,z)):SHORE.wet(x,z);
-const hereY=(x,z)=>{if(lobby&&lobby.isle)return ISLAND.y(x,z);const o=lobby&&lobby.lands&&OFF[lobby.place];return o?Math.max(SHORE.deck(x+o[0],z+o[1]),landY(x+o[0],z+o[1]))-mereAt(x+o[0]-OFF.bone[0],z+o[1]):!lobby&&cur&&cur.dais?HOARD.riseAt(x,z):0};
+const wetAt=(x,z)=>LAY.bridgeAt(x,z)?0:pondAt(x,z)[0]<2||mireAt(x,z)?Math.max(0,WATER-landY(x,z)):SHORE.wet(x,z);
+const deckAt=(x,z)=>{const q=LAY.bridgeAt(x,z);return q?LAY.deckY(q[0]):-99};
+const hereY=(x,z)=>{if(lobby&&lobby.isle)return ISLAND.y(x,z);const o=lobby&&lobby.lands&&OFF[lobby.place];return o?Math.max(SHORE.deck(x+o[0],z+o[1]),deckAt(x+o[0],z+o[1]),landY(x+o[0],z+o[1]))-mereAt(x+o[0]-OFF.bone[0],z+o[1]):!lobby&&cur&&cur.dais?HOARD.riseAt(x,z):0};
 // raise whatever moves about onto the hills just before the picture is drawn, and put it back after
 const lifted=[];let camRise=0,camLift=0,riseFor=null;
 function liftWorld(dt,c,extra){if(titled||(lobby?!lobby.lands&&!lobby.isle:!cur||!cur.dais)){camRise=0;riseFor=null;return}for(const o of world.children)if(!o.userData.fixed&&o!==lair&&o.visible){const y=hereY(o.position.x,o.position.z);if(y){lifted.push([o,o.position.y]);o.position.y+=y}}
@@ -2678,14 +2680,14 @@ const MARKS={
 // ---- laying out one square ----
 // trees and ore of a kind keep together, so a wood has one colour and you can see from afar where to go for what
 const groveOf=(x,z)=>1/(1+Math.exp(-1.5*(Math.sin(x*.071+z*.034+2.1)+Math.sin(z*.083-x*.027-1.2)+Math.sin((x+z)*.049+.7))));
-const mainRoad=(x,z)=>Math.abs(x)<2.6&&z<0||Math.abs(z)<2.6&&x>0,onRoad=(x,z)=>mainRoad(x,z)||trailAt(x,z)<1.5;
+const mainRoad=(x,z)=>LAY.mainAt(x,z)<2.3,onRoad=(x,z)=>mainRoad(x,z)||trailAt(x,z)<1.5;
 function makeSquare(i,j){const x0=i*SQ-EDGE,z0=j*SQ-EDGE,R=seeded(Math.abs(Math.imul(i+54,73856093)^Math.imul(j+90,19349663))%2147483000+11);for(let k=0;k<4;k++)R();
  const q={i,j,x:x0,z:z0,g:new THREE.Group(),live:new THREE.Group(),finds:[],solids:[]},inside=i>=0&&j>=0&&i<SQS&&j<SQS,spot=PLACES[i+","+j],beach=[0,5,10].some(a=>[0,5,10].some(b=>SHORE.at(x0+a,z0+b)<15)),[zone,zin]=inside?zoneAt(x0+5,z0+5):[null,0],site=zone&&ZONES[zone].stop,[edge,edgeK]=inside&&!zone?zoneNear(x0+5,z0+5):[null,0],clear=(x,z)=>site&&Math.abs(x-site.x)<17&&z-site.z<(zone==="mire"?9:20)&&z-site.z>-17;q.g.position.set(x0,0,z0);q.g.userData.land=q.live.userData.land=[x0,z0,0];q.g.add(q.live);
  const solid=(x,z,w,d,h)=>{const s=[x0+x-w,x0+x+w,z0+z-d,z0+z+d,h];q.solids.push(s);return s};
  // what grows here and which ore, see lib/digs.js. Round a dig the ore stands in the pit
  const put=(kind,x,z,k,look)=>{const id=i+","+j+","+q.finds.length,d=FINDS[kind],n={id,kind,x,z,k,look,seed:1+(R()*2e9|0),up:!(felled.get(id)>Date.now()),q,h:{oak:3.2,pine:4.2,ember:3.3,palm:3.3}[kind]||1.2};q.finds.push(n);if(d.st)n.solid=solid(x-x0,z-z0,(d.st==="wood"?.34:.62)*k,(d.st==="wood"?.34:.55)*k)};
  const site_=DIG_LOOK[spot]&&DIG_LIST.find(g=>g.key===i+","+j);if(site_)for(const[kind,a,b,k]of digOres(site_))put(kind,x0+5+a,z0+5+b,k);else if(inside&&spot==="mine")for(const[a,b]of[[2.7,3.7],[7.2,3.9],[8.7,4.9]])put("iron",x0+a,z0+b,.85);
- else if(!spot)plantSquare(x0,z0,R,zone,(x,z,gap)=>!(beach&&SHORE.at(x,z)<13||!inside&&inTown(x,z)||x<x0+1||z<z0+1||x>x0+SQ-1||z>z0+SQ-1||onRoad(x,z)||trailAt(x,z)<2.4||pondAt(x,z)[0]<1.6||clear(x,z)||zone&&landY(x,z)<-.6||Math.hypot(x,z+EDGE)<5||Math.hypot(x-EDGE,z)<5||Math.abs(x)<4&&z<0||Math.abs(z)<4&&x>0||q.finds.some(n=>Math.hypot(n.x-x,n.z-z)<gap)),put);
+ else if(!spot)plantSquare(x0,z0,R,zone,(x,z,gap)=>!(beach&&SHORE.at(x,z)<13||!inside&&inTown(x,z)||x<x0+1||z<z0+1||x>x0+SQ-1||z>z0+SQ-1||onRoad(x,z)||trailAt(x,z)<2.4||pondAt(x,z)[0]<1.6||clear(x,z)||zone&&landY(x,z)<-.6||Math.hypot(x,z+EDGE)<5||Math.hypot(x-EDGE,z)<5||LAY.mainAt(x,z)<3.6||q.finds.some(n=>Math.hypot(n.x-x,n.z-z)<gap)),put);
 if(beach)SHORE.palms(R,x0,z0,(x,z,k)=>{if(spot&&Math.hypot(x-x0-5,z-z0-5)<6||q.finds.some(n=>Math.hypot(n.x-x,n.z-z)<2.4))return false;put("palm",x,z,k);return true});
  if(beach)SHELLS.strew(x0,z0,(x,z,k)=>{if(spot&&Math.hypot(x-x0-5,z-z0-5)<5.4||inTown(x,z)||q.finds.some(n=>Math.hypot(n.x-x,n.z-z)<(n.solid?1.1:.9)))return false;put("seashell",x,z,k);return true});
  // every place worth finding has a chest
@@ -2708,8 +2710,7 @@ if(beach)SHORE.palms(R,x0,z0,(x,z,k)=>{if(spot&&Math.hypot(x-x0-5,z-z0-5)<6||q.f
    else if(k<.97)NATURE.set("sprout","red",x,z,1.1,0,n);
    else if(!spot&&!q.finds.some(f=>Math.hypot(f.x-x0-x,f.z-z0-z)<1.9)&&x>1.2&&x<SQ-1.2){const a=R()*.6-.3;NATURE.set("log","bark",x,z,1,a,n);solid(x,z,.75,.25)}}
   // the old road from the gate, its kerbs half gone
-  rise=0;if(inside)trailStones(x0,z0,R,solid);const mid=SQS>>1,kerbs=(near,put)=>{for(let t=.5;t<SQ;t+=.95)for(const s of[-1,1])if(R()<.62&&near(t))put(t,s,.24+R()*.12)};
-  if(i===mid&&j<=mid&&j>=0)kerbs(t=>j<mid,(t,s,h)=>bulk(.3,h,.86,5+s*1.5,.12,t,0x6a6490,0,(R()-.5)*.14,0));if(j===mid&&i>=mid&&i<SQS)kerbs(t=>i>mid,(t,s,h)=>bulk(.86,h,.3,t,.12,5+s*1.5,0x6a6490,0,(R()-.5)*.14,0));
+  rise=0;if(inside)trailStones(x0,z0,R,solid);
   rise=landY(x0+5,z0+5);if(spot==="circle"){for(let n=0;n<9;n++){const a=n/9*6.283+.35,X=5+Math.cos(a)*3.9,Z=5+Math.sin(a)*3.9;if(Math.abs(X-5)<1.6&&Z<5)continue;const h=n%3===1?.8:1.8+R()*.6;bulk(.72,h,.5,X,h/2,Z,[0x5d5784,0x6f689a][n%2],(R()-.5)*.12,-a,(R()-.5)*.12);bulk(.8,.2,.58,X,h+.04,Z,0x8a84b0,(R()-.5)*.12,-a,0);if(h>1)lit(.16,.36,.06,X-Math.cos(a)*.37,h*.6,Z-Math.sin(a)*.37,0x7ff5e0,0,-a+1.571,0);solid(X,Z,.4,.4)}
    bulk(1.3,.3,1.3,5,.15,5,0x5d5784,0,.4,0);bulk(.95,.3,.95,5,.42,5,0x7a74a0,0,.1,0);lit(.34,.7,.34,5,1.05,5,0x7ff5e0,.2,.5,.15);lit(.2,.9,.2,5,1.07,5,0xd8fffa,.2,.5,.15);solid(5,5,.62,.62)}
   if(spot==="arch"){arch(5,4.4,1.5,2.3,[0x4b3f78,0x64559a,0x8a78c2],R);solid(5,4.3,2.3,.5);for(let n=0;n<7;n++){const s=n%2?1:-1,X=5+s*(2.6+R()*1.4),Z=4.4+(R()-.3)*3;bulk(.6,.45,.6,X,.2,Z,[0x4b3f78,0x64559a][n%2],R()*.4,R()*3,R()*.4)}deadTree(1.4,2.4,1.2,R);solid(1.4,2.4,.3,.3)}
@@ -2733,8 +2734,8 @@ vec3 tc=texture2D(townMap,vec2(vLand.x,-vLand.y)/9.).rgb,mc=texture2D(meadowMap,
 float lk=step(0.,ld);if(abs(ld)<17.6)lk=smoothstep(-6.5,6.5,ld+(ln(vLand*.33)-.5)*7.+(ln(vLand*1.3)-.5)*3.+(mc.g-tc.g)*6.); // further off the noise can no longer change the answer
 diffuseColor.rgb*=mix(tc,mc*${wild?"vColor":"lt*lt*4."},lk);`+SHORE.PAINT());YULE.ground(s)};
  m.customProgramCacheKey=()=>key;stones.set(key,m);return m}
-const LANDS={grass:[-61,61,-219,-EDGE],moor:[EDGE,205,-60,30]};
-let tiles_=null;const LT=8;function wildTiles(){if(tiles_)return tiles_;layLand();const W=LN+1,col=new Float32Array(W*W*3),nor=new Float32Array(W*W*3),hgt=new Float32Array(landH),a=new THREE.Color(),low=new THREE.Color(1.35,1.02,1.5),high=new THREE.Color(.88,1.12,1.02),mid=new THREE.Color(1.18,1.25,1.05),dirt=new THREE.Color(...DIRT),zc=new THREE.Color(),H=(i,j)=>landH[Math.max(0,Math.min(LN,j))*W+Math.max(0,Math.min(LN,i))];
+const LANDS={grass:[-61,61,-EDGE-84,-EDGE],moor:[EDGE,EDGE+70,-60,30]};
+let tiles_=null;const LT=10;function wildTiles(){if(tiles_)return tiles_;layLand();const W=LN+1,col=new Float32Array(W*W*3),nor=new Float32Array(W*W*3),hgt=new Float32Array(landH),a=new THREE.Color(),low=new THREE.Color(1.35,1.02,1.5),high=new THREE.Color(.88,1.12,1.02),mid=new THREE.Color(1.18,1.25,1.05),dirt=new THREE.Color(...DIRT),zc=new THREE.Color(),H=(i,j)=>landH[Math.max(0,Math.min(LN,j))*W+Math.max(0,Math.min(LN,i))];
  for(let j=0;j<W;j++)for(let i=0;i<W;i++){const o=j*W+i,x=i*LC-LS/2,z=j*LC-LS/2,h=landH[o],v=lieOf(x,z),mood=moodOf(x,z),shore=pondAt(x,z)[0];a.copy(mid).lerp(v>0?high:low,Math.min(1,Math.abs(v)/1.5));
   // lighter on the tops, darker in the hollows, pinker in the meadows, sandy by the water
   a.multiplyScalar(1+Math.max(-.25,Math.min(.4,h*.14)));if(mood>.8)a.lerp(meadowC,Math.min(.5,(mood-.8)*.7));if(mood<-.8)a.lerp(fungusC,Math.min(.55,(-mood-.8)*.7));if(shore<2.4)a.lerp(sandC,.8*(1-slope_(.5,2.4,shore)));
@@ -2750,15 +2751,24 @@ let tiles_=null;const LT=8;function wildTiles(){if(tiles_)return tiles_;layLand(
  // the same colours as a picture, so that the towns can paint their own ground with them where the two meet
  const px=new Uint8Array(W*W*4);for(let i=0;i<W*W;i++){for(let q=0;q<3;q++)px[i*4+q]=Math.min(255,Math.sqrt(col[i*3+q]/4)*255);px[i*4+3]=Math.max(0,Math.min(255,Math.round((SHORE.at(i%W*LC-LS/2,(i/W|0)*LC-LS/2)/32+.5)*255)))}landTint=new THREE.DataTexture(px,W,W,THREE.RGBAFormat);landTint.magFilter=landTint.minFilter=THREE.LinearFilter;landTint.needsUpdate=true;
  return tiles_}
+// ponds, lake and stream are one sheet, cut along the same lines as the ground so that the two meet cleanly. Where it runs into the sea, the sea takes over
+let inland_=null;function inland(){if(inland_)return inland_;const W=LN+1,ix=new Map(),P=[],H=[],I=[],pt=(i,j)=>{const k=j*W+i;let n=ix.get(k);if(n===undefined){ix.set(k,n=H.length);P.push(i*LC-LS/2,WATER,j*LC-LS/2);H.push(WATER-landH[k])}return n};
+ for(let j=0;j<LN;j++)for(let i=0;i<LN;i++){const k=j*W+i;if(Math.min(landH[k],landH[k+1],landH[k+W],landH[k+W+1])>WATER)continue;const x=(i+.5)*LC-LS/2,z=(j+.5)*LC-LS/2;if(pondAt(x,z)[0]>2.6||Math.min(SHORE.at(x-LC/2,z-LC/2),SHORE.at(x+LC/2,z-LC/2),SHORE.at(x-LC/2,z+LC/2),SHORE.at(x+LC/2,z+LC/2))<1.5)continue;const a=pt(i,j),b=pt(i,j+1),c=pt(i+1,j),d=pt(i+1,j+1);I.push(a,b,c,b,d,c)}
+ const g=new THREE.BufferGeometry(),n=H.length,N=new Float32Array(n*3),U=new Float32Array(n*2);for(let i=0;i<n;i++){N[i*3+1]=1;U[i*2]=P[i*3]/4;U[i*2+1]=P[i*3+2]/4}g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("normal",new THREE.BufferAttribute(N,3));g.setAttribute("uv",new THREE.BufferAttribute(U,2));g.setAttribute("shore",new THREE.Float32BufferAttribute(H,1));g.setIndex(I);return inland_=LEAN.tiles(g,36,2)}
+// a bridge of planks with a rail on both sides
+function bridge(q,n){const R=seeded(911+n),W=[0x7a5a42,0x8a684c,0x6a4c3a],g=new THREE.Group();g.position.set(q.x,0,q.z);g.rotation.y=q.a;g.userData.land=null;pourInto(g,()=>{rise=0;const L=q.long,w=q.wide;for(let z=-L+.2;z<L;z+=.42)bulk(w*2+(R()-.5)*.2,.12,.38,(R()-.5)*.06,LAY.deckY(z)-.06,z,W[R()*3|0],LAY.deckY(z)>.2?-.109*z*.5:0,(R()-.5)*.03,0);
+  for(const s of[-1,1]){for(let z=-L+.5,i=0;z<=L-.4;z+=(L*2-1)/4,i++){const y=LAY.deckY(z);bulk(.24,1.9,.24,s*w,y-.15,z,0x54403a);bulk(.32,.1,.32,s*w,y+.84,z,0x9a7a58)}for(let i=0;i<12;i++){const z=-L+.5+(i+.5)*(L*2-1)/12,y=LAY.deckY(z);bulk(.13,.14,(L*2-1)/12+.05,s*w,y+.66,z,0x8a684c,-.109*z*.5)}bulk(.2,.22,L*2-.4,s*(w-.3),-.1,0,0x54403a)}
+  for(const[a,b]of[[-1,-1],[1,1]]){const z=b*(L-.5),y=LAY.deckY(z)+.9;lit(.22,.3,.22,a*w,y+.16,z,0xffc870);bulk(.3,.07,.3,a*w,y+.34,z,0x2c2430)}});for(const o of g.children)o.frustumCulled=false;world.add(g)}
 let wildGround=null,waterMat=null,mireMat=null;const meadowC=new THREE.Color(1.5,1.35,1.15),fungusC=new THREE.Color(.8,1,1.45),sandC=new THREE.Color(2.3,1.75,1.5);
 function buildWild(){layLand();heap=new Map();fx.spin=[];
  if(!wildGround){wildGround=flagstones("meadow").clone();wildGround.floor=1;wildGround.vertexColors=true}
- for(const g of wildTiles())for(const c of g.cut||(g.cut=LEAN.tiles(g,18))){const m=new THREE.Mesh(c,g.nearTown?g.boundingSphere.center.x>60?blendLand("moor",LANDS.moor,true):blendLand("grass",LANDS.grass,true):g.beach?SHORE.ground():wildGround);m.receiveShadow=true;m.position.y=-.02;world.add(m)}
+ for(const g of wildTiles())for(const c of g.cut||(g.cut=LEAN.tiles(g,18))){const m=new THREE.Mesh(c,g.nearTown?g.boundingSphere.center.x>EDGE-30?blendLand("moor",LANDS.moor,true):blendLand("grass",LANDS.grass,true):g.beach?SHORE.ground():wildGround);m.receiveShadow=true;m.position.y=-.02;world.add(m)}
  if(!waterMat)waterMat=FLECK.water(0x5f9fe0,0x0c2c58,.8,true);const deep=(x,z)=>WATER-landY(x,z);
- for(const[x,z,w]of PONDS){const o=new THREE.Mesh(FLECK.lake(w+1.6,x,z,deep),waterMat);o.position.set(x,WATER,z);world.add(o)}
- {if(!mireMat)mireMat=FLECK.water(0x5f7a3c,0x10301e,.86,true);const o=new THREE.Mesh(FLECK.lake(36,ZONES.mire.x,ZONES.mire.z,deep,1.1),mireMat);o.position.set(ZONES.mire.x,WATER,ZONES.mire.z);world.add(o)}
+ for(const g of inland())world.add(Object.assign(new THREE.Mesh(g,waterMat),{}));
+ LAY.BRIDGES.forEach(bridge);
+ {if(!mireMat)mireMat=FLECK.water(0x5f7a3c,0x10301e,.86,true);const o=new THREE.Mesh(FLECK.lake(ZONES.mire.r-2,ZONES.mire.x,ZONES.mire.z,deep,1.1),mireMat);o.position.set(ZONES.mire.x,WATER,ZONES.mire.z);world.add(o)}
  SHORE.pour(world);
- ground(-1.35,1.35,-EDGE,-3,"slab",.012);ground(3,EDGE,-1.35,1.35,"slab",.012);plaza(0,0,4.6,.016);
+ ground(-1.35,1.35,-EDGE,-EDGE+9,"slab",.012);ground(EDGE-11,EDGE,-1.35,1.35,"slab",.012);
  // a gate for each town. The east one is the same gate turned a quarter
  const gate=(X,Z,side,hue)=>{const b=(w,h,d,x,y,z,c,rz=0)=>side?bulk(d,h,w,X-z,y,Z+x,c,rz,0,0):bulk(w,h,d,X+x,y,Z+z,c,0,0,rz),g=(w,h,d,x,y,c)=>world.add(side?cube(d,h,w,X,y,Z+x,c,1):cube(w,h,d,X+x,y,Z,c,1));
   for(const k of[-1,1]){b(1.05,.4,1.05,k*2.05,.2,0,0x4d4870);for(let i=0;i<5;i++)b(.8-i*.02,.5,.8-i*.02,k*2.05,.62+i*.5,0,[0x5d5784,0x6f689a][i%2]);b(1.06,.22,1.06,k*2.05,3.05,0,0x8a84b0);g(.3,.4,.3,k*2.05,3.38,hue);b(.44,.1,.44,k*2.05,3.63,0,0x2b2539)}
@@ -2850,11 +2860,12 @@ function landFish(k){const u=P.m.userData;world.remove(k.catch);k.catch=null;if(
  // the line goes straight back out
  k.fish="cast";k.t=0;BROOK.stop(k.see);k.see=BROOK.start(k.x,k.z);u.rig.rotation.x=0;SFX.play("cast_line",{delay:.28})}
 // ---- the map of the wilds ----
-let seenPlaces=new Set();try{const now=localStorage.getItem("dgplaces2"),old=now?null:localStorage.getItem("dgplaces");for(const k of JSON.parse(now||old)||[]){const q=old?k.split(",").map(v=>+v+7).join():k;if(PLACES[q]||ZONES[q])seenPlaces.add(q)}}catch(e){}
-const placeXZ=k=>{const[i,j]=k.split(",");return[(i-13)*SQ,(j-13)*SQ]};
+// the island was laid out anew in 0.4.52: of what somebody had found before, only the great areas still count
+let seenPlaces=new Set();try{const now=localStorage.getItem("dgplaces3"),old=localStorage.getItem("dgplaces2");for(const k of JSON.parse(now||old)||[])if(ZONES[k]||now&&PLACES[k])seenPlaces.add(k)}catch(e){}
+const placeXZ=LAY.xz;
 // everyone else out here, in wilds coordinates
 const othersOut=()=>net?[...net.peers.values()].filter(q=>q.m&&q.m.visible&&areaOff(q.area)&&q.px!==undefined):[];
-function seePlace(k){seenPlaces.add(k);try{localStorage.setItem("dgplaces2",JSON.stringify([...seenPlaces]))}catch(e){}}
+function seePlace(k){seenPlaces.add(k);try{localStorage.setItem("dgplaces3",JSON.stringify([...seenPlaces]))}catch(e){}}
 // the maps themselves are in lib/chart.js
 function mapTick(){const p=P.m.position;for(const k in PLACES)if(!seenPlaces.has(k)){const[x,z]=placeXZ(k);if(Math.hypot(x-p.x,z-p.z)<7){seePlace(k);say("Found: "+PLACE_NAME[PLACES[k]]);SFX.play("found")}}}
 const openMap=()=>CHART.open(),closeMap=()=>CHART.close();
@@ -3858,8 +3869,8 @@ const saveSlots=()=>{try{localStorage.setItem("dgslots",JSON.stringify(slots))}c
 // where you were standing last, so the next visit starts there and not in the first town
 let lastAt=null,spotT=0,roam=false;try{lastAt=JSON.parse(localStorage.getItem("dgspot"))}catch(e){}
 const saveSpot=()=>{try{if(lastAt)localStorage.setItem("dgspot",JSON.stringify(lastAt));else localStorage.removeItem("dgspot")}catch(e){}};
-function markSpot(){if(VISIT.on||!roam||!lobby||titled||playing||trip||fallen||queue||build||!P||!P.m)return;const p=P.m.position,n={at:lobby.place,x:Math.round(p.x*10)/10,z:Math.round(p.z*10)/10,ry:Math.round(P.m.rotation.y*10)/10,town};if(lastAt&&["at","x","z","ry","town"].every(k=>lastAt[k]===n[k]))return;lastAt=n;saveSpot()}
-function comeBack(){const s=lastAt,at=s&&s.at,room=at==="bank"||at==="shop";if(!s||!(OFF[at]||room||(at==="home"||at==="house")&&home)||![s.x,s.z,s.ry].every(Number.isFinite)){openLobby();return}
+function markSpot(){if(VISIT.on||!roam||!lobby||titled||playing||trip||fallen||queue||build||!P||!P.m)return;const p=P.m.position,n={at:lobby.place,x:Math.round(p.x*10)/10,z:Math.round(p.z*10)/10,ry:Math.round(P.m.rotation.y*10)/10,town,isle:2};if(lastAt&&["at","x","z","ry","town","isle"].every(k=>lastAt[k]===n[k]))return;lastAt=n;saveSpot()}
+function comeBack(){if(lastAt&&lastAt.at==="wild"&&lastAt.isle!==2)lastAt=null;const s=lastAt,at=s&&s.at,room=at==="bank"||at==="shop";if(!s||!(OFF[at]||room||(at==="home"||at==="house")&&home)||![s.x,s.z,s.ry].every(Number.isFinite)){openLobby();return}
  if(TOWNS[s.town])town=s.town;if(room){openLobby(at);return}openLobby(at,[s.x,s.z]);const p=P.m.position,B=lobby.bounds,ok=(x,z)=>(at==="home"?ISLAND.free(x,z,.3):at==="wild"?SHORE.free(x,z,.3)&&SHORE.at(x,z)>-9:!B||x>B[0]&&x<B[1]&&z>B[2]&&z<B[3])&&!blocked(x,z,.3)&&!(at==="wild"&&pondAt(x,z)[0]<=.3)&&!(at==="bone"&&mereAt(x,z)>0);
  // something may stand there now, or you were up on top of it: take the nearest open spot
  let to=ok(p.x,p.z)?[p.x,p.z]:null;for(let i=0;i<220&&!to;i++){const a=i*2.4,r=.3+i*.025,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;if(ok(x,z))to=[x,z]}
