@@ -3305,6 +3305,14 @@ function showArmor(){const ic=itemIcons(),style=STYLE[inHand()];preview($("dollV
  if(!pe.firstChild){const p=document.createElement("p");p.textContent="No pets yet. Some bosses drop one, but it is rare.";pe.append(p)}}
 // Patch notes, newest first. Add an entry here with every new version.
 const NOTES=[
+  ["0.4.52",
+  "The island is about three quarters bigger, with real hills and dips, cliffs to climb round, small caves, and a stream that runs from a waterfall on the mountain all the way to the sea. Everything out there has moved, so your map starts fresh. Your hero, your gear and your home are just as you left them",
+  "Places have a job now. Look out from a watchtower to fill in your map, pray at a shrine for a blessing, wake star stones and travel between them, and cook a fish or rest at a camp",
+  "Something huge to steer by: the Great Cap, the Fallen Blade, the Great Lantern and the Old Giant",
+  "Nine regions, each with its own light and sounds and a warning of how dangerous it is. Find every place, open every chest, pick its herb and catch a fish there to complete it, for 250 coins and 3 crystal",
+  "Better ore and trees the further you go from the Retreat, and the land tells you when a dungeon is close",
+  "Each boss is a chapter in your book, with the next step always marked. New heroes get a short road to follow for the first hour, if they want it",
+  "Somebody was here before you. Six things were left behind"],
   ["0.4.51",
   "The whole island is there from the start: every tree, rock and ruin stands in its place all the way to the sea",
   "Nothing flies in or pops up any more. Far things are drawn simply and turn into the real thing right where they stand as you come closer",
@@ -3990,11 +3998,13 @@ let ROOMS="wss://yakovia-rooms.yakovia.workers.dev";const areaOff=a=>a===0?OFF.h
 const RUDE=/fuck|shit|cunt|n[i1!]gg|f[a4]gg|\bfag|\brap(e|ist)\b|naz[i1]\b|hitler|b[i1]tch|whore|pen[i1]s|pussy|slut|kkk/i;
 function hangUp(){if(!net)return;const n=net;net=null;LOOT.bye();clearTimeout(n.retry);for(const q of n.peers.values())dropPeer(q);if(n.ws)try{n.ws.close()}catch(e){}$("crew").hidden=true;$("tags").innerHTML="";chipNet();palSoon()}
 function dial(mode,code,later){hangUp();net={mode,code:code||null,ws:null,id:null,peers:new Map(),seen:false,tries:0,key:[0,0,0].map(()=>Math.random().toString(36).slice(2,12)).join(""),who:"",sent:"",at:0,heard:0,asked:0,beat:0};if(!later)link(net);ways($("tfriend").hidden===false);return net}
-function link(n){if(net!==n)return;n.id=null;n.heard=Date.now();let ws;try{ws=new WebSocket(ROOMS+(n.code?"/room/"+n.code:n.mode==="world"?"/world"+(n.copy?"/"+n.copy:""):"/host"))}catch(e){lost(n);return}n.ws=ws;const mine=()=>net===n&&n.ws===ws;
+// the bigger island has open worlds of its own, so nobody meets a player who still walks on the old one
+const WORLD_FROM=11;
+function link(n){if(net!==n)return;n.id=null;n.heard=Date.now();let ws;try{ws=new WebSocket(ROOMS+(n.code?"/room/"+n.code:n.mode==="world"?"/world/"+(n.copy||WORLD_FROM+(n.hop||0)):"/host"))}catch(e){lost(n);return}n.ws=ws;const mine=()=>net===n&&n.ws===ws;
  ws.onopen=()=>{if(mine()){n.who=JSON.stringify(myWho(n));tell(n,'{"t":"hi","v":1,"k":"'+n.key+'","o":"'+ownOf(n)+'","who":'+n.who+"}")}};ws.onmessage=e=>{if(!mine())return;n.heard=Date.now();let m;try{m=JSON.parse(e.data)}catch(x){return}if(m&&typeof m==="object")hear(n,m)};ws.onclose=()=>{if(mine())lost(n)}}
 const tell=(n,text)=>{try{n.ws.send(text)}catch(e){}};
 // a dropped connection keeps trying for as long as you keep playing
-function lost(n,why){if(n.ws){const w=n.ws;n.ws=null;try{w.close()}catch(e){}}n.id=null;for(const q of n.peers.values())dropPeer(q);n.peers.clear();LOOT.bye();
+function lost(n,why){if(why==="full"&&n.mode==="world"&&!n.copy)n.hop=((n.hop||0)+1)%10;if(n.ws){const w=n.ws;n.ws=null;try{w.close()}catch(e){}}n.id=null;for(const q of n.peers.values())dropPeer(q);n.peers.clear();LOOT.bye();
  if(!n.seen&&(why!=="full"||n.mode!=="world"||n.copy||n.tries>=2)){net=null;chipNet();if(!titled){missed(n,why);return}ways(!$("tfriend").hidden);$("twait").textContent=n.drop&&why==="no room"?n.drop+" isn't there any more.":why==="full"?n.mode==="world"?n.copy?n.drop+"'s world is full right now. Try again soon.":"The open world is full right now. Try again soon.":"That world is full. It holds 10 players.":why==="no room"?"No world has that code. Check it with your friend.":why==="version"?"Update Yakovia to play online.":"Couldn't connect. Check your internet and try again.";return}
  if(n.seen&&(why==="no room"||why==="version")){hangUp();say(why==="version"?"Update Yakovia to play online":"That world has closed. You're playing solo now");return}
  n.retry=setTimeout(()=>link(n),Math.min(15000,500*2**n.tries++));chipNet()}
