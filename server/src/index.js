@@ -100,7 +100,7 @@ export default {
       let m = null;
       if (text.length < 1500) try { m = JSON.parse(text); } catch {}
       if (!m || typeof m !== "object") return reply({ error: "bad request" }, 400);
-      const got = await bell.bell({ at: m.at, on: m.on }, request.headers.get("CF-Connecting-IP") || "");
+      const got = await bell.bell({ at: m.at, on: m.on, test: m.test }, request.headers.get("CF-Connecting-IP") || "");
       return got === null ? reply({ error: "slow down" }, 429) : got ? reply(got) : reply({ error: "bad request" }, 400);
     }
     if (path === "/count") {

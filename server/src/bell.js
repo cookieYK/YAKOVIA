@@ -1,6 +1,7 @@
 // Tells people who asked for it that a new version of the game is out: a notification on their phone or computer. Website and Home Screen only.
 //   GET  /bell                      {key}: what a browser needs to let this server send to it
 //   POST /bell {at, on}             at: the address the browser's own notification service gave out. on: start or stop
+//   POST /bell {at, test: true}   sends one right now, to that address only, so people can see that it works
 // All that is kept is that address, never who it belongs to. Nothing is sent in the message: the game looks up the news itself (web/sw.js).
 // The object looks at the website now and then, so nobody has to tell it that a version came out. Lives inside Names, in a copy of its own named "bell"
 const SITE = "https://cookieyk.github.io/YAKOVIA/", LOOK = 10 * 60 * 1000, AT_ONCE = 40, TRIES = 4, ASKS_PER_MINUTE = 20, MOST = 20000;
@@ -31,10 +32,11 @@ export class Bell {
   async key() { return { key: (await this.keys()).open }; }
 
   // null: asked too often. undefined: makes no sense
-  async set({ at, on }, from) {
+  async set({ at, on, test }, from) {
     if (!this.names.allow(this.asked, from, ASKS_PER_MINUTE)) return null;
-    if (!good(at) || typeof on !== "boolean") return undefined;
+    if (!good(at) || (typeof on !== "boolean" && test !== true)) return undefined;
     this.open();
+    if (test === true) { if (!this.sql.exec("SELECT at FROM bells WHERE at = ?", at).toArray().length) return { sent: false }; const code = await this.ring(at); return { sent: code >= 200 && code < 300 }; }
     if (!on) { this.sql.exec("DELETE FROM bells WHERE at = ?", at); return { on: false }; }
     if (this.sql.exec("SELECT COUNT(*) AS n FROM bells").one().n >= MOST) return { on: false, full: true };
     const v = await this.store.get("bellver") || await this.latest() || "";

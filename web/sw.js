@@ -32,7 +32,10 @@ addEventListener("fetch", e => {
 
 // ---- a new version is out: only for people who asked to be told (web.js and server/src/bell.js) ----
 addEventListener("push", e => e.waitUntil((async () => {
-  let n = {};
+  // a test the player asked for a moment ago (web.js leaves the time here)
+  let n = {}, test = false;
+  try { const c = await caches.open("yakovia-bell"), t = await c.match("test"); if (t) { test = Date.now() - await t.text() < 60000; await c.delete("test"); } } catch {}
+  if (test) return registration.showNotification("Yakovia", { body: "It works! This is where you'll hear about new updates.", tag: "test", icon: new URL("icon-180.png", scope_()).href, badge: new URL("icon-180.png", scope_()).href });
   try { n = await (await fetch(new URL("news.json?" + Date.now(), scope_()), { cache: "no-store" })).json(); } catch {}
   await registration.showNotification(n.version ? "Yakovia " + n.version + " is out" : "Yakovia has a new update", {
     body: n.news || "Open the game to get it.", tag: "update", icon: new URL("icon-180.png", scope_()).href, badge: new URL("icon-180.png", scope_()).href });
